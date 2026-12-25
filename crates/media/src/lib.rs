@@ -61,4 +61,6 @@ mod tests {
         assert!(!pipeline.is_initialized());
     }
 }
+#[cfg(windows)]
+mod encode;
 pub mod stream;
