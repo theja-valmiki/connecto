@@ -1,3 +1,4 @@
+import { session } from "@services/session";
 import { create } from "zustand";
 import { normalizeIpcError, tauriService } from "@services/tauriService";
 import type { ThemePreference } from "@themes/theme";
@@ -134,6 +135,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       const saved = await persistPreferences(payload, expected);
       if (!validPreferences(saved)) throw Error("Invalid preferences");
       const changing = current.role !== saved.general.role;
+      if (changing) session().disconnect();
       set({
         ...fields(saved),
         ...(changing ? { ...transient, roleGeneration: current.roleGeneration + 1 } : {}),

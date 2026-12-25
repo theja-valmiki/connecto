@@ -36,3 +36,5 @@
 - [x] Existing remote MIT license preserved.
 - [x] Foundation 46a9fa5 committed using configured identity.
 - [x] Local develop and feature/phase-2-ui-ux created from the foundation.
+
+- Phase 2.4 • Add primary session controls and independent local permissions

@@ -1,3 +1,4 @@
+import { SessionStrip } from "@components/SessionControls";
 import type { ReactNode } from "react";
 import { Box } from "@mui/material";
 import { ErrorBoundary } from "@components/ErrorBoundary";
@@ -25,11 +26,14 @@ export function AppLayout({
       sx={{
         height: "100dvh",
         display: "grid",
-        gridTemplateRows: "40px minmax(0,1fr)",
+        gridTemplateRows: "40px auto minmax(0,1fr)",
         gridTemplateColumns: "minmax(0,1fr)",
       }}
     >
       <TitleBar role={role} />
+      <div>
+        <SessionStrip />
+      </div>
       <ErrorBoundary>{children}</ErrorBoundary>
       <NotificationContainer>{notifications}</NotificationContainer>
     </Box>
