@@ -83,7 +83,8 @@ impl Capture {
         if size.Width != self.size.Width || size.Height != self.size.Height {
             f.Close()?;
             if size.Width > 0 && size.Height > 0 {
-                let dx = create_direct3d_device(&self.device)?;
+                let dx = create_direct3d_device(&self.device)
+                    .map_err(|_| windows::core::Error::from_thread())?;
                 self.pool.Recreate(&dx, FORMAT, 2, size)?;
                 self.size = size;
             }

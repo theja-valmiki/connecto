@@ -55,3 +55,6 @@ mod tests {
 pub mod capture;
 #[cfg(windows)]
 pub mod source;
+
+#[cfg(windows)]
+pub mod scale;
