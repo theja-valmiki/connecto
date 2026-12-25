@@ -51,7 +51,7 @@ export function Lifecycle() {
           onClose={() => show(false)}
           action={<Button onClick={() => show(false)}>Dismiss</Button>}
         >
-          Simulated update · {version} to 0.3.1 · Viewer improvements{" "}
+          Simulated update · {version} to 0.4.1 · Viewer improvements{" "}
           <Button disabled>Install unavailable</Button>
         </Alert>
       )}

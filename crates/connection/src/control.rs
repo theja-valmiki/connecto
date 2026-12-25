@@ -13,6 +13,15 @@ use tokio::{
 impl Session {
     pub(super) async fn control(&mut self, link: &mut Link) -> Result<()> {
         let primary = self.local.primary;
+        let (video_tx, mut reports) = tokio::sync::mpsc::channel(12);
+        let local = link.wire.get_ref().0.local_addr()?.ip().to_canonical();
+        let mut plane = super::video::Plane::new(
+            link.id.clone(),
+            primary,
+            local,
+            link.address.ip().to_canonical(),
+            video_tx,
+        );
         let mut grants = HashMap::new();
         let mut requests = HashMap::new();
         let mut pending = HashMap::new();
@@ -43,44 +52,49 @@ impl Session {
             loop {
                 let mut consumed = false;
                 let body = tokio::select! {
-                _=heartbeat.tick()=>{
-                if last.elapsed()>=Duration::from_secs(15){return Err(Fault::Timeout)}
-                unanswered.push_back(tx+1);Some(Body::Ping)
-                }
+                               _=heartbeat.tick()=>{
+                               if last.elapsed()>=Duration::from_secs(15){return Err(Fault::Timeout)}
+                               unanswered.push_back(tx+1);Some(Body::Ping)
+                               }
+                               Some((source,r))=reports.recv()=>plane.report(source,r,&self.emit),
                 action=self.actions.recv()=>match action{
-                Some(Action::Disconnect)|None=>Some(Body::Disconnect),
-                Some(Action::Remember)=>{
-                self.identity=trust::remember(&self.identity,&self.cfg.profile,&link.peer,link.address.to_string())?;
-                link.trusted=true;(self.emit)(Event::Remembered);None
-                }
-                Some(Action::Grant{permission:p,allow}) if p.primary()==primary=>{
-                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});
-                Some(Body::Grant(p,allow,requests.remove(&p)))
-                }
-                Some(Action::Request{permission:p}) if p.primary()!=primary&&!pending.contains_key(&p)=>{
-                pending.insert(p,tx+1);Some(Body::Request(p))
-                }
-                _=>{(self.emit)(Event::Warning{error:Fault::Denied});None}
+                Some(Action::Video{session,command}) if session==link.id=>match plane.command(command,&self.emit){
+                Ok(out)=>out,Err(error)=>{(self.emit)(Event::Warning{error});None}
                 },
-                next=&mut frame=>{
-                consumed=true;
-                let msg=next?;
-                rx+=1;msg.validate(&link.id,rx,!primary)?;
-                match msg.body{
-                Body::Ping=>Some(Body::Pong(rx)),
-                Body::Pong(seq) if unanswered.pop_front()==Some(seq)=>{last=Instant::now();None}
-                Body::Request(p) if requests.insert(p,rx).is_none()=>{(self.emit)(Event::Requested{permission:p});None}
-                Body::Grant(p,allow,reply)=>{
-                if let Some(n)=reply&& pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}
-                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
-                }
-                Body::Disconnect=>return Ok(()),
-                Body::ConfigurationRequest(_)=>Some(Body::Error),
-                Body::Error=>None,
-                _=>return Err(Fault::Protocol)
-                }
-                }
-                };
+                               Some(Action::Disconnect)|None=>Some(Body::Disconnect),
+                               Some(Action::Remember)=>{
+                               self.identity=trust::remember(&self.identity,&self.cfg.profile,&link.peer,link.address.to_string())?;
+                               link.trusted=true;(self.emit)(Event::Remembered);None
+                               }
+                               Some(Action::Grant{permission:p,allow}) if p.primary()==primary=>{
+                               grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});
+                               Some(Body::Grant(p,allow,requests.remove(&p)))
+                               }
+                               Some(Action::Request{permission:p}) if p.primary()!=primary&&!pending.contains_key(&p)=>{
+                               pending.insert(p,tx+1);Some(Body::Request(p))
+                               }
+                               _=>{(self.emit)(Event::Warning{error:Fault::Denied});None}
+                               },
+                               next=&mut frame=>{
+                               consumed=true;
+                               let msg=next?;
+                               rx+=1;msg.validate(&link.id,rx,!primary)?;
+                               match msg.body{
+                Body::Video(s)=>{plane.receive(s,&self.emit)?;None}
+                               Body::Ping=>Some(Body::Pong(rx)),
+                               Body::Pong(seq) if unanswered.pop_front()==Some(seq)=>{last=Instant::now();None}
+                               Body::Request(p) if requests.insert(p,rx).is_none()=>{(self.emit)(Event::Requested{permission:p});None}
+                               Body::Grant(p,allow,reply)=>{
+                               if let Some(n)=reply&& pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}
+                               grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
+                               }
+                               Body::Disconnect=>return Ok(()),
+                               Body::ConfigurationRequest(_)=>Some(Body::Error),
+                               Body::Error=>None,
+                               _=>return Err(Fault::Protocol)
+                               }
+                               }
+                               };
                 if let Some(body) = body {
                     let closing = matches!(body, Body::Disconnect);
                     tx += 1;

@@ -108,3 +108,16 @@ mod tests {
         assert_eq!(q.size(8000, 8000), None);
     }
 }
+
+/// Apply feedback conservatively to avoid resetting the encoder on small fluctuations.
+#[must_use]
+pub fn adapt(rate: u32, max: u32, estimate: u64) -> u32 {
+    let bounded = u32::try_from(estimate).unwrap_or(u32::MAX).max(400_000);
+    if bounded < rate * 4 / 5 {
+        bounded.min(max)
+    } else if bounded > rate * 6 / 5 {
+        (rate + rate / 8).min(max)
+    } else {
+        rate
+    }
+}

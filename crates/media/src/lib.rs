@@ -63,4 +63,9 @@ mod tests {
 }
 #[cfg(windows)]
 mod encode;
+#[cfg(windows)]
+mod rtc;
 pub mod stream;
+
+#[cfg(windows)]
+pub mod worker;

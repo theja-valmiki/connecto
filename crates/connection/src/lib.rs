@@ -187,3 +187,5 @@ pub use protocol::{Action, Event, Permission};
 pub use session::{Config, run};
 #[cfg(test)]
 mod integration;
+
+mod video;

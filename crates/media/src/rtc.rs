@@ -1,0 +1,146 @@
+//! Single-interface ICE-lite sender. The remote IP is fixed by the TLS socket.
+use super::stream::Failure;
+use std::{
+    io::ErrorKind,
+    net::{IpAddr, UdpSocket},
+    time::{Duration, Instant},
+};
+use str0m::{
+    Candidate, Event, IceConnectionState, Input, Output, Rtc, RtcConfig,
+    bwe::{Bitrate, BweKind},
+    change::SdpOffer,
+    media::{MediaTime, Mid},
+    net::{Protocol, Receive},
+};
+type Result<T> = std::result::Result<T, Failure>;
+pub(super) struct Sender {
+    rtc: Rtc,
+    socket: UdpSocket,
+    peer: IpAddr,
+    mid: Option<Mid>,
+    pub estimate: Option<u64>,
+    pub keyframe: bool,
+    deadline: Instant,
+}
+impl Sender {
+    pub fn open(local: IpAddr, peer: IpAddr, sdp: &str, rate: u32) -> Result<(Self, String)> {
+        let error = Failure::Negotiation;
+        let socket = UdpSocket::bind((local, 0)).map_err(|_| error)?;
+        socket.set_nonblocking(true).map_err(|_| error)?;
+        let addr = socket.local_addr().map_err(|_| error)?;
+        let mut config = RtcConfig::new()
+            .set_crypto_provider(std::sync::Arc::new(str0m::crypto::from_feature_flags()))
+            .set_fingerprint_verification(true)
+            .set_ice_lite(true)
+            .clear_codecs()
+            .enable_bwe(Some(Bitrate::bps(rate.into())));
+        config
+            .codec_config()
+            .add_h264(123.into(), Some(119.into()), true, 0x4d001f);
+        let mut rtc = config.build(Instant::now());
+        rtc.add_local_candidate(Candidate::host(addr, "udp").map_err(|_| error)?)
+            .ok_or(error)?;
+        let offer = SdpOffer::from_sdp_string(sdp).map_err(|_| error)?;
+        let answer = rtc
+            .sdp_api()
+            .accept_offer(offer)
+            .map_err(|_| error)?
+            .to_sdp_string();
+        if !answer.contains("a=sendonly")
+            || !answer.contains("H264/90000")
+            || !answer.contains("a=candidate:")
+        {
+            return Err(error);
+        }
+        Ok((
+            Self {
+                rtc,
+                socket,
+                peer,
+                mid: None,
+                estimate: None,
+                keyframe: false,
+                deadline: Instant::now() + Duration::from_secs(15),
+            },
+            answer,
+        ))
+    }
+    pub fn poll(&mut self) -> Result<bool> {
+        let err = Failure::Interrupted;
+        for _ in 0..64 {
+            match self.rtc.poll_output().map_err(|_| err)? {
+                Output::Transmit(t) => {
+                    if t.destination.ip().to_canonical() != self.peer {
+                        return Err(err);
+                    }
+                    if let Err(e) = self.socket.send_to(&t.contents, t.destination)
+                        && e.kind() != ErrorKind::WouldBlock
+                    {
+                        return Err(err);
+                    }
+                }
+                Output::Event(e) => match e {
+                    Event::MediaAdded(m) => self.mid = Some(m.mid),
+                    Event::KeyframeRequest(_) => self.keyframe = true,
+                    Event::EgressBitrateEstimate(
+                        BweKind::Twcc { estimate, .. } | BweKind::Remb { estimate, .. },
+                    ) => self.estimate = Some(estimate.as_u64()),
+                    Event::IceConnectionStateChange(IceConnectionState::Disconnected) => {
+                        return Err(err);
+                    }
+                    _ => {}
+                },
+                Output::Timeout(at) => {
+                    let now = Instant::now();
+                    let mut buf = [0; 2048];
+                    let input = match self.socket.recv_from(&mut buf) {
+                        Ok((n, source)) => {
+                            if source.ip().to_canonical() != self.peer {
+                                continue;
+                            }
+                            let Ok(contents) = buf[..n].try_into() else {
+                                continue;
+                            };
+                            Input::Receive(
+                                now,
+                                Receive {
+                                    proto: Protocol::Udp,
+                                    source,
+                                    destination: self.socket.local_addr().map_err(|_| err)?,
+                                    contents,
+                                },
+                            )
+                        }
+                        Err(e) if e.kind() == ErrorKind::WouldBlock => {
+                            if at > now {
+                                break;
+                            }
+                            Input::Timeout(now)
+                        }
+                        Err(_) => return Err(err),
+                    };
+                    self.rtc.handle_input(input).map_err(|_| err)?;
+                }
+            }
+        }
+        if self.rtc.is_connected() && self.mid.is_some() {
+            return Ok(true);
+        }
+        if Instant::now() >= self.deadline {
+            return Err(Failure::Negotiation);
+        }
+        Ok(false)
+    }
+    pub fn write(&mut self, time: Duration, bytes: Vec<u8>) -> Result<()> {
+        let err = Failure::Negotiation;
+        let writer = self.rtc.writer(self.mid.ok_or(err)?).ok_or(err)?;
+        let pt = writer.payload_params().next().ok_or(err)?.pt();
+        let t = MediaTime::from_micros(u64::try_from(time.as_micros()).map_err(|_| err)?);
+        writer.write(pt, Instant::now(), t, bytes).map_err(|_| err)
+    }
+}
+impl Drop for Sender {
+    fn drop(&mut self) {
+        self.rtc.disconnect();
+    }
+}
