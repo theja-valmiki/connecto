@@ -27,3 +27,7 @@ DualConnect uses a **Modular Monolith** split into a strict React + TypeScript f
 1. **Lazy Heavy Media:** `dualconnect-screen`, `dualconnect-audio`, `dualconnect-media`, and `dualconnect-recording` remain `UninitializedLazy` during startup.
 2. **No Raw Media Over Tauri IPC:** Future video/audio frames must stream directly over WebRTC/native media pipelines, never serialized through Tauri JSON IPC.
 3. **Strict Frontend Separation:** React features (`src/features/*`) communicate exclusively through typed wrappers in `src/services/tauriService.ts` and Zustand state in `src/stores/useAppStore.ts`.
+
+## Phase 2.2 application shell
+
+AppContent owns the sole theme provider and resolves the existing Zustand appearance preference against useSystemTheme. AppLayout owns the persistent title bar, error boundary and notification slot. MainLayout provides ConsoleLayout with footer status. The sidebar owns navigation configuration and ConsoleLayout owns its collapsed flag. The client preview bypasses the console. OnboardingLayout and ViewerLayout provide future content slots. Diagnostic reads remain event-driven through the typed Tauri service. No additional WebView, backend service or media initialization was introduced. See [design system](DESIGN_SYSTEM.md).

@@ -8,6 +8,10 @@ export function createAppTheme(mode: ResolvedThemeMode): Theme {
   const paletteTokens = designTokens.palette[mode];
 
   return createTheme({
+    spacing: designTokens.spacing,
+    transitions: {
+      duration: { standard: designTokens.duration, short: 150, shorter: 150, shortest: 120 },
+    },
     palette: {
       mode,
       primary: { main: paletteTokens.primary },
@@ -34,7 +38,38 @@ export function createAppTheme(mode: ResolvedThemeMode): Theme {
       h6: { fontWeight: 600 },
     },
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          ":root": {
+            colorScheme: mode,
+            scrollbarColor: paletteTokens.borderSubtle + " transparent",
+            scrollbarWidth: "thin",
+          },
+          body: { margin: 0, overflow: "hidden" },
+          ":focus-visible, .MuiButtonBase-root.Mui-focusVisible": {
+            outline: "2px solid " + paletteTokens.primary,
+            outlineOffset: -2,
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            "*, *::before, *::after": {
+              animationDuration: "0.01ms !important",
+              transitionDuration: "0.01ms !important",
+            },
+          },
+        },
+      },
+      MuiTextField: { defaultProps: { size: "small", variant: "outlined" } },
+      MuiTooltip: {
+        defaultProps: { arrow: true, enterDelay: 450 },
+        styleOverrides: {
+          tooltip: {
+            backgroundColor: paletteTokens.textPrimary,
+            color: paletteTokens.backgroundDefault,
+          },
+        },
+      },
       MuiPaper: {
+        defaultProps: { elevation: 0 },
         styleOverrides: {
           root: {
             backgroundImage: "none",
@@ -48,6 +83,7 @@ export function createAppTheme(mode: ResolvedThemeMode): Theme {
         },
         styleOverrides: {
           root: {
+            minHeight: 34,
             textTransform: "none",
             fontWeight: 600,
           },

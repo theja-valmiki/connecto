@@ -11,3 +11,7 @@
 ## Phase 2.1 update, 25 December 2026
 
 The preceding entries are historical. MIT is selected and the copyright holder remains unconfirmed. One of three complete release runs exceeded two seconds to IPC readiness. Summed working set exceeded the original RAM target in all twelve idle samples, including after 15 minutes. See the [minimal comparison and measurements](PHASE_2_BASELINE_REPORT.md). Windows 10, installer smoke tests and production signing remain outstanding.
+
+## Phase 2.2 update
+
+The remote MIT license resolves ownership for this repository. The idle RAM and startup exceptions remain unapproved. The shell was exercised at 125% on Windows 11. Additional Windows versions and scales are unverified. Three first-run child PIDs remained at the three-second shutdown check and disappeared later. Theme changes temporarily increased private memory. See [performance evidence](PHASE_2_2_PERFORMANCE_REPORT.md). CSP is now restricted. Native ping length limits, console redaction and unused opener registration still need review.

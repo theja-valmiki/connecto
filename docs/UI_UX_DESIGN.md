@@ -1,0 +1,15 @@
+# Phase 2.2 desktop shell
+
+The centered main window starts at 1100 × 720 logical pixels with an 800 × 500 minimum. One 40 px title bar stays above the scrollable content. Its logo uses the existing app icon. Role comes from app metadata. The optional connection label is supplied only when a real status exists.
+
+The title strip uses Tauri's drag region for dragging and double-click. Window buttons are separate siblings. Resize events update the maximize icon from the actual native state. Each button has a tooltip, accessible name and keyboard action. Hovering Close uses the error palette.
+
+The console groups Workspace and System links. Toggle the sidebar between 220 and 64 px. NavLink exposes the current page and the collapsed rail retains accessible labels and tooltips. Appearance controls stay in the sidebar. Narrow dashboards stack their cards. Scroll regions keep the title bar and status bar available.
+
+Dashboard retains diagnostics and the module inventory. Media and Recordings reuse /viewer and /recording. Performance and Logs are placeholders. The existing onboarding and settings links remain accessible. /client is a layout preview with a return link. ViewerLayout and OnboardingLayout are reusable foundations for future route integration. No roles are assigned or stored.
+
+## Actual Windows captures
+
+[System](phase-2-2-system-theme.png) · [Light](phase-2-2-light-theme.png) · [Dark](phase-2-2-dark-theme.png) · [Expanded](phase-2-2-sidebar-expanded.png) · [Collapsed](phase-2-2-sidebar-collapsed.png) · [Client](phase-2-2-client-layout.png) · [Console](phase-2-2-console-layout.png) · [Maximized](phase-2-2-maximized-window.png)
+
+Captured from the running release WebView at 125% scaling. The dark appearance and expanded sidebar captures show the same state. The images show application content, including custom controls, without the surrounding Windows desktop.

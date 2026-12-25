@@ -1,8 +1,16 @@
 # Phase 2 progress
 
-25 December 2026 • Step 2.1 in progress • Steps 2.2–2.12 deferred pending approval. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
+25 December 2026 ? Phase 2.2 shell implemented. Phase 2.3 awaits approval. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
 
-## Validation checklist
+## Phase 2.2
+
+- [x] Design tokens, persistent appearance, custom title bar, layout foundations, sidebar and shared components.
+- [x] Existing IPC, diagnostics and lazy media preserved. 15 frontend and 16 workspace tests passed.
+- [x] Release packages built, native checks and eight captures recorded on Windows 11 at 125%.
+- [x] Three 15-minute benchmarks completed. [Measurements](PHASE_2_2_PERFORMANCE_REPORT.md) and [readiness](PHASE_2_3_READINESS.md).
+- [ ] Resolve outstanding performance approvals and remaining platform checks before sign-off.
+
+## Phase 2.1 validation checklist
 
 - [x] Previous development session cleaned up and port released.
 - [x] Repository, manifests, lockfiles, workflows, architecture and environment inspected.
@@ -14,8 +22,6 @@
 - [x] Memory investigated against a separate minimal release. Security review completed.
 - [x] Seven reports and [dashboard capture](phase-2-1-dashboard.png) documented. Phase 1 architecture preserved and readiness assessed.
 - [ ] Performance acceptance remains open. Investigate startup variance and excess memory or obtain explicit exceptions.
-- [ ] MIT license awaits confirmation of copyright holder.
-- [ ] Foundation commit awaits Git identity, license and final snapshot review.
-- [ ] Create develop and feature/phase-2-ui-ux after the foundation commit.
-
-See [remaining decisions](PHASE_2_2_READINESS.md).
+- [x] Existing remote MIT license preserved.
+- [x] Foundation 46a9fa5 committed using configured identity.
+- [x] Local develop and feature/phase-2-ui-ux created from the foundation.

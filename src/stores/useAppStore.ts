@@ -26,8 +26,18 @@ interface AppStoreState {
   clearPingError: () => void;
 }
 
+const themeKey = "dualconnect.appearance";
+export function readAppearance(): ThemePreference {
+  try {
+    const value = localStorage.getItem(themeKey);
+    if (value === "light" || value === "dark") return value;
+  } catch {
+    /* Storage unavailable. */
+  }
+  return "system";
+}
 export const useAppStore = create<AppStoreState>((set) => ({
-  themePreference: "system",
+  themePreference: readAppearance(),
   appInfo: null,
   systemInfo: null,
   backendStatus: null,
@@ -38,6 +48,11 @@ export const useAppStore = create<AppStoreState>((set) => ({
   pingError: null,
 
   setThemePreference: (preference) => {
+    try {
+      localStorage.setItem(themeKey, preference);
+    } catch {
+      /* Keep in-memory preferences usable. */
+    }
     set({ themePreference: preference });
   },
 

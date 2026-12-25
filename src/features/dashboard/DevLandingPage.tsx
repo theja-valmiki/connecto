@@ -1,4 +1,8 @@
 import { memo, useEffect } from "react";
+import { PageHeader, SectionHeader } from "@components/common";
+import Apps from "@mui/icons-material/Apps";
+import Computer from "@mui/icons-material/ComputerOutlined";
+import Terminal from "@mui/icons-material/Terminal";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SendIcon from "@mui/icons-material/Send";
@@ -8,7 +12,6 @@ import {
   Button,
   CircularProgress,
   Divider,
-  Grid,
   Paper,
   Stack,
   Table,
@@ -38,21 +41,26 @@ const ModuleInventoryCard = memo(function ModuleInventoryCard({
 }: ModuleInventoryCardProps) {
   return (
     <Paper sx={{ p: 2.5 }}>
-      <Typography variant="h6" gutterBottom>
-        Modular Monolith Crate Inventory
-      </Typography>
+      <SectionHeader>Module inventory</SectionHeader>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Heavy media modules remain uninitialized at startup and load lazily only when future PoCs
-        activate them.
+        Media modules stay inactive until needed.
       </Typography>
       <Divider sx={{ mb: 1.5 }} />
       {modules ? (
-        <Table size="small">
+        <Table
+          size="small"
+          sx={{
+            "& th": { fontSize: 12, color: "text.secondary", fontWeight: 600 },
+            "& td, & th": { px: 1, py: 1, fontSize: 13, overflowWrap: "anywhere" },
+            "& code": { fontSize: 12 },
+            "& tr:last-child td": { borderBottom: 0 },
+          }}
+        >
           <TableHead>
             <TableRow>
               <TableCell>Module</TableCell>
               <TableCell>State</TableCell>
-              <TableCell>Heavy Media</TableCell>
+              <TableCell>Media</TableCell>
               <TableCell>Responsibility</TableCell>
             </TableRow>
           </TableHead>
@@ -64,7 +72,7 @@ const ModuleInventoryCard = memo(function ModuleInventoryCard({
                 </TableCell>
                 <TableCell>
                   <StatusBadge
-                    label={mod.state === "ready" ? "Ready" : "Lazy (Uninitialized)"}
+                    label={mod.state === "ready" ? "Ready" : "Lazy"}
                     tone={mod.state === "ready" ? "success" : "default"}
                   />
                 </TableCell>
@@ -98,29 +106,20 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
   const clearPingError = useAppStore((state) => state.clearPingError);
 
   useEffect(() => {
-    void loadDiagnostics();
+    if (!useAppStore.getState().isLoadingDiagnostics) void loadDiagnostics();
   }, [loadDiagnostics]);
 
   return (
-    <Stack spacing={3}>
-      <Paper sx={{ p: 3 }}>
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={2}
-          sx={{
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-          }}
-        >
-          <Box>
-            <Typography variant="h5" gutterBottom>
-              {appInfo?.name ?? "DualConnect"} — Development Foundation
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Phase 1 modular monolith baseline & React-to-Rust Tauri 2 IPC proof of concept.
-            </Typography>
-          </Box>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+    <Stack spacing={2.5}>
+      <PageHeader
+        title="Dashboard"
+        description="Local application and backend diagnostics"
+        actions={
+          <Stack
+            direction="row"
+            useFlexGap
+            sx={{ gap: 1, flexWrap: "wrap", "& button": { fontSize: 13, px: 1.5 } }}
+          >
             <Button
               variant="outlined"
               startIcon={isLoadingDiagnostics ? <CircularProgress size={16} /> : <RefreshIcon />}
@@ -147,8 +146,8 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
               Test Error State
             </Button>
           </Stack>
-        </Stack>
-      </Paper>
+        }
+      />
 
       {diagnosticsError && (
         <Alert severity="error">
@@ -171,85 +170,95 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
         </Alert>
       )}
 
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Paper sx={{ p: 2.5, height: "100%" }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Application
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+          gap: 1.5,
+          "@container (max-width: 710px)": { gridTemplateColumns: "1fr" },
+          "& > div": { overflowWrap: "anywhere", fontSize: 13 },
+          "& .MuiTypography-body2": { fontSize: 13, color: "text.secondary" },
+          "& .MuiTypography-subtitle2": {
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            mb: 1.5,
+            fontWeight: 600,
+            color: "text.primary",
+          },
+          "& svg": { color: "primary.main" },
+        }}
+      >
+        <Paper sx={{ p: 2 }}>
+          <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+            <Apps fontSize="small" /> Application
+          </Typography>
+          <Stack spacing={1}>
+            <Typography variant="h6">{appInfo?.name ?? "DualConnect"}</Typography>
+            <Typography variant="body2">Version: {appInfo?.version ?? "0.0.1"}</Typography>
+            <Typography variant="body2">
+              Identifier: {appInfo?.identifier ?? "com.dualconnect.desktop"}
             </Typography>
+            <Typography variant="body2">
+              Current Theme: {resolvedTheme} (pref: {themePreference})
+            </Typography>
+          </Stack>
+        </Paper>
+
+        <Paper sx={{ p: 2 }}>
+          <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+            <Computer fontSize="small" /> System
+          </Typography>
+          {isLoadingDiagnostics && !systemInfo ? (
+            <CircularProgress size={24} />
+          ) : systemInfo ? (
             <Stack spacing={1}>
-              <Typography variant="h6">{appInfo?.name ?? "DualConnect"}</Typography>
-              <Typography variant="body2">Version: {appInfo?.version ?? "0.0.1"}</Typography>
-              <Typography variant="body2">
-                Identifier: {appInfo?.identifier ?? "com.dualconnect.desktop"}
+              <Typography variant="h6">
+                {systemInfo.snapshot.os} ({systemInfo.snapshot.arch})
               </Typography>
               <Typography variant="body2">
-                Current Theme: {resolvedTheme} (pref: {themePreference})
+                Family: {systemInfo.snapshot.osFamily} ({systemInfo.snapshot.pointerWidthBits}
+                -bit)
+              </Typography>
+              <Typography variant="body2">
+                Logical CPUs: {systemInfo.snapshot.logicalCpus}
+              </Typography>
+              <Typography variant="body2">
+                Windows Native Target: {systemInfo.isWindows ? "Yes" : "No"}
               </Typography>
             </Stack>
-          </Paper>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Paper sx={{ p: 2.5, height: "100%" }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Operating System & Host
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              Waiting for Rust backend response.
             </Typography>
-            {isLoadingDiagnostics && !systemInfo ? (
-              <CircularProgress size={24} />
-            ) : systemInfo ? (
-              <Stack spacing={1}>
-                <Typography variant="h6">
-                  {systemInfo.snapshot.os} ({systemInfo.snapshot.arch})
-                </Typography>
-                <Typography variant="body2">
-                  Family: {systemInfo.snapshot.osFamily} ({systemInfo.snapshot.pointerWidthBits}
-                  -bit)
-                </Typography>
-                <Typography variant="body2">
-                  Logical CPUs: {systemInfo.snapshot.logicalCpus}
-                </Typography>
-                <Typography variant="body2">
-                  Windows Native Target: {systemInfo.isWindows ? "Yes" : "No"}
-                </Typography>
-              </Stack>
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                Waiting for Rust backend response.
-              </Typography>
-            )}
-          </Paper>
-        </Grid>
+          )}
+        </Paper>
 
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Paper sx={{ p: 2.5, height: "100%" }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Native Backend & Environment
-            </Typography>
-            <Stack spacing={1}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                <Typography variant="h6">
-                  {backendStatus ? backendStatus.status.toUpperCase() : "UNCONNECTED"}
-                </Typography>
-                <StatusBadge
-                  label={backendStatus ? "IPC Ready" : "No Native IPC"}
-                  tone={backendStatus ? "success" : "warning"}
-                />
-              </Stack>
-              <Typography variant="body2">
-                Uptime: {backendStatus ? formatUptime(backendStatus.uptimeMs) : "N/A"}
+        <Paper sx={{ p: 2 }}>
+          <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+            <Terminal fontSize="small" /> Native backend
+          </Typography>
+          <Stack spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <Typography variant="h6">
+                {backendStatus ? backendStatus.status.toUpperCase() : "UNCONNECTED"}
               </Typography>
-              <Typography variant="body2">
-                Heavy Media Initialized:{" "}
-                {backendStatus ? String(backendStatus.heavyMediaInitialized) : "unknown"}
-              </Typography>
-              <Typography variant="body2">
-                Dev Environment: React + TypeScript + MUI + Zustand + Tauri 2
-              </Typography>
+              <StatusBadge
+                label={backendStatus ? "IPC Ready" : "No Native IPC"}
+                tone={backendStatus ? "success" : "warning"}
+              />
             </Stack>
-          </Paper>
-        </Grid>
-      </Grid>
+            <Typography variant="body2">
+              Uptime: {backendStatus ? formatUptime(backendStatus.uptimeMs) : "N/A"}
+            </Typography>
+            <Typography variant="body2">
+              Heavy Media Initialized:{" "}
+              {backendStatus ? String(backendStatus.heavyMediaInitialized) : "unknown"}
+            </Typography>
+            <Typography variant="body2">React + TypeScript + MUI + Zustand + Tauri 2</Typography>
+          </Stack>
+        </Paper>
+      </Box>
 
       <ModuleInventoryCard modules={backendStatus?.modules} />
     </Stack>
