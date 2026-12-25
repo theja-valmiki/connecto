@@ -1,9 +1,10 @@
+import { library } from "@services/recordings";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { ViewerLayout } from "@layouts/ViewerLayout";
-import { useSession, recording } from "@services/session";
+import { useSession } from "@services/session";
 import { useMedia, quality, zoomBy } from "@services/media";
 type View = {
   source: string;
@@ -20,6 +21,7 @@ export default function Player({
   client?: boolean;
   close?: () => void;
 }) {
+  const running = library((x) => x.items.some((e) => e.status === "Recording"));
   const s = useSession(),
     m = useMedia();
   const [remote, setRemote] = useState<View | null>(null);
@@ -32,7 +34,7 @@ export default function Player({
   const state: View = remote ?? {
     source: client ? s.windowSource : s.screenSource,
     available: client ? s.active.window : s.active.screen,
-    record: recording(s) || (s.active.window && s.allowed.windowRecord),
+    record: running,
     quality: quality(m),
     audio: !client && s.active.audio,
   };
@@ -51,13 +53,19 @@ export default function Player({
     }
   }, []);
   useEffect(() => {
-    const frame=requestAnimationFrame(wake);return ()=>{cancelAnimationFrame(frame);clearTimeout(timer.current)}
+    const frame = requestAnimationFrame(wake);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer.current);
+    };
   }, [wake]);
   useEffect(() => {
-    let frame=0; if (!detached && (client || useMedia.getState().viewerMode === "Fullscreen"))
-      frame=requestAnimationFrame(()=>void fullscreen(true));
+    let frame = 0;
+    if (!detached && (client || useMedia.getState().viewerMode === "Fullscreen"))
+      frame = requestAnimationFrame(() => void fullscreen(true));
     return () => {
-      cancelAnimationFrame(frame);if (!detached && "__TAURI_INTERNALS__" in window) {
+      cancelAnimationFrame(frame);
+      if (!detached && "__TAURI_INTERNALS__" in window) {
         void getCurrentWindow().setFullscreen(false);
         void invoke("close_viewer");
       }

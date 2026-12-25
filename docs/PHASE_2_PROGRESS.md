@@ -44,3 +44,4 @@
 - Phase 2.6 • Add simulated discovery, pairing, trust and cancellable reconnects
 
 - Phase 2.7 • Implement native viewer lifecycle and simulated media controls
+- Phase 2.8 • Add consent-aware simulated recording and local storage tools

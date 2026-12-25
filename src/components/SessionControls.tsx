@@ -1,3 +1,4 @@
+import { library } from "@services/recordings";
 import { useEffect, useState } from "react";
 import {
   Stack,
@@ -115,6 +116,7 @@ export function Permissions() {
   );
 }
 export function SessionStrip() {
+  const { notice, blocked, items } = library();
   const s = useSession();
   useEffect(() => {
     if (s.phase !== "reconnecting") return;
@@ -154,6 +156,15 @@ export function SessionStrip() {
               Stop {c}
             </Button>
           ),
+      )}
+      {s.peer === "Primary PC" &&
+        (blocked
+          ? notice
+          : items.some((e) => e.status === "Recording")
+            ? "REC · Simulated"
+            : "")}{" "}
+      {s.allowed.windowRecord && (
+        <Button onClick={() => s.grant("windowRecord", false)}>Stop window recording</Button>
       )}
       {recording(s) && (
         <Button size="small" color="error" onClick={() => s.grant("record", false)}>

@@ -25,3 +25,5 @@ dualconnect-core.workspace = true
 dualconnect-diagnostics.workspace = true
 dualconnect-windows-native.workspace = true
 dualconnect-storage.workspace = true
+rfd = "0.15"
+sysinfo = "0.37"

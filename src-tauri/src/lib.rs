@@ -24,6 +24,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            commands::storage::recording_space,
+            commands::storage::external_mp4,
             commands::viewer::open_viewer,
             commands::viewer::close_viewer,
             commands::preferences::get_preferences,

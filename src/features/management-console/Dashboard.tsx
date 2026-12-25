@@ -1,3 +1,4 @@
+import { library } from "@services/recordings";
 import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -5,8 +6,9 @@ import { AppCard, PageHeader, SectionHeader, StatusBadge } from "@components/com
 import { Duration } from "@components/SessionControls";
 import { Preview } from "@components/Preview";
 import { useAppStore } from "@stores/useAppStore";
-import { useSession, recording } from "@services/session";
+import { useSession } from "@services/session";
 export function Dashboard() {
+  const running = library((x) => x.items.some((e) => e.status === "Recording"));
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
@@ -40,7 +42,7 @@ export function Dashboard() {
             <Preview />
             <Typography variant="body2">
               Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} · Recording ·{" "}
-              {recording(s) ? "Recording" : "Off"}
+              {running ? "Recording" : "Off"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {m.profile} · {quality(m)} · {connected ? "Simulated link healthy" : "No link"}

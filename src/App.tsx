@@ -1,3 +1,4 @@
+import { watchRecording } from "@services/recordings";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useLocation } from "react-router-dom";
 import { Alert, Button, CssBaseline, ThemeProvider } from "@mui/material";
@@ -15,6 +16,7 @@ function AuthorizedRole({ client }: { client: boolean }) {
   const nav = useNavigate(),
     path = useLocation().pathname;
   const active = useSession((s) => (client ? s.active.window : s.active.screen));
+  useEffect(() => (client ? undefined : watchRecording()), [client]);
   const home = client ? "/client" : "/console";
   const viewer = path === home + "/viewer";
   useEffect(() => {

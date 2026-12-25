@@ -1,0 +1,61 @@
+import { create } from "zustand";
+export const defaults = {
+  path: "",
+  minimum: 2,
+  automatic: true,
+  discovery: false,
+  reconnect: true,
+  timeout: 60,
+  sidebar: true,
+  notifications: false,
+  viewerMode: "Embedded",
+  resolution: "1080p",
+  fps: 30,
+  profile: "Balanced",
+  adaptive: true,
+  autoHide: true,
+  fallback: true,
+  volume: 100,
+  remote: "System",
+};
+export type Options = typeof defaults;
+const key = "console.options.v1";
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || "{}");
+    const result = { ...defaults };
+    for (const k of Object.keys(defaults) as (keyof Options)[])
+      if (typeof raw[k] === typeof defaults[k]) Object.assign(result, { [k]: raw[k] });
+    return validOptions(result) ? result : defaults;
+  } catch {
+    return defaults;
+  }
+}
+export function validOptions(o: Options) {
+  return (
+    o.path.length < 1024 &&
+    o.minimum >= 1 &&
+    o.minimum <= 10000 &&
+    Number.isInteger(o.timeout) &&
+    o.timeout > 0 &&
+    o.timeout <= 60 &&
+    o.volume >= 0 &&
+    o.volume <= 100 &&
+    [15, 30, 60].includes(o.fps)
+  );
+}
+export const useOptions = create<Options>(load);
+export function saveOptions(o: Options) {
+  if (!validOptions(o)) throw Error("Invalid preferences");
+  localStorage.setItem(key, JSON.stringify(o));
+  useOptions.setState(o);
+}
+export function download(name: string, data: unknown) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
