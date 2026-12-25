@@ -1,0 +1,136 @@
+use super::{Deserialize, Fault, Result, Serialize};
+use dualconnect_security::identity::Peer;
+/// The owner alone can change the grant.
+#[derive(Serialize, Deserialize, Hash, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+#[allow(missing_docs, reason = "Serialized permission labels")]
+pub enum Permission {
+    Screen,
+    Audio,
+    Record,
+    Window,
+    WindowRecord,
+}
+impl Permission {
+    pub(super) fn primary(self) -> bool {
+        matches!(self, Self::Screen | Self::Audio | Self::Record)
+    }
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Hello {
+    pub peer: Peer,
+    pub trusted: bool,
+    pub version: u8,
+    pub app: String,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) enum Decision {
+    Accepted(u128),
+    Rejected,
+}
+#[derive(Serialize, Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
+pub(super) enum Body {
+    Ping,
+    Pong(u64),
+    Request(Permission),
+    Grant(Permission, bool, Option<u64>),
+    ConfigurationRequest(bool),
+    ConfigurationResponse(u64, bool),
+    Disconnect,
+    Error,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Frame {
+    pub version: u8,
+    pub session: String,
+    pub seq: u64,
+    pub body: Body,
+}
+impl Frame {
+    pub fn validate(&self, id: &str, next: u64, primary: bool) -> Result<()> {
+        if self.version != 1 {
+            return Err(Fault::Version);
+        }
+        if self.session != id || self.seq != next {
+            return Err(Fault::Protocol);
+        }
+        match self.body {
+            Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
+            Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
+            Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
+            Body::ConfigurationResponse(_, _) if !primary => Err(Fault::Denied),
+            _ => Ok(()),
+        }
+    }
+}
+/// Bounded local command queue. Messages are never forwarded verbatim.
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
+#[allow(missing_docs, reason = "Self-describing UI actions")]
+pub enum Action {
+    Approve { request: String },
+    Reject { request: String },
+    Remember,
+    Grant { permission: Permission, allow: bool },
+    Request { permission: Permission },
+    Disconnect,
+}
+/// Only emit to the main window of this device.
+#[derive(Clone, Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+#[allow(missing_docs, reason = "State transition events")]
+pub enum Event {
+    Waiting {
+        code: String,
+        expires: u64,
+        remaining: u8,
+        advertised: bool,
+    },
+    Approval {
+        peer: Peer,
+        request: String,
+    },
+    Pending,
+    Connected {
+        peer: Peer,
+        id: String,
+        started: u64,
+        trusted: bool,
+    },
+    Requested {
+        permission: Permission,
+    },
+    Permission {
+        permission: Permission,
+        allow: bool,
+    },
+    Reconnecting,
+    Remembered,
+    Warning {
+        error: Fault,
+    },
+    Failed {
+        error: Fault,
+    },
+    Disconnected,
+}
+#[test]
+fn validate_envelope() {
+    let mut f = Frame {
+        version: 1,
+        session: "one".into(),
+        seq: 1,
+        body: Body::Request(Permission::Audio),
+    };
+    assert!(f.validate("one", 1, false).is_ok());
+    assert_eq!(f.validate("one", 2, false), Err(Fault::Protocol));
+    assert_eq!(f.validate("other", 1, false), Err(Fault::Protocol));
+    assert_eq!(f.validate("one", 1, true), Err(Fault::Denied));
+    f.version = 2;
+    assert_eq!(f.validate("one", 1, false), Err(Fault::Version));
+    assert!(serde_json::from_str::<Body>(r#"{"Request":"keyboard"}"#).is_err());
+}

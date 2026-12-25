@@ -1,0 +1,111 @@
+use super::{
+    Duration, Fault, Result,
+    protocol::{Action, Body, Event, Frame},
+    read, send,
+    session::{Link, Session},
+    timed, trust,
+};
+use std::collections::HashMap;
+use tokio::{
+    io::AsyncWriteExt,
+    time::{Instant, interval},
+};
+impl Session {
+    pub(super) async fn control(&mut self, link: &mut Link) -> Result<()> {
+        let primary = self.local.primary;
+        let mut grants = HashMap::new();
+        let mut requests = HashMap::new();
+        let mut pending = HashMap::new();
+        let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
+        let (mut tx, mut rx) = (0_u64, 0_u64);
+        let mut heartbeat = interval(Duration::from_secs(5));
+        heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut unanswered = std::collections::VecDeque::new();
+        let mut last = Instant::now();
+        if link.trusted {
+            self.identity = trust::remember(
+                &self.identity,
+                &self.cfg.profile,
+                &link.peer,
+                link.address.to_string(),
+            )?;
+        }
+        (self.emit)(Event::Connected {
+            peer: link.peer.clone(),
+            id: link.id.clone(),
+            started: trust::now(),
+            trusted: link.trusted,
+        });
+        loop {
+            // Keep any partially read frame alive across outbound traffic.
+            let frame = read::<_, Frame>(&mut incoming);
+            tokio::pin!(frame);
+            loop {
+                let mut consumed = false;
+                let body = tokio::select! {
+                _=heartbeat.tick()=>{
+                if last.elapsed()>=Duration::from_secs(15){return Err(Fault::Timeout)}
+                unanswered.push_back(tx+1);Some(Body::Ping)
+                }
+                action=self.actions.recv()=>match action{
+                Some(Action::Disconnect)|None=>Some(Body::Disconnect),
+                Some(Action::Remember)=>{
+                self.identity=trust::remember(&self.identity,&self.cfg.profile,&link.peer,link.address.to_string())?;
+                link.trusted=true;(self.emit)(Event::Remembered);None
+                }
+                Some(Action::Grant{permission:p,allow}) if p.primary()==primary=>{
+                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});
+                Some(Body::Grant(p,allow,requests.remove(&p)))
+                }
+                Some(Action::Request{permission:p}) if p.primary()!=primary&&!pending.contains_key(&p)=>{
+                pending.insert(p,tx+1);Some(Body::Request(p))
+                }
+                _=>{(self.emit)(Event::Warning{error:Fault::Denied});None}
+                },
+                next=&mut frame=>{
+                consumed=true;
+                let msg=next?;
+                rx+=1;msg.validate(&link.id,rx,!primary)?;
+                match msg.body{
+                Body::Ping=>Some(Body::Pong(rx)),
+                Body::Pong(seq) if unanswered.pop_front()==Some(seq)=>{last=Instant::now();None}
+                Body::Request(p) if requests.insert(p,rx).is_none()=>{(self.emit)(Event::Requested{permission:p});None}
+                Body::Grant(p,allow,reply)=>{
+                if let Some(n)=reply{if pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}}
+                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
+                }
+                Body::Disconnect=>return Ok(()),
+                Body::ConfigurationRequest(_)=>Some(Body::Error),
+                Body::Error=>None,
+                _=>return Err(Fault::Protocol)
+                }
+                }
+                };
+                if let Some(body) = body {
+                    let closing = matches!(body, Body::Disconnect);
+                    tx += 1;
+                    timed(
+                        5,
+                        send(
+                            &mut outgoing,
+                            &Frame {
+                                version: 1,
+                                session: link.id.clone(),
+                                seq: tx,
+                                body,
+                            },
+                        ),
+                    )
+                    .await?;
+                    if closing {
+                        outgoing.shutdown().await?;
+                        return Ok(());
+                    }
+                }
+                if consumed {
+                    break;
+                }
+            }
+        }
+    }
+}

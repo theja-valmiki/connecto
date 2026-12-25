@@ -177,3 +177,9 @@ fn manual_requires_local_numeric_destination() {
 mod pairing;
 mod transport;
 pub mod trust;
+
+mod control;
+mod protocol;
+mod session;
+pub use protocol::{Action, Event, Permission};
+pub use session::{Config, run};
