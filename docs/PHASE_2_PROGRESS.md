@@ -38,3 +38,5 @@
 - [x] Local develop and feature/phase-2-ui-ux created from the foundation.
 
 - Phase 2.4 • Add primary session controls and independent local permissions
+
+- Phase 2.5 • Build the simulation console dashboard and stream previews
