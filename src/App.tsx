@@ -110,7 +110,7 @@ function Notices() {
         severity={banner.severity === "critical" ? "error" : banner.severity}
         onClose={() => events.setState({ banner: null })}
       >
-        Simulation · {banner.message}
+        {banner.module === "Connection" ? "LAN" : "Simulation"} · {banner.message}
       </Alert>
     ) : null;
   return (

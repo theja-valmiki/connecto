@@ -21,7 +21,10 @@ export function Lifecycle() {
       Notification.permission === "granted"
     ) {
       try {
-        new Notification("DualConnect simulation", { body: notice.message });
+        new Notification(
+          notice.module === "Connection" ? "DualConnect LAN" : "DualConnect simulation",
+          { body: notice.message },
+        );
       } catch {
         /* In-app alert remains available. */
       }

@@ -71,7 +71,7 @@ impl Session {
                 Body::Pong(seq) if unanswered.pop_front()==Some(seq)=>{last=Instant::now();None}
                 Body::Request(p) if requests.insert(p,rx).is_none()=>{(self.emit)(Event::Requested{permission:p});None}
                 Body::Grant(p,allow,reply)=>{
-                if let Some(n)=reply{if pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}}
+                if let Some(n)=reply&& pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}
                 grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
                 }
                 Body::Disconnect=>return Ok(()),

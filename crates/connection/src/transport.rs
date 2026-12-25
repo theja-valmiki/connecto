@@ -25,7 +25,7 @@ pub(super) async fn negotiate(mut tcp: TcpStream, id: &Identity, primary: bool) 
     if version != 1 {
         return Err(Fault::Version);
     }
-    if cert == id.cert() {
+    if cert.len() > 4096 || cert == id.cert() {
         return Err(Fault::Identity);
     }
     let peer = fingerprint(&cert);

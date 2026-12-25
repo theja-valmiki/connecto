@@ -7,6 +7,7 @@ export function Trust() {
   const [remove, ask] = useState(false);
   return (
     <Stack spacing={1} sx={{ overflowWrap: "anywhere" }}>
+      {s.error && <Typography color="error">{s.error}</Typography>}
       <Button onClick={() => void devices()}>Device identity and trust</Button>
       {s.local && (
         <>

@@ -63,9 +63,9 @@ fn start(window: WebviewWindow, j: &mut Jobs, cfg: lan::Config) {
     j.tx = Some(tx);
     j.task = Some(tokio::spawn(async move {
         let view = window.clone();
-        let result = lan::run(cfg, rx, move |event| {
+        let result = Box::pin(lan::run(cfg, rx, move |event| {
             let _ = view.emit_to("main", "lan-state", event);
-        })
+        }))
         .await;
         let event = result.map_or_else(|error| Event::Failed { error }, |()| Event::Disconnected);
         let _ = window.emit_to("main", "lan-state", event);

@@ -75,10 +75,14 @@ impl Session {
     }
     async fn host(&mut self, listener: &Listeners, resuming: bool) -> Result<Link> {
         let mut challenge = Challenge::new();
-        let beacon = discovery::advertise(&self.local.id, &self.local.name, self.cfg.port);
+        let beacon = if cfg!(test) {
+            Err(Fault::Discovery)
+        } else {
+            discovery::advertise(&self.local.id, &self.local.name, self.cfg.port)
+        };
         let expires = trust::now() + 300;
         loop {
-            if challenge.remaining == 0 {
+            if !resuming && challenge.remaining == 0 {
                 return Err(Fault::Attempts);
             }
             if !resuming {
@@ -93,7 +97,9 @@ impl Session {
                 .await
                 .map_err(|_| Fault::Expired)??;
             address.set_port(self.cfg.port);
-            challenge.attempt()?;
+            if !resuming {
+                challenge.attempt()?;
+            }
             let attempt = timeout_at(
                 challenge.expires,
                 timed(12, self.verify(socket, &challenge.code, resuming)),
@@ -140,7 +146,7 @@ impl Session {
         let (mut wire, peer, trusted) =
             timed(12, self.verify(socket, &self.cfg.code, resuming)).await?;
         if !resuming {
-            (self.emit)(Event::Pending)
+            (self.emit)(Event::Pending);
         }
         match timed(300, read(&mut wire)).await? {
             Decision::Accepted(sid) => Ok(Link {
@@ -201,7 +207,9 @@ pub async fn run(
             Err(Fault::Disconnected | Fault::Timeout) if link.trusted && state.cfg.retry > 0 => {
                 (state.emit)(Event::Reconnecting);
                 drop(link);
-                link = timed(state.cfg.retry, state.reconnect(listeners.as_ref())).await?;
+                link =
+                    Box::pin(timed(state.cfg.retry, state.reconnect(listeners.as_ref()))).await?;
+                while state.actions.try_recv().is_ok() {}
             }
             result => return result,
         }
@@ -230,7 +238,7 @@ impl Session {
             {
                 tokio::time::sleep(Duration::from_secs(wait)).await;
                 if let Ok(address) = rx.try_recv() {
-                    self.cfg.target = Some(address)
+                    self.cfg.target = Some(address);
                 }
                 match self.connect(None, true).await {
                     Ok(link) => return Ok(link),

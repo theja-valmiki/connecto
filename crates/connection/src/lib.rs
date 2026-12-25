@@ -1,4 +1,4 @@
-//! Native DualConnect LAN control transport.
+//! Native `DualConnect` LAN control transport.
 use serde::{Deserialize, Serialize};
 use std::{
     net::{IpAddr, SocketAddr},
@@ -112,7 +112,7 @@ async fn listen(port: u16) -> Result<TcpListener> {
     if port < 1024 {
         return Err(Fault::Port);
     }
-    TcpListener::bind(("0.0.0.0", port))
+    TcpListener::bind((if cfg!(test) { "127.0.0.1" } else { "0.0.0.0" }, port))
         .await
         .map_err(|_| Fault::Port)
 }
@@ -152,7 +152,9 @@ struct Listeners(TcpListener, Option<TcpListener>);
 impl Listeners {
     async fn open(port: u16) -> Result<Self> {
         let v4 = listen(port).await?;
-        let v6 = TcpListener::bind(("::", port)).await.ok();
+        let v6 = TcpListener::bind((if cfg!(test) { "::1" } else { "::" }, port))
+            .await
+            .ok();
         Ok(Self(v4, v6))
     }
     async fn accept(&self) -> Result<(TcpStream, SocketAddr)> {
@@ -183,3 +185,5 @@ mod protocol;
 mod session;
 pub use protocol::{Action, Event, Permission};
 pub use session::{Config, run};
+#[cfg(test)]
+mod integration;

@@ -34,7 +34,7 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
   return (
     <Stack spacing={1.5} sx={{ width: "100%", overflowWrap: "anywhere" }}>
       <Typography variant="h6">{s.phase}</Typography>
-      {s.error && <Alert severity="warning">{s.error}</Alert>}
+
       {idle && (
         <>
           {!primary && (
@@ -51,7 +51,7 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
                   variant="outlined"
                   onClick={() => {
                     const i = d.address.lastIndexOf(":");
-                    setIP(d.address.slice(0, i).replace("[","").replace("]",""));
+                    setIP(d.address.slice(0, i).replace("[", "").replace("]", ""));
                     setPort(d.address.slice(i + 1));
                   }}
                 >

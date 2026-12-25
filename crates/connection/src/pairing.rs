@@ -123,7 +123,7 @@ impl Challenge {
 fn expire_and_limit() {
     let mut c = Challenge::new();
     for _ in 0..5 {
-        assert!(c.attempt().is_ok())
+        assert!(c.attempt().is_ok());
     }
     assert_eq!(c.attempt(), Err(Fault::Attempts));
     c.expires = tokio::time::Instant::now();

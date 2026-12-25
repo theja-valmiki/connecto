@@ -73,7 +73,13 @@ export function receive(e: Event) {
       set(idle());
       break;
     case "waiting":
-      set({ ...e, phase: "Waiting for COM 2" });
+      set({
+        code: e.code,
+        expires: e.expires,
+        advertised: e.advertised,
+        remaining: e.remaining,
+        phase: "Waiting for COM 2",
+      });
       break;
     case "approval":
       set({
