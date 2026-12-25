@@ -51,4 +51,7 @@ mod tests {
         assert_eq!(controller.state(), ModuleLifecycleState::UninitializedLazy);
     }
 }
-#[cfg(windows)] pub mod source;
+#[cfg(windows)]
+pub mod capture;
+#[cfg(windows)]
+pub mod source;
