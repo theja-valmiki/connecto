@@ -50,3 +50,4 @@ mod tests {
         assert!(matches!(err, Some(e) if e.code == ErrorCode::InvalidInput));
     }
 }
+pub mod identity;
