@@ -1,0 +1,13 @@
+# DualConnect — Known Limitations (Phase 1)
+
+1. **Idle RAM Exceeds `<= 150 MB` Target With WebView2 Multi-Process Overhead:** On Windows 11 (`x86_64`), the release `dualconnect.exe` binary itself consumes `26.07–28.92 MB` working set (`5.06–5.12 MB` private), but Microsoft Edge WebView2 spawns 6 Chromium child processes bringing total idle memory to `399.32–402.49 MB` working set (`179.34–179.48 MB` private).
+2. **Windows Smart App Control Sensitivity (`os error 4551`):** Local Rust compilation and unsigned binary execution require Smart App Control (`VerifiedAndReputablePolicyState`) to allow locally compiled developer binaries (`0` / Off on the verified host). Public Windows distribution will require Authenticode code signing.
+3. **Windows 10 Untested:** Windows 10 compatibility is a target requirement, but only Windows 11 (`25H2` Build `26200.9974`) was tested in Phase 1.
+4. **Installer Install/Uninstall Smoke Test Pending Approval:** NSIS (`1.48 MiB`) and MSI (`2.14 MiB`) installers were built and inspected, but live installation/uninstallation on the host awaits explicit user approval.
+5. **Provisional Identifier & Licensing:** `com.dualconnect.desktop` is provisional, and `LICENSE` (proposed MIT) is pending explicit user approval.
+6. **Code Signing Deferred:** Production Authenticode code signing is not configured in Phase 1 (`NotSigned`) and will be required prior to public Windows installer distribution.
+7. **Future Phases Unimplemented:** LAN mDNS discovery, pairing, WGC screen capture, WASAPI audio capture, Direct3D 11, WebRTC streaming, SQLite storage, DPAPI protection, and COM 2 recording are skeleton libraries returning `NOT_IMPLEMENTED`.
+
+## Phase 2.1 update, 25 December 2026
+
+The preceding entries are historical. MIT is selected and the copyright holder remains unconfirmed. One of three complete release runs exceeded two seconds to IPC readiness. Summed working set exceeded the original RAM target in all twelve idle samples, including after 15 minutes. See the [minimal comparison and measurements](PHASE_2_BASELINE_REPORT.md). Windows 10, installer smoke tests and production signing remain outstanding.

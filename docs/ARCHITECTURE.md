@@ -1,0 +1,29 @@
+# DualConnect — Architecture
+
+## 1. Architectural Pattern: Modular Monolith
+
+DualConnect uses a **Modular Monolith** split into a strict React + TypeScript frontend and a Rust Cargo Workspace backend:
+
+- **Application Integration Layer (`src-tauri`):** Owns Tauri window management, least-privilege capabilities, managed `AppState`, typed IPC commands (`commands/`), and backend events (`events/`).
+- **Domain & Platform Crates (`crates/*`):** Pure Rust libraries with zero Tauri dependency so core logic remains testable, decoupled, and reusable.
+
+## 2. Cargo Workspace Dependency Graph (Acyclic)
+
+| Crate                   | Package Name                 | Responsibility                                                    | Heavy Media |
+| ----------------------- | ---------------------------- | ----------------------------------------------------------------- | ----------- |
+| `crates/core`           | `dualconnect-core`           | Shared `CoreError`, `ErrorCode`, `DeviceRole`, `ModuleDescriptor` | No          |
+| `crates/diagnostics`    | `dualconnect-diagnostics`    | Non-sensitive host snapshot & module readiness inventory          | No          |
+| `crates/windows-native` | `dualconnect-windows-native` | Isolated Windows native API boundary                              | No          |
+| `crates/security`       | `dualconnect-security`       | Six-digit pairing validation, auth, DPAPI contracts               | No          |
+| `crates/storage`        | `dualconnect-storage`        | Local SQLite persistence contracts                                | No          |
+| `crates/connection`     | `dualconnect-connection`     | mDNS LAN discovery & peer session signaling contracts             | No          |
+| `crates/screen`         | `dualconnect-screen`         | WGC screen/window capture contracts (lazy)                        | Yes         |
+| `crates/audio`          | `dualconnect-audio`          | WASAPI audio capture contracts (lazy)                             | Yes         |
+| `crates/media`          | `dualconnect-media`          | D3D11 / WebRTC media transport contracts (lazy)                   | Yes         |
+| `crates/recording`      | `dualconnect-recording`      | Consent-gated local recording contracts (lazy)                    | Yes         |
+
+## 3. Startup & IPC Design Rules
+
+1. **Lazy Heavy Media:** `dualconnect-screen`, `dualconnect-audio`, `dualconnect-media`, and `dualconnect-recording` remain `UninitializedLazy` during startup.
+2. **No Raw Media Over Tauri IPC:** Future video/audio frames must stream directly over WebRTC/native media pipelines, never serialized through Tauri JSON IPC.
+3. **Strict Frontend Separation:** React features (`src/features/*`) communicate exclusively through typed wrappers in `src/services/tauriService.ts` and Zustand state in `src/stores/useAppStore.ts`.

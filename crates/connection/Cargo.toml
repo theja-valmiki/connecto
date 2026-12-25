@@ -1,0 +1,15 @@
+[package]
+name = "dualconnect-connection"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "LAN mDNS discovery and peer-to-peer connection lifecycle contracts."
+
+[lints]
+workspace = true
+
+[dependencies]
+dualconnect-core.workspace = true
+dualconnect-security.workspace = true
+serde.workspace = true

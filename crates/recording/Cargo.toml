@@ -1,0 +1,14 @@
+[package]
+name = "dualconnect-recording"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Lazy-initialized consent-based local session recording contracts for COM 2."
+
+[lints]
+workspace = true
+
+[dependencies]
+dualconnect-core.workspace = true
+serde.workspace = true

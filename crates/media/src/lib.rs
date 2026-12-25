@@ -1,0 +1,63 @@
+//! Media transport & hardware acceleration contracts (Direct3D 11 / WebRTC in future phases).
+//!
+//! Raw video frames must never be transferred over Tauri IPC.
+
+use dualconnect_audio::AudioCaptureController;
+use dualconnect_core::{CoreError, ModuleLifecycleState};
+use dualconnect_screen::ScreenCaptureController;
+
+/// Heavy media pipeline orchestrator (lazy-initialized).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MediaPipeline {
+    state: ModuleLifecycleState,
+    screen: ScreenCaptureController,
+    audio: AudioCaptureController,
+}
+
+impl Default for MediaPipeline {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl MediaPipeline {
+    /// Creates an uninitialized media pipeline without starting D3D11 or WebRTC.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            state: ModuleLifecycleState::UninitializedLazy,
+            screen: ScreenCaptureController::new(),
+            audio: AudioCaptureController::new(),
+        }
+    }
+
+    /// Returns whether any underlying heavy media subsystem has been initialized.
+    #[must_use]
+    pub const fn is_initialized(&self) -> bool {
+        matches!(self.state, ModuleLifecycleState::Ready)
+            || matches!(self.screen.state(), ModuleLifecycleState::Ready)
+            || matches!(self.audio.state(), ModuleLifecycleState::Ready)
+    }
+
+    /// Placeholder for starting a WebRTC media session.
+    ///
+    /// # Errors
+    /// Always returns `CoreError::not_implemented` in Phase 1.
+    pub fn start_session(&self) -> Result<(), CoreError> {
+        Err(CoreError::not_implemented(
+            "dualconnect-media",
+            "WebRTC / Direct3D 11 media pipeline",
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn media_pipeline_does_not_initialize_on_creation() {
+        let pipeline = MediaPipeline::new();
+        assert!(!pipeline.is_initialized());
+    }
+}

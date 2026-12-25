@@ -1,0 +1,16 @@
+[package]
+name = "dualconnect-media"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Lazy-initialized Direct3D 11 and WebRTC media pipeline contracts."
+
+[lints]
+workspace = true
+
+[dependencies]
+dualconnect-core.workspace = true
+dualconnect-screen.workspace = true
+dualconnect-audio.workspace = true
+serde.workspace = true

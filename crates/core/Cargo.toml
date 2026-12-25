@@ -1,0 +1,14 @@
+[package]
+name = "dualconnect-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Shared domain types, error conventions, and module lifecycle contracts for DualConnect."
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "dualconnect-storage"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Local SQLite metadata, device role persistence, and recording catalog contracts."
+
+[lints]
+workspace = true
+
+[dependencies]
+dualconnect-core.workspace = true
+serde.workspace = true
