@@ -35,6 +35,10 @@ pub(super) async fn negotiate(mut tcp: TcpStream, id: &Identity, primary: bool) 
     let own = vec![CertificateDer::from(id.cert().to_vec())];
     let key = PrivatePkcs8KeyDer::from(id.pkcs8().to_vec()).into();
     let versions = &[&rustls::version::TLS13];
+    #[allow(
+        deprecated,
+        reason = "Use the configured ring TLS 1.3 provider on MSVC"
+    )]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let wire: Wire = if primary {
         let verify = WebPkiClientVerifier::builder_with_provider(Arc::new(roots), provider.clone())

@@ -196,5 +196,51 @@ pub async fn run(
     };
     let mut link = state.connect(listeners.as_ref(), false).await?;
     zeroize::Zeroize::zeroize(&mut *state.cfg.code);
-    state.control(&mut link).await
+    loop {
+        match state.control(&mut link).await {
+            Err(Fault::Disconnected | Fault::Timeout) if link.trusted && state.cfg.retry > 0 => {
+                (state.emit)(Event::Reconnecting);
+                drop(link);
+                link = timed(state.cfg.retry, state.reconnect(listeners.as_ref())).await?;
+            }
+            result => return result,
+        }
+    }
+}
+
+impl Session {
+    async fn reconnect(&mut self, listeners: Option<&Listeners>) -> Result<Link> {
+        if listeners.is_some() {
+            return self.connect(listeners, true).await;
+        }
+        let peer = self.identity.pin().ok_or(Fault::Identity)?.peer.clone();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let scan = discovery::browse(move |items| {
+            if let Some(candidate) = items.iter().find(|item| {
+                item.instance
+                    .starts_with(&format!("dc-{}.", &peer.id[..16]))
+            }) {
+                let _ = tx.try_send(candidate.address);
+            }
+        });
+        let attempts = async {
+            for wait in [0, 1, 3, 7, 15, 30]
+                .into_iter()
+                .chain(std::iter::repeat(30))
+            {
+                tokio::time::sleep(Duration::from_secs(wait)).await;
+                if let Ok(address) = rx.try_recv() {
+                    self.cfg.target = Some(address)
+                }
+                match self.connect(None, true).await {
+                    Ok(link) => return Ok(link),
+                    Err(Fault::Identity) => return Err(Fault::Identity),
+                    Err(_) => {}
+                }
+            }
+            Err(Fault::Timeout)
+        };
+        tokio::pin!(attempts);
+        tokio::select! {r=&mut attempts=>r,_=scan=>attempts.await}
+    }
 }

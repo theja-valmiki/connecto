@@ -1,3 +1,4 @@
+//! Explicit device pinning and removal.
 use super::{Fault, Result};
 use dualconnect_security::identity::{Identity, Peer, Pin};
 use std::time::{SystemTime, UNIX_EPOCH};

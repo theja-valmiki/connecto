@@ -37,6 +37,7 @@ pub(crate) fn advertise(id: &str, name: &str, port: u16) -> Result<Beacon> {
 /// A candidate is never used as proof of identity.
 #[derive(Clone, serde::Serialize)]
 pub struct Candidate {
+    pub(crate) instance: String,
     /// Unverified display label.
     pub name: String,
     /// Validated endpoint.
@@ -66,6 +67,7 @@ pub async fn browse(mut update: impl FnMut(Vec<Candidate>)) -> std::result::Resu
                             .filter_map(|a| endpoint(a.to_ip_addr(), s.get_port()).ok())
                             .filter(|a| !a.ip().is_loopback())
                             .map(|address| Candidate {
+                                instance: key.clone(),
                                 name: name.clone(),
                                 address,
                             })
