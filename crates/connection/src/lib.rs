@@ -176,3 +176,4 @@ fn manual_requires_local_numeric_destination() {
 }
 mod pairing;
 mod transport;
+pub mod trust;
