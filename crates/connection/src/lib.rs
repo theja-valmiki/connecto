@@ -140,3 +140,37 @@ fn valid_name(s: &str) -> bool {
         && s.len() <= 240
         && !s.chars().any(char::is_control)
 }
+
+/// Validate a manual endpoint without DNS or network probes.
+/// # Errors
+/// Reject public, off-subnet, or reserved destinations.
+pub fn manual(address: &str) -> std::result::Result<SocketAddr, Fault> {
+    let a: SocketAddr = address.parse().map_err(|_| Fault::Address)?;
+    endpoint(a.ip(), a.port())
+}
+struct Listeners(TcpListener, Option<TcpListener>);
+impl Listeners {
+    async fn open(port: u16) -> Result<Self> {
+        let v4 = listen(port).await?;
+        let v6 = TcpListener::bind(("::", port)).await.ok();
+        Ok(Self(v4, v6))
+    }
+    async fn accept(&self) -> Result<(TcpStream, SocketAddr)> {
+        loop {
+            let pair = if let Some(v6) = &self.1 {
+                tokio::select! {a=self.0.accept()=>a?,b=v6.accept()=>b?}
+            } else {
+                self.0.accept().await?
+            };
+            if local(pair.1.ip()) {
+                return Ok(pair);
+            }
+        }
+    }
+}
+#[test]
+fn manual_requires_local_numeric_destination() {
+    assert!(manual("[::1]:47921").is_ok());
+    assert!(manual("localhost:47921").is_err());
+    assert!(manual("127.0.0.1:65536").is_err());
+}
