@@ -1,7 +1,8 @@
+import { useVideo } from "@services/video";
 import { bindLan } from "@services/lan";
 import { Lifecycle } from "@components/Lifecycle";
 import { events, monitor } from "@services/events";
-import { watchRecording } from "@services/recordings";
+
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useLocation } from "react-router-dom";
 import { Alert, Button, CssBaseline, ThemeProvider } from "@mui/material";
@@ -11,16 +12,16 @@ import { useSystemTheme } from "@hooks/useSystemTheme";
 import { useAppStore } from "@stores/useAppStore";
 import { createAppTheme } from "@themes/theme";
 
-import { canView, useMedia } from "@services/media";
-import { useSession } from "@services/session";
+import { useMedia } from "@services/media";
+
 import { invoke } from "@tauri-apps/api/core";
 const Player = lazy(() => import("@features/viewer/Player"));
 function AuthorizedRole({ client }: { client: boolean }) {
   useEffect(bindLan, [client]);
   const nav = useNavigate(),
     path = useLocation().pathname;
-  const active = useSession((s) => (client ? s.active.window : s.active.screen));
-  useEffect(() => (client ? undefined : watchRecording()), [client]);
+  const active = useVideo((s) => !client && s.authorized);
+
   const home = client ? "/client" : "/console";
   const viewer = path === home + "/viewer";
   useEffect(() => {
@@ -29,7 +30,8 @@ function AuthorizedRole({ client }: { client: boolean }) {
         e.ctrlKey &&
         e.shiftKey &&
         e.key.toLowerCase() === "v" &&
-        canView(client) &&
+        !client &&
+        useVideo.getState().authorized &&
         !(e.target as HTMLElement)?.closest("input,select,textarea,[contenteditable=true]")
       ) {
         e.preventDefault();

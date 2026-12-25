@@ -1,18 +1,13 @@
-import { library } from "@services/recordings";
+import { viewerBridge, useVideo } from "@services/video";
+import { VideoSurface } from "@components/VideoSurface";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { ViewerLayout } from "@layouts/ViewerLayout";
-import { useSession } from "@services/session";
-import { useMedia, quality, zoomBy } from "@services/media";
-type View = {
-  source: string;
-  available: boolean;
-  record: boolean;
-  quality: string;
-  audio: boolean;
-};
+
+import { useMedia, zoomBy } from "@services/media";
 const detached = location.search === "?detached";
 export default function Player({
   client = false,
@@ -21,24 +16,15 @@ export default function Player({
   client?: boolean;
   close?: () => void;
 }) {
-  const running = library((x) => x.items.some((e) => e.status === "Recording"));
-  const s = useSession(),
+  const video = useVideo(),
     m = useMedia();
-  const [remote, setRemote] = useState<View | null>(null);
+  useEffect(viewerBridge, []);
   const [full, setFull] = useState(false),
     [paused, pause] = useState(false),
     [zoom, setZoom] = useState(0),
     [error, setError] = useState(false);
   const [visible, show] = useState(true),
     timer = useRef<number>(0);
-  const state: View = remote ?? {
-    source: client ? s.windowSource : s.screenSource,
-    available: client ? s.active.window : s.active.screen,
-    record: running,
-    quality: quality(m),
-    audio: !client && s.active.audio,
-  };
-  const serialized = JSON.stringify(state);
   const wake = useCallback(() => {
     show(true);
     clearTimeout(timer.current);
@@ -71,21 +57,7 @@ export default function Player({
       }
     };
   }, [client, fullscreen]);
-  useEffect(() => {
-    const bus = new BroadcastChannel("dualconnect-viewer");
-    if (detached) {
-      bus.onmessage = (e) => {
-        if (typeof e.data === "string" && e.data.startsWith("{")) setRemote(JSON.parse(e.data));
-      };
-      bus.postMessage("ready");
-    } else {
-      bus.onmessage = (e) => {
-        if (e.data === "ready") bus.postMessage(serialized);
-      };
-      bus.postMessage(serialized);
-    }
-    return () => bus.close();
-  }, [serialized]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable=true]"))
@@ -115,9 +87,7 @@ export default function Player({
         toolbar={
           <Stack spacing={1} sx={{ p: 1 }}>
             <Typography variant="body2">
-              Simulation · View only · {state.quality} ·{" "}
-              {state.record ? "Recording on COM 2" : "Recording off"} ·{" "}
-              {state.available ? "Sharing" : "Unavailable"}
+              View only · {paused ? "Paused" : video.status} · {video.stats}
             </Typography>
             {error && (
               <Alert severity="error" onClose={() => setError(false)}>
@@ -139,11 +109,7 @@ export default function Player({
                   +
                 </Button>
                 <Button onClick={() => pause(!paused)}>{paused ? "Resume" : "Pause"}</Button>
-                {state.audio && (
-                  <Button onClick={() => useMedia.setState({ muted: !m.muted })}>
-                    {m.muted ? "Unmute" : "Mute"}
-                  </Button>
-                )}
+
                 {!detached && (
                   <Button onClick={() => void invoke("open_viewer").catch(() => setError(true))}>
                     Detach
@@ -157,24 +123,7 @@ export default function Player({
           </Stack>
         }
       >
-        <Box
-          sx={{
-            width: zoom ? (1280 * zoom) / 100 : "100%",
-            height: zoom ? (720 * zoom) / 100 : "100%",
-            display: "grid",
-            placeContent: "center",
-            bgcolor: "background.paper",
-            textAlign: "center",
-            fontSize: zoom ? (24 * zoom) / 100 : 26,
-          }}
-        >
-          {state.available
-            ? paused
-              ? "Playback paused"
-              : state.source
-            : "Waiting for authorized content"}
-          <Typography color="text.secondary">Simulated picture · No live media</Typography>
-        </Box>
+        <VideoSurface paused={paused} zoom={zoom} />
       </ViewerLayout>
     </Box>
   );

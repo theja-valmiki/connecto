@@ -1,3 +1,4 @@
+import { videoEvent, type VideoEvent, resetVideo } from "./video";
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -21,7 +22,7 @@ const messages: Record<string, string> = {
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
   Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect 0.3.0.",
+  Version: "Both computers must use DualConnect 0.4.0.",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
   Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
@@ -123,10 +124,13 @@ export function receive(e: Event) {
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
   const off = [
-    listen<Event>("lan-state", (e) => receive(e.payload)),
+    listen<Event | VideoEvent>("lan-state", ({ payload }) =>
+      "session" in payload ? videoEvent(payload) : receive(payload),
+    ),
     listen<Candidate[]>("lan-devices", (e) => set({ devices: e.payload })),
   ];
   return () => {
+    resetVideo();
     for (const p of off) void p.then((fn) => fn());
     set({ ...idle(), pin: null, local: "" });
   };
