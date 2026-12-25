@@ -40,3 +40,5 @@
 - Phase 2.4 • Add primary session controls and independent local permissions
 
 - Phase 2.5 • Build the simulation console dashboard and stream previews
+
+- Phase 2.6 • Add simulated discovery, pairing, trust and cancellable reconnects

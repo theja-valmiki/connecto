@@ -15,7 +15,13 @@ const empty = () => ({
   record: false,
   windowRecord: false,
 });
+export type Discovery = "Available" | "Unavailable" | "Failure";
 const initial = () => ({
+  discovered: false,
+  retryAt: 0,
+  deadline: 0,
+  attempt: 0,
+  restore: false,
   phase: "disconnected" as Phase,
   code: "",
   expires: 0,
@@ -37,11 +43,85 @@ interface Session
     ConnectionService,
     AuthorizationService,
     MediaService {
+  discover: (scenario: Discovery, delay?: number) => void;
+  join: () => void;
+  interrupt: (recover: boolean, seconds?: number) => void;
+  retry: () => void;
   select: (key: Channel, name: string) => void;
   expire: () => void;
 }
 export const useSession = create<Session>((set, get) => ({
   ...initial(),
+  discover(scenario, delay = 600) {
+    if (!["disconnected", "failed"].includes(get().phase)) return;
+    const id = crypto.randomUUID();
+    set({ ...initial(), phase: "discovering", id });
+    const timer = setTimeout(() => {
+      off();
+      if (get().id !== id) return;
+      if (scenario === "Available") set({ phase: "disconnected", discovered: true, id: "" });
+      else
+        set({
+          ...initial(),
+          phase: "failed",
+          error: {
+            code: "discovery",
+            message:
+              scenario === "Failure"
+                ? "Discovery failed. Try a manual address."
+                : "No devices available.",
+          },
+        });
+    }, delay);
+    const off = useSession.subscribe((next) => {
+      if (next.id !== id) {
+        clearTimeout(timer);
+        off();
+      }
+    });
+  },
+  join() {
+    if (!["disconnected", "failed"].includes(get().phase)) return;
+    get().create();
+    set({ peer: "Primary PC" });
+  },
+  interrupt(restore, seconds = 60) {
+    if (get().phase !== "connected") return;
+    if (seconds <= 0) {
+      get().disconnect();
+      return;
+    }
+    set({
+      phase: "reconnecting",
+      allowed: empty(),
+      active: empty(),
+      restore,
+      attempt: 0,
+      retryAt: Date.now() + 1000,
+      deadline: Date.now() + Math.min(seconds, 60) * 1000,
+    });
+  },
+  retry() {
+    const s = get(),
+      now = Date.now();
+    if (s.phase !== "reconnecting") return;
+    if (now >= s.deadline) {
+      set({
+        ...initial(),
+        error: { code: "timeout", message: "Reconnect timed out. Start a fresh session." },
+      });
+      return;
+    }
+    if (now < s.retryAt) return;
+    if (s.restore && s.attempt >= 1) {
+      set({ phase: "connected", retryAt: 0, deadline: 0 });
+      return;
+    }
+    set({
+      attempt: s.attempt + 1,
+      retryAt: Math.min(s.deadline, now + ([3000, 7000, 15000, 30000][s.attempt] ?? 30000)),
+    });
+  },
   create() {
     if (!["disconnected", "failed", "waiting"].includes(get().phase)) return;
     const code = String(Math.floor(Math.random() * 900000) + 100000);
@@ -85,7 +165,7 @@ export const useSession = create<Session>((set, get) => ({
   approve() {
     get().expire();
     if (get().phase !== "approval") return;
-    set({ phase: "connected", code: "", started: Date.now(), id: crypto.randomUUID() });
+    set({ phase: "connected", expires: 0, code: "", started: Date.now(), id: crypto.randomUUID() });
   },
   reject() {
     if (get().phase === "approval")

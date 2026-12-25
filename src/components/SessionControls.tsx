@@ -116,7 +116,20 @@ export function Permissions() {
 }
 export function SessionStrip() {
   const s = useSession();
-  if (s.phase !== "connected" && s.phase !== "reconnecting") return null;
+  useEffect(() => {
+    if (s.phase !== "reconnecting") return;
+    const id = setTimeout(s.retry, Math.max(0, s.retryAt - Date.now()));
+    return () => clearTimeout(id);
+  }, [s.phase, s.retryAt, s.retry]);
+  if (s.phase === "reconnecting")
+    return (
+      <Stack direction="row" sx={{ alignItems: "center", gap: 2, px: 2 }}>
+        Simulation / Reconnecting / Attempt {s.attempt + 1}
+        <Duration until={s.deadline} />
+        <Button onClick={s.disconnect}>Cancel reconnect</Button>
+      </Stack>
+    );
+  if (s.phase !== "connected") return null;
   return (
     <Box
       sx={{

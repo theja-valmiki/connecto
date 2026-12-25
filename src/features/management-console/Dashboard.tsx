@@ -37,7 +37,7 @@ export function Dashboard() {
             </Stack>
             <Preview />
             <Typography variant="body2">
-              Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} ?  Recording ·{" "}
+              Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} ? Recording ·{" "}
               {recording(s) ? "Recording" : "Off"}
             </Typography>
             <Typography variant="body2" color="text.secondary">

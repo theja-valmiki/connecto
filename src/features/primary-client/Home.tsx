@@ -1,3 +1,4 @@
+import { NetworkActions, Trust } from "@features/connection/NetworkActions";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Stack, Button, Paper, Typography, Divider } from "@mui/material";
@@ -75,6 +76,7 @@ export default function Home() {
         {s.phase === "connected" && (
           <>
             <Permissions />
+            <NetworkActions />
             <Button
               onClick={() => {
                 s.stop("audio");
@@ -97,6 +99,7 @@ export default function Home() {
             </Button>
           </>
         )}
+        <Trust />
         <Divider flexItem />
         <Stack direction="row">
           <Button component={Link} to="/client/settings">
