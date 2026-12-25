@@ -1,4 +1,6 @@
-import { library } from "@services/recordings";
+import { control, useLan, command } from "@services/lan";
+import { Link } from "react-router-dom";
+import { useAppStore } from "@stores/useAppStore";
 import { useEffect, useState } from "react";
 import {
   Stack,
@@ -10,7 +12,7 @@ import {
   MenuItem,
   Box,
 } from "@mui/material";
-import { session, useSession, recording } from "@services/session";
+import { useSession } from "@services/session";
 import type { Channel } from "@services/contracts";
 export function Duration({ since, until }: { since?: number; until?: number }) {
   const [now, set] = useState(Date.now);
@@ -116,64 +118,24 @@ export function Permissions() {
   );
 }
 export function SessionStrip() {
-  const { notice, blocked, items } = library();
-  const s = useSession();
-  useEffect(() => {
-    if (s.phase !== "reconnecting") return;
-    const id = setTimeout(s.retry, Math.max(0, s.retryAt - Date.now()));
-    return () => clearTimeout(id);
-  }, [s.phase, s.retryAt, s.retry]);
-  if (s.phase === "reconnecting")
-    return (
-      <Stack direction="row" sx={{ alignItems: "center", gap: 2, px: 2 }}>
-        Simulation / Reconnecting / Attempt {s.attempt + 1}
-        <Duration until={s.deadline} />
-        <Button onClick={s.disconnect}>Cancel reconnect</Button>
-      </Stack>
-    );
-  if (s.phase !== "connected") return null;
+  const lan = useLan(),
+    s = useSession(),
+    primary = useAppStore((a) => a.role === "COM1");
+  if (lan.phase === "Disconnected" || lan.phase === "Discovering") return null;
   return (
-    <Box
-      sx={{
-        px: 1.5,
-        py: 0.5,
-        bgcolor: "background.paper",
-        borderBottom: 1,
-        borderColor: "divider",
-        display: "flex",
-        alignItems: "center",
-        gap: 1.5,
-        flexWrap: "wrap",
-        fontSize: 13,
-      }}
-    >
-      <strong>Simulation · {s.phase}</strong>
-      <Duration since={s.started} />
-      {(["screen", "audio", "window"] as const).map(
-        (c) =>
-          s.active[c] && (
-            <Button key={c} size="small" color="warning" onClick={() => s.stop(c)}>
-              Stop {c}
-            </Button>
-          ),
-      )}
-      {s.peer === "Primary PC" &&
-        (blocked
-          ? notice
-          : items.some((e) => e.status === "Recording")
-            ? "REC · Simulated"
-            : "")}{" "}
-      {s.allowed.windowRecord && (
-        <Button onClick={() => s.grant("windowRecord", false)}>Stop window recording</Button>
-      )}
-      {recording(s) && (
-        <Button size="small" color="error" onClick={() => s.grant("record", false)}>
-          Stop recording
-        </Button>
-      )}
-      <Button sx={{ ml: "auto" }} size="small" color="error" onClick={() => session().disconnect()}>
-        Disconnect
+    <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
+      <strong>LAN · {lan.phase}</strong>
+      {s.started > 0 && <Duration since={s.started} />}
+      <Button component={Link} to={primary ? "/client" : "/console/connection"}>
+        {lan.requested.length ? "Review permission requests" : "Session controls"}
       </Button>
+      {lan.phase === "Connected" ? (
+        <Button color="error" onClick={() => control("disconnect")}>
+          Disconnect
+        </Button>
+      ) : (
+        <Button onClick={() => command({ op: "cancel" })}>Cancel connection</Button>
+      )}
     </Box>
   );
 }

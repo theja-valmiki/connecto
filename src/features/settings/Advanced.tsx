@@ -58,8 +58,7 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
           <Stack spacing={1}>
             {field("discovery", "Discover on opening Connection")}
             {field("reconnect", "Automatic reconnect")}
-            {field("timeout", "Reconnect timeout (1–60 seconds)")}Manual IPv4 fallback in Connection
-            · Simulated only
+            {field("timeout", "Reconnect timeout (1–60 seconds)")}Manual IPv4 and IPv6 in Connection
           </Stack>
         </details>
       </AppCard>
@@ -123,7 +122,7 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
       <AppCard>
         <details>
           <summary>Privacy and Security</summary>View only. Sharing and recording require fresh
-          consent every session. Local demo data has no secure authentication or encryption.
+          consent every session. Verify the device identity before remembering a peer.
           <Trust />
         </details>
       </AppCard>

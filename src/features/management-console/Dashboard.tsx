@@ -17,7 +17,7 @@ export function Dashboard() {
     <Stack spacing={2.5}>
       <PageHeader
         title="Session overview"
-        description={device + " · Management Console · Simulation mode"}
+        description={device + " · Management Console · LAN control · Media unavailable"}
         actions={
           <StatusBadge
             label={connected ? "Connected" : s.phase === "disconnected" ? "Disconnected" : s.phase}
@@ -45,7 +45,7 @@ export function Dashboard() {
               {running ? "Recording" : "Off"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {m.profile} · {quality(m)} · {connected ? "Simulated link healthy" : "No link"}
+              {m.profile} · {quality(m)} · {connected ? "TLS connected" : "No link"}
             </Typography>
             {connected ? (
               <Button

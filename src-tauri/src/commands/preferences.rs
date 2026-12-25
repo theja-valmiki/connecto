@@ -86,6 +86,9 @@ pub fn save_preferences(
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let saved = preferences::save(&directory(&app)?, payload, &previous)?;
+    if *role != saved.role() {
+        app.state::<super::lan::Network>().stop();
+    }
     *role = saved.role();
     Ok(saved)
 }

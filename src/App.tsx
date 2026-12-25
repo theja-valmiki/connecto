@@ -1,3 +1,4 @@
+import { bindLan } from "@services/lan";
 import { Lifecycle } from "@components/Lifecycle";
 import { events, monitor } from "@services/events";
 import { watchRecording } from "@services/recordings";
@@ -15,6 +16,7 @@ import { useSession } from "@services/session";
 import { invoke } from "@tauri-apps/api/core";
 const Player = lazy(() => import("@features/viewer/Player"));
 function AuthorizedRole({ client }: { client: boolean }) {
+  useEffect(bindLan, [client]);
   const nav = useNavigate(),
     path = useLocation().pathname;
   const active = useSession((s) => (client ? s.active.window : s.active.screen));

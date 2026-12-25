@@ -24,7 +24,7 @@ export function ViewerPage() {
     m = useMedia(),
     patch = useMedia.setState;
   const [peer, show] = useState(false);
-  const connected = s.phase === "connected";
+  const connected = s.active.screen || s.active.window;
   return (
     <Stack spacing={2}>
       <PageHeader
@@ -42,7 +42,9 @@ export function ViewerPage() {
         }
       />
       {!connected && (
-        <Alert severity="info">Pair a demo device in Connection to enable sources.</Alert>
+        <Alert severity="info">
+          Media transport is unavailable. Manage LAN permissions in Connection.
+        </Alert>
       )}
       <Box
         sx={{

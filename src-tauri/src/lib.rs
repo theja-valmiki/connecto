@@ -16,14 +16,17 @@ use state::AppState;
 pub fn run() {
     tauri::Builder::default()
         .manage(AppState::new())
+        .manage(commands::lan::Network::default())
         .plugin(tauri_plugin_opener::init())
         .on_window_event(|window, event| {
             use tauri::Manager;
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.state::<commands::lan::Network>().stop();
                 commands::viewer::close_viewer(window.app_handle().clone());
             }
         })
         .invoke_handler(tauri::generate_handler![
+            commands::lan::lan_command,
             commands::storage::recording_space,
             commands::storage::external_mp4,
             commands::metrics::local_metrics,

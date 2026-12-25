@@ -16,3 +16,4 @@ pub(super) fn require_console(window: &tauri::WebviewWindow) -> Result<(), &'sta
         Err("Management console required")
     }
 }
+pub mod lan;

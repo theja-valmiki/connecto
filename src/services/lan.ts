@@ -1,0 +1,155 @@
+import { create } from "zustand";
+import { listen } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
+import { session, useSession } from "./session";
+import type { Source } from "./contracts";
+import { useOptions } from "./options";
+
+type Peer = { name: string; primary: boolean; id: string };
+type Pin = { peer: Peer; address: string; last: number };
+type Candidate = { name: string; address: string };
+type Event =
+  | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
+  | { type: "approval"; peer: Peer; request: string }
+  | { type: "connected"; peer: Peer; id: string; started: number; trusted: boolean }
+  | { type: "warning" | "failed"; error: string }
+  | { type: "requested" | "permission"; permission: Source; allow: boolean }
+  | { type: "pending" | "disconnected" | "reconnecting" | "remembered" };
+const messages: Record<string, string> = {
+  Address: "Use an IPv4 or IPv6 address on a directly connected private subnet.",
+  Port: "Choose an available port from 1024 to 65535.",
+  Unreachable: "Check the address, listener and Windows Firewall private network access.",
+  Timeout: "Connection timed out. Check the network and retry.",
+  Protocol: "Invalid session message. Start a new session.",
+  Version: "Both computers must use DualConnect 0.3.0.",
+  Identity:
+    "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
+  Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
+  Expired: "Code expired. Create a fresh session.",
+  Rejected: "Pairing declined on COM 1.",
+  Disconnected: "Connection closed. Retry when the primary is available.",
+  Busy: "Another operation is active. Cancel it first.",
+  Discovery: "Discovery unavailable. Enter the address manually.",
+  Storage: "Windows credential store unavailable. Check your Windows account.",
+  Denied: "This role cannot perform that action.",
+  Attempts: "Five attempts used. Generate a new code.",
+};
+const idle = () => ({
+  phase: "Disconnected",
+  error: "",
+  peer: null as Peer | null,
+  request: "",
+  code: "",
+  expires: 0,
+  remaining: 0,
+  advertised: false,
+  trusted: false,
+  requested: [] as Source[],
+  devices: [] as Candidate[],
+});
+export const useLan = create(() => ({ ...idle(), pin: null as Pin | null, local: "" }));
+const set = useLan.setState;
+export async function devices() {
+  try {
+    const [local, pin] = await invoke<[string, Pin | null]>("lan_command", {
+      request: { op: "devices" },
+    });
+    set({ local, pin });
+  } catch {
+    set({ error: messages.Storage });
+  }
+}
+export function receive(e: Event) {
+  switch (e.type) {
+    case "failed":
+      session().disconnect();
+      set({ ...idle(), error: messages[e.error] });
+      break;
+    case "warning":
+      set({ error: messages[e.error] });
+      break;
+    case "disconnected":
+      session().disconnect();
+      set(idle());
+      break;
+    case "waiting":
+      set({ ...e, phase: "Waiting for COM 2" });
+      break;
+    case "approval":
+      set({
+        phase: "Local approval required",
+        peer: e.peer,
+        request: e.request,
+        code: "",
+        error: "",
+      });
+      break;
+    case "pending":
+      set({ phase: "Waiting for COM 1 approval" });
+      break;
+    case "reconnecting":
+      session().disconnect();
+      set({ ...idle(), phase: "Reconnecting" });
+      break;
+    case "connected":
+      session().disconnect();
+      useSession.setState({
+        phase: "connected",
+        peer: e.peer.name,
+        id: e.id,
+        started: e.started * 1000,
+      });
+      set({ ...idle(), phase: "Connected", peer: e.peer, trusted: e.trusted });
+      break;
+    case "remembered":
+      set({ trusted: true });
+      void devices();
+      break;
+    case "requested":
+      set({ requested: [...useLan.getState().requested, e.permission] });
+      break;
+    case "permission":
+      useSession.setState((s) => ({ allowed: { ...s.allowed, [e.permission]: e.allow } }));
+      set({ requested: useLan.getState().requested.filter((k) => k !== e.permission) });
+      break;
+  }
+}
+export function bindLan() {
+  if (!("__TAURI_INTERNALS__" in window)) return;
+  const off = [
+    listen<Event>("lan-state", (e) => receive(e.payload)),
+    listen<Candidate[]>("lan-devices", (e) => set({ devices: e.payload })),
+  ];
+  return () => {
+    for (const p of off) void p.then((fn) => fn());
+    set({ ...idle(), pin: null, local: "" });
+  };
+}
+type Command =
+  | { op: "host"; port: number; name: string }
+  | { op: "join"; address: string; code: string; name: string }
+  | { op: "control"; action: Record<string, unknown> }
+  | { op: "browse" | "cancel" | "forget" | "stopBrowse" };
+export async function command(request: Command) {
+  const { timeout, reconnect } = useOptions.getState();
+  const opening = request.op === "host" || request.op === "join";
+  if (opening) set({ ...idle(), phase: request.op === "host" ? "Creating" : "Connecting" });
+  if (request.op === "browse") set({ ...idle(), phase: "Discovering" });
+  try {
+    await invoke("lan_command", {
+      request: opening ? { ...request, retry: reconnect ? timeout : 0 } : request,
+    });
+    if (request.op === "forget") await devices();
+    if (request.op === "stopBrowse") set({ phase: "Disconnected", devices: [] });
+  } catch (e) {
+    set({
+      error: messages[String(e)] || "Native connection unavailable.",
+      ...(opening || request.op === "browse" ? { phase: "Disconnected" } : {}),
+    });
+  }
+}
+export const control = (type: string, fields: Record<string, unknown> = {}) =>
+  command({ op: "control", action: { type, ...fields } });
+export function endpoint(ip: string, port: number) {
+  return (ip.includes(":") ? "[" + ip + "]" : ip) + ":" + port;
+}

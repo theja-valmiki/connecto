@@ -34,7 +34,7 @@ struct Secrets {
 }
 impl Drop for Secrets {
     fn drop(&mut self) {
-        self.key.zeroize()
+        self.key.zeroize();
     }
 }
 /// Native only. Never serialize this handle for IPC.
@@ -49,6 +49,7 @@ impl Identity {
     /// Make a new self-signed TLS device. First use requires OPAQUE.
     /// # Errors
     /// Fails if OS randomness is unavailable.
+    #[must_use]
     pub fn generate() -> Option<Self> {
         let c = rcgen::generate_simple_self_signed(vec!["dualconnect.local".into()]).ok()?;
         Some(Self(Secrets {

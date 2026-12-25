@@ -1,109 +1,207 @@
-import { useOptions } from "@services/options";
 import { useEffect, useState } from "react";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
-import { AppCard, PageHeader, SectionHeader, ConfirmationDialog } from "@components/common";
-import { Choice, Duration } from "@components/SessionControls";
-import { useSession, type Discovery } from "@services/session";
-import { NetworkActions, Trust } from "./NetworkActions";
-export function ConnectionPage() {
-  const s = useSession();
-  const { discover } = s;
+import { AppCard, ConfirmationDialog, PageHeader } from "@components/common";
+import { Duration } from "@components/SessionControls";
+import { useAppStore } from "@stores/useAppStore";
+import { useSession } from "@services/session";
+import { useOptions } from "@services/options";
+import { command, control, endpoint, useLan } from "@services/lan";
+import { Trust } from "./NetworkActions";
+
+const labels = {
+  screen: "Screen",
+  audio: "Audio",
+  record: "Screen recording",
+  window: "Application window",
+  windowRecord: "Window recording",
+};
+export function LanPanel({ primary = false }: { primary?: boolean }) {
+  const s = useLan(),
+    name = useAppStore((x) => x.deviceName),
+    allowed = useSession((x) => x.allowed);
+  const [ip, setIP] = useState(""),
+    [port, setPort] = useState("47921"),
+    [code, enter] = useState("");
+  const idle = s.phase === "Disconnected" || s.phase === "Discovering";
+  const valid = Number.isInteger(+port) && +port >= 1024 && +port <= 65535;
   useEffect(() => {
-    if (useOptions.getState().discovery) discover("Available");
-  }, [discover]);
-  const [ip, setIp] = useState(""),
-    [code, setCode] = useState(""),
-    [scenario, choose] = useState<Discovery>("Available");
-  const valid =
-    /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(ip);
-  useEffect(() => {
-    if (!s.expires) return;
-    const timeout = setTimeout(s.expire, Math.max(0, s.expires - Date.now()));
-    return () => clearTimeout(timeout);
-  }, [s.expires, s.expire]);
+    if (!primary && useOptions.getState().discovery && useLan.getState().phase === "Disconnected")
+      void command({ op: "browse" });
+    return () => {
+      if (useLan.getState().phase === "Discovering") void command({ op: "stopBrowse" });
+    };
+  }, [primary]);
   return (
-    <Stack spacing={2}>
-      <PageHeader
-        title="Connection"
-        description="Simulation mode · No network traffic or real authentication"
-      />
-      {s.error && <Alert severity="warning">{s.error.message}</Alert>}
-      <AppCard>
-        <Stack spacing={2}>
-          {s.phase === "connected" ? (
+    <Stack spacing={1.5} sx={{ width: "100%", overflowWrap: "anywhere" }}>
+      <Typography variant="h6">{s.phase}</Typography>
+      {s.error && <Alert severity="warning">{s.error}</Alert>}
+      {idle && (
+        <>
+          {!primary && (
             <>
-              <SectionHeader>Connected to Primary PC</SectionHeader>
-              <Typography>
-                Pairing grants no sharing permissions. Open Media for the simulated peer workflow.
-              </Typography>
-              <NetworkActions />
+              <Button onClick={() => command({ op: "browse" })}>
+                {s.phase === "Discovering" ? "Refresh" : "Discover"} primary devices
+              </Button>
+              {s.phase === "Discovering" && !s.devices.length && (
+                <Typography>No devices yet. Try a manual address.</Typography>
+              )}
+              {s.devices.map((d) => (
+                <Button
+                  key={d.address + d.name}
+                  variant="outlined"
+                  onClick={() => {
+                    const i = d.address.lastIndexOf(":");
+                    setIP(d.address.slice(0, i).replace("[","").replace("]",""));
+                    setPort(d.address.slice(i + 1));
+                  }}
+                >
+                  {d.name} · {d.address} · Available (unverified)
+                </Button>
+              ))}
+              <TextField
+                label="IP address"
+                value={ip}
+                onChange={(e) => setIP(e.target.value.trim())}
+              />
             </>
-          ) : s.phase === "reconnecting" ? (
-            <Typography>Waiting for connection recovery</Typography>
-          ) : s.phase === "discovering" ? (
-            <Button onClick={s.disconnect}>Cancel discovery</Button>
-          ) : s.phase === "waiting" || s.phase === "approval" ? (
+          )}
+          <TextField
+            size="small"
+            label="LAN port"
+            type="number"
+            value={port}
+            error={!valid}
+            onChange={(e) => setPort(e.target.value)}
+          />
+          {primary ? (
+            <Button
+              variant="contained"
+              disabled={!valid}
+              onClick={() => command({ op: "host", port: +port, name })}
+            >
+              Create Session
+            </Button>
+          ) : (
             <>
-              <SectionHeader>Pair with Primary PC</SectionHeader>
-              <Typography>
-                Demo COM 1 code · {s.code} · <Duration until={s.expires} />
-              </Typography>
               <TextField
                 label="Six-digit pairing code"
+                type="password"
+                autoComplete="off"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                onChange={(e) => enter(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                helperText="Leave blank only if both devices already trust each other."
               />
               <Button
                 variant="contained"
-                disabled={code.length !== 6}
+                disabled={!valid || !ip || (!!code && code.length !== 6)}
                 onClick={() => {
-                  s.request(code);
-                  setCode("");
+                  void command({ op: "join", address: endpoint(ip, +port), name, code });
+                  enter("");
                 }}
               >
-                Request pairing
-              </Button>
-              <Button onClick={s.disconnect}>Cancel</Button>
-              <ConfirmationDialog
-                title="Simulated COM 1 approval"
-                open={s.phase === "approval"}
-                onCancel={s.reject}
-                onConfirm={s.approve}
-              >
-                Act as the demo primary device. Confirm to approve pairing only or cancel to reject.
-              </ConfirmationDialog>
-            </>
-          ) : (
-            <>
-              <SectionHeader>Find a primary device</SectionHeader>
-              <Stack direction="row" spacing={1}>
-                <Choice
-                  label="Discovery scenario"
-                  value={scenario}
-                  options={["Available", "Unavailable", "Failure"]}
-                  onChange={(v) => choose(v as Discovery)}
-                />
-                <Button variant="contained" onClick={() => s.discover(scenario)}>
-                  {s.discovered ? "Refresh" : "Discover"}
-                </Button>
-              </Stack>
-              {s.discovered && (
-                <Button variant="outlined" onClick={s.join}>
-                  Primary PC · 192.0.2.10 · Join
-                </Button>
-              )}
-              <TextField
-                label="Manual IPv4 address"
-                error={!!ip && !valid}
-                value={ip}
-                onChange={(e) => setIp(e.target.value)}
-              />
-              <Button disabled={!valid} onClick={s.join}>
-                Join via manual address
+                Connect
               </Button>
             </>
           )}
-        </Stack>
+        </>
+      )}
+      {s.code && (
+        <>
+          <Typography variant="h4" sx={{ letterSpacing: 6 }}>
+            {s.code}
+          </Typography>
+          <Typography>
+            {s.remaining} attempts · Expires in <Duration until={s.expires * 1000} />
+          </Typography>
+          {!s.advertised && (
+            <Alert severity="warning">
+              mDNS unavailable. Use the primary computer’s local IP and port {port}.
+            </Alert>
+          )}
+          <Button
+            onClick={async () => {
+              await command({ op: "cancel" });
+              await command({ op: "host", port: +port, name });
+            }}
+          >
+            New code
+          </Button>
+        </>
+      )}
+      {s.peer && (
+        <Typography>
+          {s.peer.name} · {s.peer.id}
+        </Typography>
+      )}
+      <ConfirmationDialog
+        open={!!s.request}
+        title="Allow this companion?"
+        onCancel={() => void control("reject", { request: s.request })}
+        onConfirm={() => void control("approve", { request: s.request })}
+      >
+        <Typography sx={{ overflowWrap: "anywhere" }}>
+          {s.peer?.name} · {s.peer?.id}
+        </Typography>
+        Pairing grants no sharing or recording permission.
+      </ConfirmationDialog>
+      {s.phase === "Connected" ? (
+        <>
+          <Alert severity="success">TLS 1.3 · Heartbeat monitored · Media unavailable</Alert>
+          {(Object.keys(labels) as (keyof typeof labels)[]).map((p) => {
+            const mine = primary === !p.startsWith("window");
+            return (
+              <Stack
+                key={p}
+                direction="row"
+                sx={{ alignItems: "center", justifyContent: "space-between" }}
+              >
+                <Typography>
+                  {labels[p]} ·{" "}
+                  {allowed[p] ? "Authorized" : s.requested.includes(p) ? "Requested" : "Off"}
+                </Typography>
+                {mine ? (
+                  <>
+                    <Button onClick={() => control("grant", { permission: p, allow: !allowed[p] })}>
+                      {allowed[p] ? "Revoke" : "Allow"}
+                    </Button>
+                    {s.requested.includes(p) && (
+                      <Button onClick={() => control("grant", { permission: p, allow: false })}>
+                        Deny
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <Button
+                    disabled={allowed[p]}
+                    onClick={() => control("request", { permission: p })}
+                  >
+                    Request
+                  </Button>
+                )}
+              </Stack>
+            );
+          })}
+          {!s.trusted && (
+            <Button onClick={() => control("remember")}>Remember this device locally</Button>
+          )}
+          <Button color="error" onClick={() => control("disconnect")}>
+            Disconnect session
+          </Button>
+        </>
+      ) : (
+        s.phase !== "Disconnected" && (
+          <Button onClick={() => command({ op: "cancel" })}>Cancel</Button>
+        )
+      )}
+    </Stack>
+  );
+}
+export function ConnectionPage() {
+  return (
+    <Stack spacing={2}>
+      <PageHeader title="Connection" description="Private LAN · Verify the peer before approving" />
+      <AppCard>
+        <LanPanel />
       </AppCard>
       <Trust />
     </Stack>

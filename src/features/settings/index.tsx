@@ -1,3 +1,4 @@
+import { Trust } from "../connection/NetworkActions";
 import { draftState } from "@services/options";
 import { Suspense, lazy, useEffect } from "react";
 import { defaults, saveOptions, validOptions, useOptions, type Options } from "@services/options";
@@ -164,6 +165,7 @@ export function SettingsPage({ role }: { role: Role }) {
           )}
         </>
       )}
+      {role === "COM1" && <Trust />}
       <Typography>About · Developer Diagnostics</Typography>
       <Stack
         direction="row"

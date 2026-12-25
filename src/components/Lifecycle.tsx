@@ -48,15 +48,13 @@ export function Lifecycle() {
           onClose={() => show(false)}
           action={<Button onClick={() => show(false)}>Dismiss</Button>}
         >
-          Simulated update · {version} to 0.2.1 · Viewer improvements{" "}
+          Simulated update · {version} to 0.3.1 · Viewer improvements{" "}
           <Button disabled>Install unavailable</Button>
         </Alert>
       )}
       <Dialog open={exit} onClose={() => ask(false)}>
         <DialogTitle>Exit DualConnect?</DialogTitle>
-        <DialogContent>
-          Exit stops sharing, finalizes simulated recordings and discards unsaved changes.
-        </DialogContent>
+        <DialogContent>Exit closes the LAN session and discards unsaved changes.</DialogContent>
         <DialogActions>
           <Button onClick={() => ask(false)}>Cancel</Button>
           <Button

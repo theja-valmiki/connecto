@@ -17,5 +17,5 @@ sha2 = "0.10"
 hex = "0.4"
 serde_json.workspace = true
 zeroize = "1"
-tempfile = "3"
+
 dpapi-store = "0.1"
