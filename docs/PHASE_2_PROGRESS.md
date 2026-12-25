@@ -42,3 +42,5 @@
 - Phase 2.5 • Build the simulation console dashboard and stream previews
 
 - Phase 2.6 • Add simulated discovery, pairing, trust and cancellable reconnects
+
+- Phase 2.7 • Implement native viewer lifecycle and simulated media controls

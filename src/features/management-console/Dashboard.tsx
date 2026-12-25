@@ -1,3 +1,4 @@
+import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { AppCard, PageHeader, SectionHeader, StatusBadge } from "@components/common";
@@ -8,6 +9,7 @@ import { useSession, recording } from "@services/session";
 export function Dashboard() {
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
+  const m = useMedia();
   const connected = s.phase === "connected";
   return (
     <Stack spacing={2.5}>
@@ -37,11 +39,11 @@ export function Dashboard() {
             </Stack>
             <Preview />
             <Typography variant="body2">
-              Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} ? Recording ·{" "}
+              Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} · Recording ·{" "}
               {recording(s) ? "Recording" : "Off"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Balanced · 1080p / 30 FPS · {connected ? "Simulated link healthy" : "No link"}
+              {m.profile} · {quality(m)} · {connected ? "Simulated link healthy" : "No link"}
             </Typography>
             {connected ? (
               <Button

@@ -17,7 +17,15 @@ pub fn run() {
     tauri::Builder::default()
         .manage(AppState::new())
         .plugin(tauri_plugin_opener::init())
+        .on_window_event(|window, event| {
+            use tauri::Manager;
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                commands::viewer::close_viewer(window.app_handle().clone());
+            }
+        })
         .invoke_handler(tauri::generate_handler![
+            commands::viewer::open_viewer,
+            commands::viewer::close_viewer,
             commands::preferences::get_preferences,
             commands::preferences::save_preferences,
             commands::preferences::get_device_info,

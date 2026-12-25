@@ -10,7 +10,6 @@ export default function ClientEntry() {
   return (
     <ClientLayout>
       <Routes>
-        <Route path="viewer" element={<div>Simulated view only</div>} />
         <Route index element={<Home />} />
         <Route path="settings" element={<Settings role="COM1" />} />
         <Route path="diagnostics" element={<Diagnostics home="/client" />} />

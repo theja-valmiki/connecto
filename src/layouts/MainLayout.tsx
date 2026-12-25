@@ -15,7 +15,7 @@ export function MainLayout({
     <ConsoleLayout
       status={
         <>
-          <span>DualConnect {version} ? Simulation mode</span>
+          <span>DualConnect {version} / Simulation mode</span>
           <span>
             Theme: {resolvedTheme} ({preference})
           </span>
