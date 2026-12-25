@@ -18,6 +18,9 @@ pub fn run() {
         .manage(AppState::new())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            commands::preferences::get_preferences,
+            commands::preferences::save_preferences,
+            commands::preferences::get_device_info,
             commands::system::get_app_info,
             commands::system::get_system_info,
             commands::system::get_backend_status,

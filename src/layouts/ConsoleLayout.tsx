@@ -1,4 +1,5 @@
-import { useState, useCallback, type ReactNode } from "react";
+import { useAppStore } from "@stores/useAppStore";
+import { useCallback, type ReactNode } from "react";
 import { Box, Stack } from "@mui/material";
 import { Sidebar } from "@components/Sidebar";
 export function StatusBar({ children }: { children: ReactNode }) {
@@ -30,8 +31,11 @@ export function ConsoleLayout({
   header?: ReactNode;
   status?: ReactNode;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const toggle = useCallback(() => setCollapsed((v) => !v), []);
+  const collapsed = useAppStore((s) => s.sidebarCollapsed);
+  const toggle = useCallback(() => {
+    const s = useAppStore.getState();
+    void s.updatePreferences({ sidebarCollapsed: !s.sidebarCollapsed });
+  }, []);
   return (
     <Stack direction="row" sx={{ minHeight: 0 }}>
       <Sidebar collapsed={collapsed} toggle={toggle} />

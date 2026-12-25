@@ -15,8 +15,12 @@ import {
   ConfirmationDialog,
   StatusBadge,
 } from "@components/common";
-import { readAppearance, useAppStore } from "@stores/useAppStore";
+import { readAppearance } from "@services/preferences";
+import { useAppStore } from "@stores/useAppStore";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: async (_cmd: string, args: { payload: unknown }) => args.payload,
+}));
 const native = vi.hoisted(() => ({
   isMaximized: vi.fn(),
   onResized: vi.fn(),
@@ -84,16 +88,17 @@ it("follows Windows appearance and releases its listener", () => {
 it("persists and restores only valid appearance choices", () => {
   expect(readAppearance()).toBe("system");
   for (const mode of ["dark", "light", "system"] as const) {
-    useAppStore.getState().setThemePreference(mode);
+    localStorage.setItem("dualconnect.appearance", mode);
     expect(readAppearance()).toBe(mode);
   }
   localStorage.setItem("dualconnect.appearance", "invalid");
   expect(readAppearance()).toBe("system");
 });
 it("keeps active navigation and accessible names while collapsing", async () => {
+  useAppStore.setState({ initializationStatus: "ready", role: "COM2", deviceName: "Test" });
   const user = userEvent.setup();
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/console"]}>
       <AppLayout>
         <ConsoleLayout>Content</ConsoleLayout>
       </AppLayout>
@@ -109,7 +114,7 @@ it("keeps active navigation and accessible names while collapsing", async () => 
   await user.click(screen.getByLabelText("Expand sidebar"));
   for (const mode of ["Light", "Dark", "System"]) {
     fireEvent.click(screen.getByLabelText(mode + " theme"));
-    expect(readAppearance()).toBe(mode.toLowerCase());
+    await waitFor(() => expect(useAppStore.getState().themePreference).toBe(mode.toLowerCase()));
   }
 });
 it.each([ClientLayout, ViewerLayout, OnboardingLayout])(

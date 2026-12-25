@@ -17,7 +17,9 @@ export function AppLayout({
   children: ReactNode;
   notifications?: ReactNode;
 }) {
-  const role = useAppStore((s) => s.appInfo?.deviceRole);
+  const role = useAppStore((s) =>
+    s.role === "COM1" ? "primary" : s.role === "COM2" ? "companion" : "unassigned",
+  );
   return (
     <Box
       sx={{

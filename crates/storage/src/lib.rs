@@ -1,5 +1,6 @@
 //! Local persistence contracts (SQLite will be introduced in later phases).
 
+pub mod preferences;
 use dualconnect_core::{CoreError, DeviceRole};
 
 /// Placeholder for persisting the selected COM 1 / COM 2 device role.

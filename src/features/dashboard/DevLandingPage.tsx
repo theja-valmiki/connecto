@@ -151,15 +151,19 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
 
       {diagnosticsError && (
         <Alert severity="error">
-          <strong>[{diagnosticsError.code}]</strong> {diagnosticsError.message} (source:{" "}
-          {diagnosticsError.sourceModule})
+          <strong>[{diagnosticsError.code}]</strong>{" "}
+          {diagnosticsError.code === "IPC_UNAVAILABLE"
+            ? "Native diagnostics unavailable."
+            : diagnosticsError.message}{" "}
+          (source: {diagnosticsError.sourceModule})
         </Alert>
       )}
 
       {pingError && (
         <Alert severity="warning" onClose={clearPingError}>
-          <strong>IPC Error [{pingError.code}]</strong>: {pingError.message} (source:{" "}
-          {pingError.sourceModule})
+          <strong>IPC Error [{pingError.code}]</strong>:{" "}
+          {pingError.code === "IPC_UNAVAILABLE" ? "Backend ping unavailable." : pingError.message}{" "}
+          (source: {pingError.sourceModule})
         </Alert>
       )}
 

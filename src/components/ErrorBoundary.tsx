@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
 
 interface ErrorBoundaryProps {
@@ -19,15 +19,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      errorMessage: error.message || "Unexpected rendering error.",
+      errorMessage: (import.meta.env.DEV && error.message) || "Unexpected rendering error.",
     };
   }
 
-  public componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("DualConnect ErrorBoundary caught:", error, info.componentStack);
+  public componentDidCatch(): void {
+    console.error("DualConnect view failed to render.");
   }
 
   private handleReset = (): void => {
+    if (import.meta.env.PROD) {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, errorMessage: "" });
   };
 

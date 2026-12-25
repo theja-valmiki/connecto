@@ -15,3 +15,9 @@ The preceding entries are historical. MIT is selected and the copyright holder r
 ## Phase 2.2 update
 
 The remote MIT license resolves ownership for this repository. The idle RAM and startup exceptions remain unapproved. The shell was exercised at 125% on Windows 11. Additional Windows versions and scales are unverified. Three first-run child PIDs remained at the three-second shutdown check and disappeared later. Theme changes temporarily increased private memory. See [performance evidence](PHASE_2_2_PERFORMANCE_REPORT.md). CSP is now restricted. Native ping length limits, console redaction and unused opener registration still need review.
+
+## Phase 2.3 update
+
+Total idle RAM still exceeds 150 MB. No exception has been accepted. See the [benchmark report](PHASE_2_3_PERFORMANCE_REPORT.md) for first-launch variability and memory retained after interaction. Windows 10, additional scaling configurations, signing and live installer tests remain outstanding. Tests used a separate app identifier for data isolation.
+
+Display names are editable local metadata. A stale window must reload if another instance saves different preferences. Recovery backups may contain private data. Settings and role guards do not authorize remote access. The opener plugin remains registered without additional privileges. Diagnostic ping length and production error redaction were tightened in this step.

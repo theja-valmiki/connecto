@@ -13,3 +13,14 @@ Dashboard retains diagnostics and the module inventory. Media and Recordings reu
 [System](phase-2-2-system-theme.png) · [Light](phase-2-2-light-theme.png) · [Dark](phase-2-2-dark-theme.png) · [Expanded](phase-2-2-sidebar-expanded.png) · [Collapsed](phase-2-2-sidebar-collapsed.png) · [Client](phase-2-2-client-layout.png) · [Console](phase-2-2-console-layout.png) · [Maximized](phase-2-2-maximized-window.png)
 
 Captured from the running release WebView at 125% scaling. The dark appearance and expanded sidebar captures show the same state. The images show application content, including custom controls, without the surrounding Windows desktop.
+
+## Phase 2.3 first launch and settings
+
+The first screen offers two radio cards without a default selection. Tab to a card and use Space or arrow keys to choose. Continue saves the choice. The client has no rail. The console restores its previous rail width. Both settings pages let the user save or cancel a device-name edit, switch appearance and open diagnostics. To change roles, choose the other role and confirm. Cancel leaves the current layout intact.
+
+The following captures show live Windows release content in an isolated profile. The test environment used STUDIO-PC to avoid publishing the local hostname.
+
+- [Onboarding](phase-2-3-onboarding.png), [COM 1 selected](phase-2-3-com1-selected.png), [COM 2 selected](phase-2-3-com2-selected.png)
+- [Primary client](phase-2-3-com1-client.png), [Management console](phase-2-3-com2-console.png)
+- [Settings](phase-2-3-device-settings.png), [Confirmation](phase-2-3-role-change-dialog.png)
+- [Light](phase-2-3-light-theme.png), [Dark](phase-2-3-dark-theme.png)

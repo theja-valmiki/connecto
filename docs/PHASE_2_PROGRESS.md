@@ -1,6 +1,17 @@
 # Phase 2 progress
 
-25 December 2026 ? Phase 2.2 shell implemented. Phase 2.3 awaits approval. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
+25 December 2026. Phase 2.3 implemented. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
+
+## Phase 2.3
+
+- [x] First-launch role selection, hostname detection, local preferences and migration.
+- [x] Separate lazy client and console entries, guarded settings, diagnostics and confirmed role changes.
+- [x] 30 frontend tests and 24 Rust tests passed. Both Windows installer formats built locally.
+- [x] Verified native restart, switching, appearance, sidebar recovery and corrupted-file recovery in an isolated profile.
+- [x] Completed three 15-minute release benchmarks per role and recorded 24 samples.
+- [ ] Obtain performance sign-off and approval before starting Phase 2.4.
+
+[Phase 2.3 report](PHASE_2_3_REPORT.md) and [performance measurements](PHASE_2_3_PERFORMANCE_REPORT.md).
 
 ## Phase 2.2
 

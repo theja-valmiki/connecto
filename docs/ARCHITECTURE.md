@@ -31,3 +31,7 @@ DualConnect uses a **Modular Monolith** split into a strict React + TypeScript f
 ## Phase 2.2 application shell
 
 AppContent owns the sole theme provider and resolves the existing Zustand appearance preference against useSystemTheme. AppLayout owns the persistent title bar, error boundary and notification slot. MainLayout provides ConsoleLayout with footer status. The sidebar owns navigation configuration and ConsoleLayout owns its collapsed flag. The client preview bypasses the console. OnboardingLayout and ViewerLayout provide future content slots. Diagnostic reads remain event-driven through the typed Tauri service. No additional WebView, backend service or media initialization was introduced. See [design system](DESIGN_SYSTEM.md).
+
+## Phase 2.3 role initialization
+
+The [role lifecycle](ROLE_BASED_ARCHITECTURE.md) supersedes the preview routing described above. The existing storage crate now owns validated versioned JSON persistence for device preferences. The earlier SQLite contract remains a placeholder. Tauri resolves the app directory and provides narrowly scoped commands. The [Zustand store](STATE_MANAGEMENT.md) uses the native [preferences schema](PREFERENCES_SCHEMA.md) and mounts one role entry only after validation.

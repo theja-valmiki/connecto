@@ -154,6 +154,11 @@ pub fn handle_ping(
         .unwrap_or_else(|| "pong".to_owned());
 
     let trimmed = raw_message.trim();
+    if raw_message.len() > 1024 {
+        return Err(
+            CoreError::invalid_input("dualconnect-ipc", "Ping message exceeds 1024 bytes").into(),
+        );
+    }
     if trimmed.is_empty() {
         return Err(
             CoreError::invalid_input("dualconnect-ipc", "Ping message must not be empty").into(),

@@ -8,7 +8,6 @@ import Recordings from "@mui/icons-material/VideoLibraryOutlined";
 import Performance from "@mui/icons-material/SpeedOutlined";
 import Logs from "@mui/icons-material/ArticleOutlined";
 import Settings from "@mui/icons-material/SettingsOutlined";
-import Device from "@mui/icons-material/DevicesOutlined";
 import Collapse from "@mui/icons-material/MenuOpen";
 import Expand from "@mui/icons-material/Menu";
 import Light from "@mui/icons-material/LightModeOutlined";
@@ -20,10 +19,10 @@ const groups = [
   {
     group: "Workspace",
     items: [
-      ["Dashboard", "/", Dashboard],
+      ["Dashboard", "/console", Dashboard],
       ["Connection", "/connection", Connection],
-      ["Media", "/viewer", Media],
-      ["Recordings", "/recording", Recordings],
+      ["Media", "/media", Media],
+      ["Recordings", "/recordings", Recordings],
     ],
   },
   {
@@ -31,7 +30,6 @@ const groups = [
     items: [
       ["Performance", "/performance", Performance],
       ["Logs", "/logs", Logs],
-      ["Onboarding", "/onboarding", Device],
       ["Settings", "/settings", Settings],
     ],
   },
@@ -48,6 +46,7 @@ export const Sidebar = memo(function Sidebar({
   collapsed: boolean;
   toggle: () => void;
 }) {
+  const saving = useAppStore((s) => s.saving);
   const pref = useAppStore((s) => s.themePreference),
     set = useAppStore((s) => s.setThemePreference);
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
@@ -83,7 +82,13 @@ export const Sidebar = memo(function Sidebar({
           </Typography>
         )}
         <Tooltip title={label}>
-          <IconButton size="small" onClick={toggle} aria-expanded={!collapsed} aria-label={label}>
+          <IconButton
+            size="small"
+            disabled={saving}
+            onClick={toggle}
+            aria-expanded={!collapsed}
+            aria-label={label}
+          >
             {collapsed ? <Expand fontSize="small" /> : <Collapse fontSize="small" />}
           </IconButton>
         </Tooltip>
@@ -110,7 +115,7 @@ export const Sidebar = memo(function Sidebar({
               <ListItemButton
                 component={NavLink}
                 end
-                to={path}
+                to={path === "/console" ? path : "/console" + path}
                 aria-label={name}
                 sx={{
                   borderRadius: 1,
@@ -154,6 +159,7 @@ export const Sidebar = memo(function Sidebar({
           return (
             <Tooltip key={mode} title={name}>
               <IconButton
+                disabled={saving}
                 value={mode}
                 aria-label={name}
                 aria-pressed={pref === mode}

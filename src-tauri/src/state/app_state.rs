@@ -9,7 +9,7 @@ use dualconnect_diagnostics::baseline_module_inventory;
 #[derive(Debug)]
 pub struct AppState {
     started_at: Instant,
-    role: DeviceRole,
+    pub(crate) role: std::sync::Mutex<DeviceRole>,
     modules: Vec<ModuleDescriptor>,
 }
 
@@ -25,7 +25,7 @@ impl AppState {
     pub fn new() -> Self {
         Self {
             started_at: Instant::now(),
-            role: DeviceRole::Unassigned,
+            role: std::sync::Mutex::new(DeviceRole::Unassigned),
             modules: baseline_module_inventory(),
         }
     }
@@ -38,8 +38,11 @@ impl AppState {
 
     /// Returns the currently selected device role.
     #[must_use]
-    pub const fn device_role(&self) -> DeviceRole {
-        self.role
+    pub fn device_role(&self) -> DeviceRole {
+        *self
+            .role
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Returns the module inventory slice.

@@ -15,6 +15,22 @@ vi.mock("@tauri-apps/api/core", () => ({
 function mockHealthyBackend() {
   invokeMock.mockImplementation((cmd: string, args?: { payload?: { message?: string } }) => {
     switch (cmd) {
+      case "get_preferences":
+        return Promise.resolve({
+          preferences: {
+            schemaVersion: 1,
+            general: {
+              role: "COM2",
+              deviceName: "Test",
+              onboardingCompleted: true,
+              autoLaunch: false,
+            },
+            appearance: { theme: "system", sidebarCollapsed: false },
+          },
+          recovered: false,
+        });
+      case "save_preferences":
+        return Promise.resolve(args?.payload);
       case "get_app_info":
         return Promise.resolve({
           name: "DualConnect",
@@ -73,6 +89,7 @@ describe("DualConnect landing screen and ErrorBoundary", () => {
   beforeEach(() => {
     invokeMock.mockReset();
     useAppStore.setState({
+      initializationStatus: "idle",
       themePreference: "system",
       appInfo: null,
       systemInfo: null,
@@ -90,14 +107,14 @@ describe("DualConnect landing screen and ErrorBoundary", () => {
     const user = userEvent.setup();
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/console/diagnostics"]}>
         <AppContent />
       </MemoryRouter>,
     );
 
-    await waitFor(() => {
-      expect(screen.getByText(/windows \(x86_64\)/i)).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText(/windows \(x86_64\)/i, {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
 
     expect(screen.getByText(/Heavy Media Initialized: false/i)).toBeInTheDocument();
     expect(screen.getByText("dualconnect-screen")).toBeInTheDocument();
@@ -113,7 +130,7 @@ describe("DualConnect landing screen and ErrorBoundary", () => {
     });
 
     await user.click(screen.getByRole("button", { name: /Dark theme/i }));
-    expect(screen.getByText(/Theme: dark \(dark\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Theme: dark \(dark\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "Settings" }));
     await waitFor(() => {

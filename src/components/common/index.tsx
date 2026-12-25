@@ -74,25 +74,27 @@ export function ConfirmationDialog({
   open,
   title,
   children,
+  busy = false,
   onCancel,
   onConfirm,
 }: {
   open: boolean;
   title: string;
   children: ReactNode;
+  busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
   const id = useId();
   return (
-    <Dialog open={open} aria-labelledby={id} onClose={onCancel}>
+    <Dialog open={open} aria-labelledby={id} onClose={busy ? undefined : onCancel}>
       <DialogTitle id={id}>{title}</DialogTitle>
       <DialogContent>{children}</DialogContent>
       <DialogActions>
-        <Button autoFocus onClick={onCancel}>
+        <Button autoFocus disabled={busy} onClick={onCancel}>
           Cancel
         </Button>
-        <Button variant="contained" onClick={onConfirm}>
+        <Button variant="contained" disabled={busy} onClick={onConfirm}>
           Confirm
         </Button>
       </DialogActions>

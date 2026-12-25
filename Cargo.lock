@@ -767,6 +767,7 @@ version = "0.0.1"
 dependencies = [
  "dualconnect-core",
  "dualconnect-diagnostics",
+ "dualconnect-storage",
  "dualconnect-windows-native",
  "serde",
  "serde_json",
@@ -848,6 +849,8 @@ version = "0.0.1"
 dependencies = [
  "dualconnect-core",
  "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

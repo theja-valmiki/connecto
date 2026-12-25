@@ -24,3 +24,4 @@ serde_json.workspace = true
 dualconnect-core.workspace = true
 dualconnect-diagnostics.workspace = true
 dualconnect-windows-native.workspace = true
+dualconnect-storage.workspace = true
