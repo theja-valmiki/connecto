@@ -1,0 +1,63 @@
+//! Session-scoped video contracts. No frame data crosses IPC.
+use serde::{Serialize,Deserialize};
+
+/// Requested bounding height, frame-rate ceiling and congestion preference.
+#[derive(Clone,Copy,Serialize,Deserialize,Debug,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Quality{
+ /// Zero preserves the original dimensions.
+ pub height:u32,
+ /// Requested frames per second.
+ pub fps:u32,
+ /// Enable transport feedback adjustments.
+ pub adaptive:bool
+}
+impl Default for Quality{
+ fn default()->Self{Self{height:1080,fps:30,adaptive:true}}
+}
+impl Quality{
+ /// Reject invalid settings before allocating any graphics resources.
+ #[must_use] pub fn valid(self)->bool{matches!(self.height,0|720|1080|1440)&&matches!(self.fps,15|30|60)}
+ /// Fit an even-sized NV12 image without enlarging or stretching it.
+ #[must_use] pub fn size(self,w:u32,h:u32)->Option<(u32,u32)>{
+ if !self.valid()||!(16..=16384).contains(&w)||!(16..=16384).contains(&h){return None}
+ let y=if self.height==0{h}else{h.min(self.height)};
+ let x=(w*y/h)&!1;
+ let y=y&!1;
+ (x>=16&&y>=16&&x<=4096&&y<=4096&&x*y<=4096*2160).then_some((x,y))
+ }
+ /// Engineering targets, bits per second.
+ #[must_use] pub fn bitrate(self)->u32{match(self.height,self.fps){(720,_)=>1_500_000,(_,60)=>6_000_000,_=>3_000_000}}
+}
+/// Errors deliberately omit names, frames, SDP and keys.
+#[derive(Clone,Copy,Debug,Serialize,PartialEq,Eq)]
+#[allow(missing_docs,reason="Stable error codes")]
+pub enum Failure{Cancelled,Unsupported,SourceClosed,DeviceLost,NoFrames,Encoder,Quality,Negotiation,Interrupted,Busy}
+/// Messages accepted by the source worker.
+pub enum Work{
+ /// Start or replace a single receive-only peer connection.
+ Offer{/// Receiver correlation ID.
+ ticket:u32,/// Authenticated session description.
+ sdp:String,/// Requested profile.
+ quality:Quality},
+ /// Release the media plane while retaining the selected source.
+ Suspend,
+ /// Reconfigure only the encoder.
+ Quality(Quality)
+}
+/// Internal bounded worker notifications.
+#[derive(Debug)]
+#[allow(missing_docs,reason="Internal event fields")]
+pub enum Report{Selected(String),Answer(u32,String),Live(u32,u32,u32,u32,bool),Failed(Failure)}
+#[cfg(test)]
+mod tests{
+ use super::*;
+ #[test]fn profiles_and_limits(){
+ let mut q=Quality::default();
+ assert_eq!(q.size(3840,2160),Some((1920,1080)));
+ assert_eq!(q.size(800,601),Some((800,600)));
+ assert_eq!(q.bitrate(),3_000_000);
+ q.fps=120;assert!(!q.valid());
+ q.fps=30;q.height=0;assert_eq!(q.size(8000,8000),None);
+ }
+}

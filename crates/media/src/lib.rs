@@ -61,3 +61,4 @@ mod tests {
         assert!(!pipeline.is_initialized());
     }
 }
+pub mod stream;

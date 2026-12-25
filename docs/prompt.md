@@ -1,13 +1,16 @@
-# DualConnect — Phase 3: LAN Discovery, Pairing & Secure Connection
+# DualConnect — Phase 4: COM 1 → COM 2 Screen Capture & Streaming
 
 ## 1. Objective
 
+- Act as a Senior Rust Developer, Windows Native Application Engineer, WebRTC Engineer and React TypeScript Developer.
 - Continue development of the existing DualConnect application.
-- Replace Phase 2 mock connection services with actual native Rust networking services.
-- Establish secure communication between COM 1 and COM 2 on the same local network.
-- Preserve the existing UI, preferences, role architecture and Tauri foundation.
+- Implement actual authorized screen capture on COM 1.
+- Implement real-time video transmission from COM 1 to COM 2 over the local network.
+- Display the incoming COM 1 screen in the COM 2 viewer.
+- Replace relevant Phase 2 mock media services with actual native implementations.
+- Preserve Phase 3 authenticated connection architecture.
 - Follow the feature-first development approach.
-- Do not implement screen capture, audio streaming or recording engines during Phase 3.
+- Do not implement Phase 5 or subsequent phases.
 
 ## 2. GitHub repository
 
@@ -18,673 +21,927 @@ Branch strategy:
 ```text
 main
 develop
-feature/phase-3-lan-connection
+feature/phase-4-screen-streaming
 ```
 
+Requirements:
+
 - Inspect existing repository status.
-- Verify Phase 2 implementation and readiness.
-- Preserve existing changes and Git history.
-- Create the Phase 3 feature branch from the verified Phase 2 integration commit.
+- Verify Phase 3 implementation.
+- Continue from the verified Phase 3 integration commit.
+- Preserve existing Git history and MIT license.
+- Preserve unrelated user changes.
 - Commit completed features separately.
-- Do not force-push or publish releases without approval.
+- Do not force-push.
+- Do not publish installers or releases without approval.
 
-## 3. Technology stack
+## 3. Existing implementation review
 
-Continue using:
+Review available documentation and source code:
 
-- Tauri 2.
-- React and TypeScript.
-- Material UI.
-- Zustand.
-- Rust.
-- Tokio.
-- Cargo Workspace.
-- windows-rs.
-- Serde.
-- mDNS for local device discovery.
-- TLS 1.3 for encrypted transport.
-- Windows DPAPI for protecting sensitive local credentials.
+- `PROJECT_BLUEPRINT.md`
+- `ARCHITECTURE.md`
+- `PHASE_3_REPORT.md`
+- `PHASE_4_READINESS.md`
+- `CONNECTION_ARCHITECTURE.md`
+- `CONTROL_PROTOCOL.md`
+- `SECURITY_DESIGN.md`
+- `SERVICE_CONTRACTS.md`
+- `KNOWN_LIMITATIONS.md`
 
-Evaluate maintained Rust libraries such as:
+Verify:
 
-- `mdns-sd`
-- `rustls`
-- `tokio-rustls`
-- `uuid`
-- `secrecy`
-- `zeroize`
+- COM 1 and COM 2 role initialization.
+- Native LAN connection.
+- Authenticated encrypted communication.
+- Device discovery.
+- Secure pairing.
+- Trusted-device management.
+- Session lifecycle.
+- Local authorization.
+- Heartbeat and reconnection.
+- Existing viewer interface.
+- Existing media service contracts.
 
-Select compatible dependencies after inspecting the existing Cargo workspace.
+Do not assume previous phases are complete without inspecting the implementation.
 
-Do not implement custom cryptographic algorithms.
+Resolve essential prerequisites before implementing actual streaming.
 
-## 4. Phase 3 development steps
+## 4. Technology stack
 
-| Step | Feature                           |
-| ---- | --------------------------------- |
-| 3.1  | Native networking foundation      |
-| 3.2  | Device identity                   |
-| 3.3  | Automatic LAN discovery           |
-| 3.4  | Manual IP connection              |
-| 3.5  | Encrypted transport               |
-| 3.6  | Secure pairing                    |
-| 3.7  | Trusted-device management         |
-| 3.8  | Session and control protocol      |
-| 3.9  | Heartbeat and reconnection        |
-| 3.10 | UI integration                    |
-| 3.11 | Error handling and security       |
-| 3.12 | Functional validation and closure |
+Preserve the existing stack.
 
-Implement all steps sequentially without unnecessary intermediate approvals.
+| Layer | Technology |
+|---|---|
+| Desktop application | Tauri 2 |
+| Frontend | React + TypeScript |
+| UI | Material UI |
+| State management | Zustand |
+| Native backend | Rust |
+| Async runtime | Tokio |
+| Windows APIs | windows-rs |
+| Screen capture | Windows Graphics Capture |
+| Graphics processing | Direct3D 11 |
+| Video encoding | Windows Media Foundation |
+| Preferred codec | H.264 |
+| Media transport | WebRTC |
+| Encryption | DTLS-SRTP |
+| Control communication | Existing authenticated Phase 3 transport |
 
-## 5. Network architecture
+Evaluate maintained and compatible Rust libraries before adding dependencies.
+
+Reuse existing workspace crates.
+
+Do not introduce Electron, external streaming servers, cloud services or unnecessary Node.js processes.
+
+## 5. Phase 4 development roadmap
+
+| Step | Feature |
+|---|---|
+| 4.1 | Native media foundation |
+| 4.2 | Display and window source selection |
+| 4.3 | Windows Graphics Capture |
+| 4.4 | GPU frame processing |
+| 4.5 | Video encoding |
+| 4.6 | WebRTC media transport |
+| 4.7 | COM 2 video playback |
+| 4.8 | Stream quality management |
+| 4.9 | Stream lifecycle and recovery |
+| 4.10 | Existing UI integration |
+| 4.11 | Security and resource cleanup |
+| 4.12 | Functional validation and closure |
+
+Implement all steps sequentially.
+
+Do not stop after every intermediate step unless a genuine blocker requires user input.
+
+## 6. Screen streaming architecture
 
 ```text
-COM 1                              COM 2
-Primary Client                     Management Console
-     |                                   |
-     |------ LAN Device Discovery ------>|
-     |                                   |
-     |<----- Connection Request ---------|
-     |                                   |
-     |<==== Encrypted Pairing ==========>|
-     |                                   |
-     |------ Local Approval ------------>|
-     |                                   |
-     |<==== Authenticated Session ======>|
-     |                                   |
-     |<==== Control Messages ===========>|
-     |<==== Heartbeat ==================>|
+COM 1 — Primary Client
+          |
+          v
+Explicit Local Authorization
+          |
+          v
+Windows Graphics Capture
+          |
+          v
+Direct3D 11 GPU Texture
+          |
+          v
+Frame Processing
+          |
+          v
+H.264 Video Encoder
+          |
+          v
+WebRTC Encrypted Media Transport
+          |
+      Local Network
+          |
+          v
+COM 2 — Management Console
+          |
+          v
+WebRTC Receiver
+          |
+          v
+Video Decoder
+          |
+          v
+COM 2 Viewer
+```
+
+Separate control communication from media transmission.
+
+```text
+COM 1                            COM 2
+  |                                |
+  |<=== Authenticated Control ====>|
+  |                                |
+  |===== Encrypted Video =========>|
+  |                                |
+  |<=== Quality / Stream Status ===|
 ```
 
 Requirements:
 
 - Same-LAN communication.
-- No cloud server.
+- No cloud infrastructure.
 - No external relay server.
-- No internet dependency for normal connection.
-- One COM 1 and one COM 2 per session.
-- Bidirectional authenticated control communication.
-- View-only collaboration architecture.
-- Native Rust owns connection state.
+- One active authorized screen stream.
+- View-only streaming.
+- No remote keyboard or mouse control.
+- No recording during Phase 4.
 
-## 6. Phase 3.1 — Native networking foundation
+## 7. Phase 4.1 — Native media foundation
 
-Implement the connection infrastructure inside the existing connection crate.
+Implement the native screen-streaming infrastructure.
 
 Requirements:
 
-- Tokio asynchronous networking.
-- Configurable application listening port.
-- TCP-based reliable control transport.
-- Connection lifecycle management.
-- Connection cancellation.
-- Connection timeouts.
-- Graceful socket shutdown.
-- Structured network errors.
-- Bounded message queues.
-- Background task lifecycle management.
-- No blocking operations on the React UI thread.
+- Initialize media modules only when an authorized stream starts.
+- Maintain independent connection and media states.
+- Use asynchronous processing.
+- Use bounded frame queues.
+- Support cancellation.
+- Support stream lifecycle management.
+- Implement structured media errors.
+- Avoid blocking the UI thread.
+- Avoid transferring raw video frames through Tauri IPC.
+- Preserve existing Rust workspace boundaries.
 
-Initialize networking only when required.
-
-Do not introduce a separate Node.js server.
-
-## 7. Phase 3.2 — Device identity
-
-Generate a persistent cryptographic device identity on first initialization.
-
-Device information:
+Suggested media states:
 
 ```typescript
-interface DeviceIdentity {
-  deviceId: string;
-  deviceName: string;
-  role: "COM1" | "COM2";
-  protocolVersion: number;
-  appVersion: string;
-  publicKeyFingerprint: string;
-}
-```
-
-Requirements:
-
-- Unique device ID.
-- Cryptographic identity key pair.
-- Persistent identity across restarts.
-- Preserve existing device name and role preferences.
-- Protect private credentials using Windows DPAPI.
-- Never expose private keys to React.
-- Never log private credentials.
-- Do not use hostname, IP address or MAC address as authentication identity.
-- Handle corrupted or unavailable identity storage safely.
-
-## 8. Phase 3.3 — Automatic LAN discovery
-
-Implement mDNS-based device discovery.
-
-Suggested service:
-
-```text
-_dualconnect._tcp.local.
-```
-
-COM 1:
-
-- Advertise availability after creating a session.
-- Publish minimal connection metadata.
-- Stop advertising when the session is canceled or closed.
-
-COM 2:
-
-- Discover available COM 1 devices.
-- Display device name.
-- Display IP address.
-- Display availability.
-- Refresh discovered devices.
-- Remove expired or unavailable entries.
-
-Requirements:
-
-- Handle multiple network adapters.
-- Handle IP address changes.
-- Avoid duplicate device entries.
-- Ignore incompatible device roles.
-- Stop discovery when no longer needed.
-- Treat discovery metadata as untrusted.
-- Do not expose pairing codes or credentials through mDNS.
-- Do not treat discovery as authentication.
-
-## 9. Phase 3.4 — Manual IP connection
-
-Implement manual connection when automatic discovery fails.
-
-UI fields:
-
-- IP address.
-- Port where necessary.
-- Connect button.
-
-Requirements:
-
-- Validate IP addresses and ports.
-- Support appropriate IPv4 and IPv6 configurations.
-- Restrict connections to intended local-network interfaces.
-- Handle unreachable devices.
-- Handle incorrect ports.
-- Handle connection timeouts.
-- Handle incompatible application versions.
-- Provide retry and cancellation.
-- Do not scan unrelated network devices.
-
-## 10. Phase 3.5 — Encrypted transport
-
-Implement encrypted control communication.
-
-Requirements:
-
-- TLS 1.3.
-- Cryptographically authenticated device identities.
-- Secure random generation.
-- Certificate or public-key identity verification.
-- Trusted-device identity pinning.
-- Reject unexpected identity changes.
-- Protect against replay attacks.
-- Reject malformed messages.
-- Enforce message size limits.
-- Enforce handshake timeouts.
-- Prevent unauthorized session establishment.
-
-For first-time pairing, use an established authenticated pairing protocol with an audited PAKE implementation or an equivalent reviewed mechanism that securely binds the pairing code to both device identities and the encrypted connection.
-
-Do not disable certificate verification or treat encryption alone as proof of peer identity.
-
-If an appropriate maintained pairing implementation cannot be integrated, report the blocker instead of inventing a cryptographic protocol.
-
-## 11. Phase 3.6 — Secure pairing
-
-### COM 1 workflow
-
-1. Select Create Session.
-2. Start the native connection listener.
-3. Generate a cryptographically random six-digit pairing code.
-4. Display the pairing code.
-5. Advertise device availability.
-6. Receive an authenticated pairing request.
-7. Display the requesting device information.
-8. Require explicit local approval.
-9. Establish the authenticated session.
-
-### COM 2 workflow
-
-1. Discover COM 1.
-2. Select the device.
-3. Enter the pairing code.
-4. Initiate the secure pairing protocol.
-5. Wait for COM 1 approval.
-6. Establish the authenticated session.
-
-### Pairing requirements
-
-- Six-digit code.
-- Five-minute expiration.
-- Maximum five failed attempts per code.
-- Rate-limit repeated attempts across connections.
-- Single-use pairing codes.
-- Invalidate previous codes after regeneration.
-- Explicit COM 1 approval.
-- Reject unknown or incompatible devices.
-- Protect against replay and brute-force attempts.
-- Never transmit pairing codes in plaintext.
-- Never store pairing codes in logs or persistent preferences.
-- Clear expired pairing state.
-
-Pairing approval must not grant screen, audio or recording permissions.
-
-## 12. Phase 3.7 — Trusted-device management
-
-Implement actual trusted-device storage.
-
-Suggested model:
-
-```typescript
-interface TrustedDevice {
-  deviceId: string;
-  deviceName: string;
-  role: "COM1" | "COM2";
-  publicKeyFingerprint: string;
-  firstPairedAt: string;
-  lastConnectedAt: string;
-}
-```
-
-Requirements:
-
-- Remember trusted devices after explicit approval.
-- Persist approved device identities.
-- Verify the stored identity during reconnection.
-- Reject identity mismatches.
-- Display trusted devices in Settings.
-- Forget trusted devices.
-- Revoke active sessions when trust is revoked.
-- Protect sensitive credentials using DPAPI.
-- Do not store private keys in frontend preferences.
-- Do not automatically restore media or recording consent.
-
-Trusted devices may reconnect automatically after manual application launch.
-
-## 13. Phase 3.8 — Session management
-
-Implement native session lifecycle management.
-
-```typescript
-type ConnectionStatus =
-  | "disconnected"
-  | "discovering"
-  | "creating"
-  | "waiting-for-companion"
-  | "pairing"
-  | "awaiting-approval"
-  | "connecting"
-  | "connected"
-  | "reconnecting"
-  | "disconnecting"
+type ScreenStreamStatus =
+  | "unavailable"
+  | "not-authorized"
+  | "authorized"
+  | "initializing"
+  | "starting"
+  | "streaming"
+  | "paused"
+  | "interrupted"
+  | "stopping"
+  | "stopped"
   | "failed";
 ```
 
+Rust must remain the authoritative source for actual capture and transmission state.
+
+## 8. Phase 4.2 — Screen source selection
+
+Implement actual Windows capture source selection on COM 1.
+
+Supported sources:
+
+- Entire display.
+- Selected application window.
+
+Prefer the Windows Graphics Capture system picker.
+
 Requirements:
 
-- Rust is the authoritative connection-state owner.
-- Unique session identifiers.
-- Authenticated peer identity.
-- Session creation timestamp.
-- Connection duration.
-- Valid state transitions.
-- Prevent duplicate sessions.
-- Reject additional unauthorized peers.
-- Support intentional disconnect.
-- Clear transient session state.
-- Preserve durable device preferences.
+- Display the selected source.
+- Require explicit local selection.
+- Support multiple monitors.
+- Handle different monitor resolutions.
+- Handle different DPI configurations.
+- Handle canceled source selection.
+- Handle unavailable windows.
+- Handle closed windows.
+- Handle disconnected monitors.
+- Require fresh authorization when changing sources.
+- Do not capture content before authorization.
+- Do not expose protected content.
+- Respect Windows capture restrictions.
 
-## 14. Control communication protocol
+COM 2 may request a source change, but COM 1 must approve and select the source locally.
 
-Implement a versioned, typed control protocol.
+## 9. Local screen-sharing authorization
 
-Suggested message envelope:
+Before starting capture, display:
 
-```typescript
-interface ControlMessage {
-  protocolVersion: number;
-  messageId: string;
-  sessionId: string;
-  messageType: string;
-  timestamp: string;
-  payload: unknown;
-}
-```
+- Connected COM 2 device name.
+- Selected capture source.
+- Explanation of the screen-sharing activity.
+- Start Sharing button.
+- Cancel button.
 
-Supported message categories:
+Requirements:
+
+- Verify the authenticated session.
+- Require explicit authorization.
+- Scope authorization to the selected source and session.
+- Display a visible sharing indicator.
+- Keep Stop Sharing accessible.
+- Allow immediate authorization revocation.
+- Do not persist screen-sharing consent across application restarts.
+- Do not treat trusted-device status as capture authorization.
+- Respect operating-system capture indicators.
+- Do not implement hidden capture or screen-sharing exclusion.
+
+## 10. Phase 4.3 — Windows Graphics Capture
+
+Implement actual capture using Windows Graphics Capture.
+
+Requirements:
+
+- Create the capture item from the authorized source.
+- Initialize the Direct3D device.
+- Create the frame pool.
+- Create the capture session.
+- Receive frames asynchronously.
+- Preserve frame timestamps.
+- Handle source resolution changes.
+- Handle capture-item closure.
+- Handle capture initialization failures.
+- Handle graphics-device loss.
+- Release capture resources when sharing stops.
+
+Supported environments:
+
+- Windows 10 22H2 x64.
+- Supported Windows 11 x64 releases.
+
+Verify API availability at runtime.
+
+Document unsupported Windows configurations.
+
+Do not bypass protected-content restrictions or operating-system security controls.
+
+## 11. Phase 4.4 — GPU frame processing
+
+Implement efficient frame processing using Direct3D 11.
+
+Preferred pipeline:
 
 ```text
-SessionHello
-SessionAccepted
-SessionRejected
-DeviceInfo
-Heartbeat
-HeartbeatAck
-AuthorizationRequest
-AuthorizationResponse
-AuthorizationRevoked
-ConfigurationRequest
-ConfigurationResponse
-SessionDisconnect
-ErrorResponse
+Captured GPU Texture
+         |
+         v
+GPU Scaling
+         |
+         v
+Color Format Conversion
+         |
+         v
+Encoder-Compatible Texture
 ```
 
 Requirements:
 
-- Strongly typed Rust message variants.
-- Length-delimited message framing.
-- Maximum message size.
-- Request-response correlation.
-- Duplicate-message protection.
-- Protocol version compatibility.
+- Prefer GPU-resident frame processing.
+- Minimize GPU-to-CPU copies.
+- Avoid unnecessary frame allocations.
+- Preserve aspect ratio.
+- Support resolution scaling.
+- Support BGRA-to-NV12 conversion where required.
+- Handle dynamic source dimensions.
+- Maintain correct frame timestamps.
+- Reuse compatible textures and buffers.
+- Use bounded queues.
+- Drop stale frames when processing cannot keep up.
+- Avoid accumulating outdated frames.
+
+Do not claim zero-copy processing unless the implemented pipeline actually achieves it.
+
+## 12. Phase 4.5 — Video encoding
+
+Implement video encoding using Windows Media Foundation or another suitable maintained native encoder.
+
+Preferred codec:
+
+```text
+H.264 / AVC
+```
+
+Requirements:
+
+- Prefer hardware-accelerated encoding.
+- Detect supported encoder capabilities.
+- Support Intel, AMD and NVIDIA hardware where available.
+- Use automatic supported software fallback when hardware encoding is unavailable.
+- Support configurable bitrate.
+- Support configurable frame rate.
+- Support configurable resolution.
+- Support keyframe generation.
+- Support keyframe requests from the receiver.
+- Maintain valid presentation timestamps.
+- Produce WebRTC-compatible encoded output.
+- Handle encoder initialization failures.
+- Handle encoder reconfiguration.
+- Release encoder resources when sharing stops.
+
+Do not bundle incompatible or unreviewed codec binaries.
+
+Review dependency licenses before adding encoder libraries.
+
+## 13. Default streaming configuration
+
+Use the approved default profile:
+
+| Setting | Default |
+|---|---|
+| Resolution | 1920 × 1080 |
+| Frame rate | 30 FPS |
+| Codec | H.264 |
+| Encoding | Hardware preferred |
+| Quality profile | Balanced |
+| Adaptive quality | Enabled |
+| Audio | Disabled during Phase 4 |
+| Recording | Disabled during Phase 4 |
+
+Suggested starting bitrate profiles:
+
+| Profile | Resolution | FPS | Initial bitrate |
+|---|---|---:|---:|
+| Performance | 720p | 30 | 1.5 Mbps |
+| Balanced | 1080p | 30 | 3 Mbps |
+| High quality | 1080p | 60 | 6 Mbps |
+
+Treat bitrate values as initial engineering defaults.
+
+Adjust them according to encoder capabilities, negotiated codec parameters and actual connection conditions.
+
+## 14. Phase 4.6 — WebRTC media transport
+
+Implement WebRTC video transmission.
+
+Requirements:
+
+- Reuse the authenticated Phase 3 control channel for signaling.
+- Exchange SDP offers and answers.
+- Exchange ICE candidates.
+- Establish an encrypted WebRTC media session.
+- Use DTLS-SRTP.
+- Bind media negotiation to the authenticated peer and session.
+- Verify negotiated DTLS fingerprints through authenticated signaling.
+- Support H.264 negotiation.
+- Support RTP video transmission.
+- Support RTCP feedback.
+- Support keyframe requests.
+- Support congestion feedback.
+- Handle negotiation failures.
+- Handle media connection interruption.
+- Support cancellation and graceful shutdown.
+
+### LAN-only configuration
+
+- Use local ICE candidates where appropriate.
+- Do not depend on external STUN servers.
+- Do not depend on external TURN servers.
+- Do not use cloud signaling.
+- Do not open router ports automatically.
+- Do not expose the media service publicly.
+- Handle local firewall restrictions safely.
+
+If a maintained Rust WebRTC implementation cannot satisfy the required media pipeline, document the technical blocker and propose a compatible alternative.
+
+Do not invent custom media encryption or transport protocols.
+
+## 15. WebRTC signaling protocol
+
+Extend the existing authenticated control protocol.
+
+Suggested message categories:
+
+```text
+ScreenShareRequest
+ScreenShareAuthorized
+ScreenShareRejected
+ScreenStreamOffer
+ScreenStreamAnswer
+IceCandidate
+ScreenStreamStarted
+ScreenStreamStopped
+ScreenStreamInterrupted
+ScreenStreamError
+QualityChangeRequest
+QualityChangeResponse
+KeyframeRequest
+ScreenAuthorizationRevoked
+```
+
+Requirements:
+
+- Strongly typed message variants.
+- Session validation.
+- Peer identity validation.
+- Role validation.
+- Request correlation.
 - Payload validation.
-- Session identity validation.
-- Role-based message permissions.
-- Structured error responses.
-- Bounded message queues.
+- Message size limits.
+- Duplicate-message protection.
+- Reject unauthorized signaling.
+- Reject signaling for expired sessions.
+- Preserve protocol compatibility handling.
 
-Prepare protocol contracts for future screen, audio, recording, logging and configuration services.
+Do not transmit raw video frames through the control channel.
 
-Do not transmit actual media during Phase 3.
+## 16. Phase 4.7 — COM 2 video playback
 
-## 15. Authorization architecture
+Implement actual incoming screen playback on COM 2.
 
-Preserve separate session permissions for:
+Preferred approach:
 
-- COM 1 screen sharing.
-- COM 1 audio sharing.
-- COM 1 content recording on COM 2.
-- COM 2 outgoing application window sharing.
-- COM 2 outgoing stream recording.
+- Use the existing WebView2 WebRTC playback capabilities where compatible.
+- Use a native receiver and rendering approach if required by the selected architecture.
+- Evaluate the simplest maintainable approach before adding dependencies.
 
 Requirements:
 
-- Default permissions denied.
-- Explicit local authorization.
-- Session-scoped consent.
-- Independent permission revocation.
-- Authenticated authorization messages.
-- Native permission enforcement.
-- Visible authorization status.
-- Accessible local stop controls.
-- No remote override of local permissions.
-- Clear permissions when the session ends.
+- Receive the authenticated WebRTC stream.
+- Negotiate a supported video codec.
+- Decode and display incoming video.
+- Preserve aspect ratio.
+- Handle dynamic resolution changes.
+- Handle first-frame loading.
+- Handle interrupted streams.
+- Handle decoder failures.
+- Handle stream termination.
+- Release playback resources when the viewer closes.
 
-Actual capture and recording remain disabled.
+Do not send individual decoded frames through JSON IPC.
 
-Do not display authorization as active media transmission.
+Do not implement an unnecessary secondary video pipeline.
 
-## 16. Phase 3.9 — Heartbeat and reconnection
+## 17. COM 2 viewer integration
 
-Implement connection health monitoring.
+Replace the existing simulated screen preview with actual incoming video.
 
-Suggested defaults:
+Support existing viewer modes:
 
-- Heartbeat interval: five seconds.
-- Connection-loss detection: fifteen seconds without a valid response.
-- Reconnection timeout: sixty seconds.
+- Embedded viewer.
+- Detached viewer.
+- Fullscreen viewer.
 
-These heartbeat defaults may be adjusted if implementation evidence supports a better configuration.
+Viewer controls:
 
-Reconnection schedule:
+- Fit to window.
+- Actual size.
+- Zoom in.
+- Zoom out.
+- Reset zoom.
+- Fullscreen.
+- Exit fullscreen.
+- Pause local playback.
+- Resume local playback.
+- Detach viewer.
+- Close viewer.
+
+Requirements:
+
+- Preserve existing keyboard shortcuts.
+- Preserve existing toolbar behavior.
+- Prevent duplicate detached viewer windows.
+- Avoid creating duplicate network receivers unnecessarily.
+- Keep playback state separate from connection state.
+- Keep screen-sharing authorization separate from viewer state.
+- Display the actual stream status.
+- Do not display mock content as a live screen.
+
+## 18. COM 1 interface integration
+
+Preserve the lightweight COM 1 interface.
 
 ```text
-Immediate attempt
-1 second
-3 seconds
-7 seconds
-15 seconds
-30 seconds
-Until the 60-second deadline
+┌──────────────────────────────────────────────────────┐
+│ DualConnect      COM 1      Connected     ─   □   × │
+├──────────────────────────────────────────────────────┤
+│                                                      │
+│                Connected to COM 2                    │
+│                   COMPANION-PC                       │
+│                                                      │
+│   Screen Source: Display 1                           │
+│   Screen Sharing: Active                             │
+│   Audio Sharing: Unavailable                         │
+│   Recording: Not Available                           │
+│                                                      │
+│                  [ Stop Sharing ]                    │
+│                  [ Change Source ]                   │
+│                   [ Disconnect ]                     │
+│                                                      │
+└──────────────────────────────────────────────────────┘
 ```
 
 Requirements:
 
-- Detect unexpected connection loss.
-- Automatically attempt trusted-device reconnection.
-- Rediscover changed IP addresses.
-- Verify peer identity during reconnection.
-- Display reconnecting status.
-- Support cancellation.
-- Handle sleep and wake.
-- Handle Wi-Fi disconnection.
+- Display actual selected capture source.
+- Display actual sharing status.
+- Display visible sharing indicator.
+- Display sharing errors.
+- Provide Start Sharing.
+- Provide Stop Sharing.
+- Provide Change Source.
+- Provide Disconnect.
+- Keep advanced quality controls on COM 2.
+- Do not add a management sidebar.
+- Do not initialize a recording engine.
+- Do not initialize audio capture.
+
+## 19. COM 2 dashboard integration
+
+Replace relevant mock screen information with actual stream information.
+
+Display:
+
+- Incoming COM 1 screen preview.
+- Connected device name.
+- Actual screen-sharing status.
+- Actual stream resolution.
+- Actual frame rate where available.
+- Actual bitrate where available.
+- Stream availability.
+- Viewer action.
+- Quality controls.
+- Stream interruption status.
+
+Audio and recording features must remain clearly marked as unavailable or simulated until their corresponding phases.
+
+Do not display fabricated live measurements.
+
+## 20. Phase 4.8 — Quality management
+
+Implement actual video quality configuration.
+
+Supported resolution options:
+
+- 720p.
+- 1080p.
+- 1440p.
+- Original source resolution.
+
+Supported frame rates:
+
+- 15 FPS.
+- 30 FPS.
+- 60 FPS.
+
+Requirements:
+
+- Validate against actual source and encoder capabilities.
+- Preserve source aspect ratio.
+- Display requested quality.
+- Display effective quality.
+- Handle unsupported configurations.
+- Support runtime quality changes where supported.
+- Request keyframes when necessary.
+- Avoid unnecessary full-session restarts.
+- Preserve local screen-sharing authorization boundaries.
+
+COM 2 may request quality changes.
+
+COM 1 validates and applies supported quality changes without broadening the authorized capture source.
+
+## 21. Adaptive quality
+
+Implement automatic quality adjustment using available WebRTC feedback.
+
+Consider:
+
+- Available bandwidth.
+- Packet loss.
+- Round-trip time.
+- Encoder throughput.
+- Dropped frames.
+- Receiver feedback.
+
+Requirements:
+
+- Reduce bitrate during network degradation.
+- Reduce frame rate or resolution when necessary.
+- Restore quality gradually when conditions improve.
+- Avoid rapid quality oscillation.
+- Support manual quality override.
+- Respect encoder capability limits.
+- Display adaptive quality status.
+- Avoid unnecessary application-level polling.
+
+Use existing WebRTC congestion-control mechanisms where available instead of duplicating them.
+
+## 22. Stream lifecycle
+
+Implement the complete screen-stream lifecycle.
+
+```text
+Authenticated Connection
+           |
+           v
+Local Source Selection
+           |
+           v
+Explicit Authorization
+           |
+           v
+Initialize Capture
+           |
+           v
+Initialize Encoder
+           |
+           v
+Negotiate WebRTC
+           |
+           v
+Transmit Video
+           |
+           v
+COM 2 Displays Video
+           |
+           v
+Stop / Interrupt / Revoke
+           |
+           v
+Release Media Resources
+```
+
+Requirements:
+
+- Prevent duplicate stream initialization.
+- Prevent multiple capture sessions for the same stream.
+- Support cancellation during initialization.
+- Support immediate local stop.
+- Support graceful media shutdown.
+- Keep the authenticated control connection available when only screen sharing stops.
+- Do not automatically start capture after pairing.
+- Do not automatically start capture after application restart.
+
+## 23. Viewer pause and close behavior
+
+Implement independent viewer and capture lifecycle handling.
+
+When COM 2 pauses local playback:
+
+- Pause rendering or playback presentation.
+- Preserve the authenticated connection.
+- Display paused status.
+- Avoid unnecessary decoding where supported.
+
+When COM 2 closes the viewer:
+
+- Release viewer-specific resources.
+- Preserve the authenticated control session.
+- Suspend unnecessary video delivery when no authorized consumer remains.
+- Display the actual stream state on COM 1.
+
+When the viewer reopens:
+
+- Verify the current session.
+- Verify valid source authorization.
+- Resume or renegotiate the media stream.
+- Request a keyframe where required.
+
+Do not treat viewer closure as permanent session disconnection.
+
+Prepare the lifecycle for future authorized recording consumers, but do not implement recording during Phase 4.
+
+## 24. Phase 4.9 — Network interruption and recovery
+
+Integrate media recovery with the existing Phase 3 reconnection architecture.
+
+Requirements:
+
+- Detect media transport interruption.
+- Display interrupted status.
+- Suspend capture and transmission when session validity cannot be established.
+- Preserve the existing 60-second reconnection timeout.
+- Verify the authenticated peer after reconnecting.
+- Revalidate capture authorization.
+- Renegotiate WebRTC when necessary.
+- Resume only when authorization remains valid.
+- Request fresh local authorization when required.
+- Handle changed IP addresses.
 - Handle network adapter changes.
-- Stop after the timeout.
-- Do not reconnect after intentional disconnect.
-- Do not reconnect after trust revocation.
-- Revalidate session authorization.
-- Require fresh consent when authorization is no longer valid.
+- Handle sleep and wake.
+- Release media resources after reconnect timeout.
+- Do not reconnect after intentional disconnection.
+- Do not resume after authorization revocation.
 
-## 17. Phase 3.10 — Native IPC integration
+## 25. Capture source recovery
 
-Implement typed Tauri commands where required.
+Handle:
+
+- Shared window closed.
+- Shared display disconnected.
+- Display resolution changed.
+- Graphics device lost.
+- Capture permission revoked.
+- Encoder unavailable.
+- Capture frame timeout.
+
+Expected behavior:
+
+- Stop the affected capture pipeline safely.
+- Preserve the authenticated connection where possible.
+- Display an actionable error.
+- Offer source reselection or retry.
+- Require fresh authorization for a different source.
+- Never silently switch to another display or application window.
+
+## 26. Phase 4.10 — Native IPC integration
+
+Extend existing typed Tauri IPC contracts.
 
 Suggested commands:
 
 ```text
-get_local_device
-start_device_discovery
-stop_device_discovery
-get_discovered_devices
-create_session
-cancel_session
-regenerate_pairing_code
-connect_to_device
-connect_by_ip
-approve_pairing
-reject_pairing
-get_connection_status
-disconnect_session
-cancel_reconnect
-get_trusted_devices
-forget_trusted_device
+get_screen_capture_capabilities
+select_screen_source
+get_selected_screen_source
+start_screen_sharing
+stop_screen_sharing
+get_screen_stream_status
+request_stream_quality
+get_stream_statistics
+pause_viewer
+resume_viewer
 ```
 
 Suggested native events:
 
 ```text
-device-discovered
-device-updated
-device-removed
-pairing-requested
-pairing-expired
-connection-state-changed
-session-established
-session-disconnected
-reconnection-started
-reconnection-failed
-authorization-changed
-connection-error
+screen-source-selected
+screen-authorization-changed
+screen-stream-starting
+screen-stream-started
+screen-stream-stopped
+screen-stream-interrupted
+screen-stream-error
+screen-quality-changed
+screen-source-closed
+screen-statistics-updated
 ```
 
 Requirements:
 
-- Strongly typed request and response models.
-- Structured error handling.
-- Validated IPC inputs.
-- Least-privilege Tauri capabilities.
-- Native state remains authoritative.
-- React subscribes to relevant native events.
-- Clean up event listeners.
-- Do not use high-frequency IPC polling.
-- Do not expose arbitrary socket or shell operations.
+- Validate all IPC inputs.
+- Keep Rust authoritative for capture and encoder state.
+- Return structured errors.
+- Preserve least-privilege Tauri capabilities.
+- Clean up frontend event subscriptions.
+- Use event-driven updates.
+- Do not transfer raw video frames through IPC.
+- Do not expose unrestricted native capture commands.
 
-Adapt command names to existing service contracts.
+Adapt command and event names to existing service contracts.
 
-## 18. COM 1 UI integration
+## 27. Mock service replacement
 
-Replace mock connection functionality with native services.
-
-Implement actual:
-
-- Create Session.
-- Pairing code generation.
-- Waiting for COM 2.
-- Pairing approval.
-- Pairing rejection.
-- Connected device information.
-- Connection duration.
-- Connection status.
-- Authorization requests.
-- Reconnection status.
-- Disconnect.
-- Trusted-device management.
-
-Requirements:
-
-- Preserve lightweight COM 1 layout.
-- No management sidebar.
-- Do not load COM 2 management modules.
-- Keep essential local controls accessible.
-- Do not initialize media or recording engines.
-
-## 19. COM 2 UI integration
-
-Replace mock connection functionality with native services.
-
-Implement actual:
-
-- Device discovery.
-- Available device list.
-- Manual IP connection.
-- Pairing code submission.
-- Waiting for approval.
-- Connection establishment.
-- Connected device information.
-- Connection health.
-- Trusted-device management.
-- Reconnection.
-- Disconnect.
-
-Preserve:
-
-- Existing management console.
-- Existing sidebar.
-- Existing theme.
-- Existing settings.
-- Existing viewer and recording UI.
-
-Screen previews, audio streaming, recording and remote performance metrics remain simulated or unavailable until their corresponding phases.
-
-Clearly distinguish actual connected status from simulated media features.
-
-## 20. Mock service replacement
-
-Replace only connection-related mock implementations.
+Replace only relevant mock services.
 
 ```text
-ConnectionService     → Native Rust
-DiscoveryService      → Native Rust
-PairingService        → Native Rust
-TrustedDeviceService  → Native Rust
-SessionService        → Native Rust
+ConnectionService       → Existing Native Implementation
+DiscoveryService        → Existing Native Implementation
+PairingService          → Existing Native Implementation
 
-ScreenService         → Mock / Unavailable
-AudioService          → Mock / Unavailable
-RecordingService      → Mock / Unavailable
-RemoteMetricsService  → Mock / Unavailable
-RemoteLogService      → Mock / Unavailable
+ScreenCaptureService    → Actual Native Implementation
+ScreenStreamService     → Actual Media Implementation
+IncomingViewerService   → Actual Video Playback
+QualityService          → Actual Screen Quality Management
+
+OutgoingCOM2Service     → Mock / Unavailable
+AudioService            → Mock / Unavailable
+RecordingService        → Mock / Unavailable
+RemoteMetricsService    → Mock / Unavailable
+RemoteLogService        → Mock / Unavailable
 ```
+
+Keep deterministic mocks available for automated tests.
+
+Do not silently substitute mock success when actual capture or transmission fails.
+
+## 28. Phase 4.11 — Resource management
+
+Implement reliable resource cleanup.
+
+Release:
+
+- Windows capture session.
+- Capture frame pool.
+- Direct3D textures.
+- Graphics device references.
+- Encoder resources.
+- Frame queues.
+- WebRTC peer connections.
+- Media tracks.
+- Viewer resources.
+- Event subscriptions.
+- Cancellation tokens.
+- Background tasks.
 
 Requirements:
 
-- Preserve shared service contracts.
-- Keep deterministic mocks available for automated tests.
-- Do not silently fall back to a fake successful connection.
-- Do not represent simulated media as live transmission.
+- Release resources after Stop Sharing.
+- Release resources after Disconnect.
+- Release resources after authorization revocation.
+- Release resources after application exit.
+- Release resources after role changes.
+- Release resources after unrecoverable errors.
+- Avoid orphaned native tasks.
+- Avoid unbounded frame buffering.
+- Avoid unnecessary background capture.
 
-## 21. Phase 3.11 — Error handling
-
-Implement actionable errors for:
-
-| Error                    | Expected behavior            |
-| ------------------------ | ---------------------------- |
-| Discovery unavailable    | Offer manual IP connection   |
-| Incorrect IP             | Display validation error     |
-| Device unreachable       | Retry or cancel              |
-| Port unavailable         | Display configuration error  |
-| Pairing code incorrect   | Display remaining attempts   |
-| Pairing code expired     | Request new code             |
-| Pairing rejected         | Return to disconnected state |
-| Identity mismatch        | Reject connection            |
-| TLS handshake failed     | Terminate connection safely  |
-| Protocol incompatible    | Display version information  |
-| Network disconnected     | Attempt reconnect            |
-| Reconnect timeout        | Return to disconnected state |
-| Trust revoked            | Terminate session            |
-| Device already connected | Reject additional session    |
-
-Never expose credentials or sensitive cryptographic material in error messages.
-
-## 22. Windows firewall handling
-
-- Detect and report likely firewall-related connection failures.
-- Provide instructions for allowing DualConnect on trusted private networks.
-- Do not disable Windows Firewall.
-- Do not automatically create broad inbound firewall rules.
-- Request approval before changing firewall configuration.
-- Do not expose the application through internet port forwarding.
-- Do not use UPnP to open router ports.
-
-## 23. Security requirements
+## 29. Security and privacy requirements
 
 Mandatory:
 
-- Authenticated encrypted transport.
-- Secure device identity.
-- Explicit pairing approval.
-- Pairing rate limiting.
-- Replay protection.
-- Trusted-device identity verification.
-- Secure credential storage.
-- Validated control messages.
-- Bounded message queues.
-- Session isolation.
-- Least-privilege native permissions.
-- Explicit local media authorization.
+- Authenticated peer connection.
+- Encrypted media transport.
+- Explicit local capture authorization.
+- Source-specific authorization.
+- Session-scoped consent.
+- Visible sharing indicators.
+- Accessible local stop controls.
+- Respect protected-content restrictions.
+- Respect Windows capture restrictions.
 - No unauthorized capture.
-- No hidden recording.
-- No remote keyboard or mouse control.
+- No hidden capture.
 - No application concealment.
-- No cloud communication.
-- No unrestricted shell or filesystem access.
+- No screen-sharing exclusion.
+- No remote keyboard or mouse control.
+- No cloud transmission.
+- No automatic recording.
+- No microphone capture.
+- No persistence of captured frames.
+- No captured content in diagnostic logs.
 
-## 24. Suggested project organization
+COM 2 must never override COM 1 local permissions.
 
-Adapt the existing Cargo workspace:
+## 30. Error handling
+
+Implement actionable errors.
+
+| Error | Expected behavior |
+|---|---|
+| Capture API unavailable | Display compatibility error |
+| Source selection canceled | Return to disconnected media state |
+| Authorization denied | Do not initialize capture |
+| Source closed | Stop affected stream |
+| Graphics device lost | Attempt safe recovery |
+| Hardware encoder unavailable | Use supported fallback |
+| Encoder initialization failed | Display error and release resources |
+| WebRTC negotiation failed | Retry or stop safely |
+| Unsupported codec | Display compatibility error |
+| Network interrupted | Suspend stream and attempt authorized recovery |
+| Decoder failed | Display viewer error |
+| Quality unsupported | Reject request or use approved supported configuration |
+| Session disconnected | Stop capture and release media resources |
+| Authorization revoked | Immediately stop affected capture |
+
+Never expose sensitive credentials or captured content in error messages.
+
+## 31. Suggested project organization
+
+Adapt the existing Cargo workspace.
 
 ```text
 crates/
+├── screen/
+│   └── src/
+│       ├── capture/
+│       ├── source/
+│       ├── frame/
+│       └── lifecycle/
+├── media/
+│   └── src/
+│       ├── encoding/
+│       ├── processing/
+│       ├── transport/
+│       ├── webrtc/
+│       ├── quality/
+│       └── statistics/
 ├── connection/
 │   └── src/
-│       ├── discovery/
-│       ├── transport/
-│       ├── pairing/
-│       ├── protocol/
-│       ├── session/
-│       ├── heartbeat/
-│       └── reconnect/
-├── security/
+│       └── signaling/
+├── windows-native/
 │   └── src/
-│       ├── identity/
-│       ├── credentials/
-│       └── trust/
-├── storage/
+│       ├── graphics/
+│       └── media_foundation/
+├── security/
 ├── diagnostics/
-├── core/
-└── windows-native/
+└── core/
 ```
 
 Frontend:
@@ -692,9 +949,10 @@ Frontend:
 ```text
 src/
 ├── features/
-│   ├── connection/
 │   ├── primary-client/
-│   └── management-console/
+│   ├── management-console/
+│   ├── viewer/
+│   └── media/
 ├── services/
 │   ├── contracts/
 │   ├── ipc/
@@ -703,16 +961,47 @@ src/
 └── types/
 ```
 
-Reuse existing files and modules.
+Reuse existing files and naming conventions.
 
 Do not unnecessarily restructure the project.
 
-## 25. Feature-first validation
+## 32. Lightweight implementation requirements
+
+- Initialize capture only when required.
+- Prefer hardware acceleration.
+- Prefer GPU-resident frame processing.
+- Avoid unnecessary frame copies.
+- Use bounded queues.
+- Drop stale frames.
+- Avoid duplicate media pipelines.
+- Avoid duplicate encoders.
+- Avoid unnecessary WebView windows.
+- Avoid unnecessary React re-renders.
+- Keep media processing outside the React UI thread.
+- Avoid unnecessary statistics polling.
+- Collect detailed statistics only when requested.
+- Release resources immediately when no longer required.
+
+Existing project targets:
+
+| Metric | Target |
+|---|---|
+| Default video quality | 1080p / 30 FPS |
+| LAN latency | ≤150 ms |
+| Active application CPU | ≤20% with hardware acceleration, subject to hardware capability |
+| Startup | ≤2 seconds |
+| Idle CPU | ≤1% |
+
+Treat these as engineering targets, not verified results.
+
+Do not perform extended performance benchmarking during Phase 4.
+
+## 33. Feature-first validation
 
 During development:
 
 - Implement required features.
-- Run relevant TypeScript validation.
+- Run TypeScript validation.
 - Run ESLint.
 - Run relevant frontend tests.
 - Run Rust compilation.
@@ -723,48 +1012,88 @@ During development:
 
 Do not perform:
 
-- Extended idle sampling.
-- Memory soak testing.
-- Repeated startup benchmarks.
+- Idle resource sampling.
+- Extended soak testing.
+- Repeated startup benchmarking.
 - Detailed CPU, RAM or GPU benchmarking.
+- Repeated memory stress testing.
 - Repeated installer generation.
-- Unnecessary screenshots.
 - Extensive intermediate documentation.
+- Unnecessary screenshot generation.
 
-## 26. Phase 3.12 — Functional validation
+Defer comprehensive performance optimization to Phase 9 and final release validation to Phase 10.
 
-Validate actual networking using two authorized Windows computers where available.
+## 34. Automated tests
 
-### Test scenarios
+Add relevant tests covering:
+
+- Capture authorization validation.
+- Source selection cancellation.
+- Stream state transitions.
+- Duplicate stream prevention.
+- Invalid session rejection.
+- Unauthorized signaling rejection.
+- Invalid quality configuration.
+- Encoder capability selection.
+- Hardware fallback behavior.
+- Frame queue limits.
+- Stream cancellation.
+- Source closure handling.
+- Authorization revocation.
+- Viewer lifecycle.
+- Media interruption.
+- Reconnection behavior.
+- Resource cleanup.
+
+Preserve existing frontend and Rust tests.
+
+Use deterministic mocks for tests that do not require actual Windows capture hardware.
+
+## 35. Phase 4.12 — Actual functional validation
+
+Use two authorized Windows computers connected to the same LAN where available.
+
+### Primary workflow
 
 1. Launch COM 1.
 2. Launch COM 2.
-3. Create a session on COM 1.
-4. Discover COM 1 from COM 2.
-5. Enter the pairing code.
-6. Approve pairing on COM 1.
-7. Establish the encrypted connection.
-8. Exchange authenticated control messages.
-9. Disconnect.
-10. Reconnect using trusted-device identity.
-11. Test incorrect pairing codes.
-12. Test expired pairing codes.
-13. Test pairing rejection.
-14. Test unexpected device identity changes.
-15. Test network interruption.
-16. Test automatic reconnection.
-17. Test reconnect timeout.
-18. Test manual IP connection.
-19. Test trust revocation.
-20. Verify clean connection shutdown.
+3. Establish the authenticated connection.
+4. Select a screen source on COM 1.
+5. Approve local screen sharing.
+6. Initialize the capture pipeline.
+7. Establish the WebRTC media connection.
+8. Verify actual COM 1 video appears on COM 2.
+9. Verify default 1080p/30 FPS configuration where supported.
+10. Open fullscreen viewer.
+11. Test zoom and fit controls.
+12. Change supported video quality.
+13. Stop sharing from COM 1.
+14. Verify video transmission stops.
+15. Verify the control connection remains available.
+16. Start sharing again with valid authorization.
+17. Disconnect the session.
+18. Verify media resource cleanup.
 
-Use local integration tests where two physical computers are unavailable.
+### Additional functional scenarios
 
-Do not claim two-device LAN validation based only on localhost testing.
+- Selected application window sharing.
+- Source window closure.
+- Source resolution change.
+- Viewer pause and resume.
+- Viewer close and reopen.
+- Hardware encoder unavailable.
+- Network interruption.
+- Authorized reconnection.
+- Capture authorization revocation.
+- Application exit during streaming.
 
-## 27. Final quality checks
+Do not claim actual two-device validation if only localhost testing was performed.
 
-Execute the existing script equivalents:
+Document unavailable hardware or environments.
+
+## 36. Final quality checks
+
+Execute existing script equivalents:
 
 ```bash
 npm.cmd run typecheck
@@ -782,128 +1111,143 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Add security and protocol tests for:
+Perform a basic native desktop run.
 
-- Invalid message payloads.
-- Oversized messages.
-- Unsupported protocol versions.
-- Unauthorized requests.
-- Expired pairing codes.
-- Replay rejection.
-- Identity mismatch.
-- Failed authentication.
-- Session cleanup.
+Do not repeatedly generate installers.
 
-Do not fabricate test results.
+Record actual test results and unresolved failures.
 
-## 28. Documentation
+## 37. Documentation
 
 Create or update only necessary documentation:
 
 ```text
 docs/
-├── PHASE_3_REPORT.md
-├── PHASE_4_READINESS.md
-├── CONNECTION_ARCHITECTURE.md
+├── PHASE_4_REPORT.md
+├── PHASE_5_READINESS.md
+├── SCREEN_CAPTURE_ARCHITECTURE.md
+├── MEDIA_PIPELINE.md
+├── WEBRTC_ARCHITECTURE.md
 ├── CONTROL_PROTOCOL.md
 ├── SECURITY_DESIGN.md
-├── DEVELOPMENT_ROADMAP.md
 └── KNOWN_LIMITATIONS.md
 ```
 
 Document:
 
-- Implemented features.
-- Networking architecture.
-- Discovery protocol.
-- Pairing mechanism.
-- Device identity.
-- Credential protection.
-- Control protocol.
+- Implemented capture architecture.
+- Source selection.
+- Local authorization.
+- Graphics processing.
+- Encoding implementation.
+- Hardware fallback.
+- WebRTC transport.
+- Viewer integration.
+- Quality management.
+- Recovery behavior.
 - Native IPC contracts.
-- Actual test results.
+- Actual functional test results.
 - Remaining limitations.
 
-Target Phase 3 milestone version: `0.3.0`.
+Target Phase 4 milestone version: `0.4.0`.
 
-## 29. Acceptance criteria
+## 38. Acceptance criteria
 
-- [ ] Native networking foundation implemented.
-- [ ] Persistent device identity implemented.
-- [ ] Automatic LAN discovery implemented.
-- [ ] Manual IP connection implemented.
-- [ ] Authenticated encrypted transport implemented.
-- [ ] Secure six-digit pairing implemented.
-- [ ] COM 1 pairing approval implemented.
-- [ ] Trusted-device storage implemented.
-- [ ] Trusted-device revocation implemented.
-- [ ] Native session management implemented.
-- [ ] Versioned control protocol implemented.
-- [ ] Heartbeat implemented.
-- [ ] Automatic reconnection implemented.
-- [ ] Sixty-second reconnect timeout implemented.
-- [ ] COM 1 native connection integration completed.
-- [ ] COM 2 native connection integration completed.
-- [ ] Local authorization boundaries preserved.
-- [ ] Structured error handling implemented.
-- [ ] Relevant frontend and Rust tests passed.
-- [ ] Actual LAN validation completed or explicitly marked pending.
-- [ ] No actual media engines initialized.
-- [ ] Phase 4 readiness assessed.
+- [ ] Existing Phase 3 connection architecture preserved.
+- [ ] Actual Windows screen source selection implemented.
+- [ ] Explicit local capture authorization implemented.
+- [ ] Windows Graphics Capture implemented.
+- [ ] Direct3D 11 frame processing implemented.
+- [ ] H.264 encoding implemented.
+- [ ] Hardware encoding capability detection implemented.
+- [ ] Supported software fallback implemented.
+- [ ] Authenticated WebRTC signaling implemented.
+- [ ] Encrypted video transport implemented.
+- [ ] Actual COM 1 screen displayed on COM 2.
+- [ ] Embedded viewer integrated.
+- [ ] Fullscreen viewer integrated.
+- [ ] Detached viewer integrated.
+- [ ] Actual quality configuration implemented.
+- [ ] Adaptive quality implemented.
+- [ ] Visible sharing indicator implemented.
+- [ ] Stop Sharing implemented.
+- [ ] Source-change authorization implemented.
+- [ ] Stream interruption handling implemented.
+- [ ] Authorized reconnection implemented.
+- [ ] Resource cleanup validated.
+- [ ] Existing tests preserved.
+- [ ] Relevant new tests passed.
+- [ ] Actual LAN streaming validated or explicitly marked pending.
+- [ ] No audio capture initialized.
+- [ ] No recording engine initialized.
+- [ ] Phase 5 readiness assessed.
 
-## 30. Out of scope
+## 39. Out of scope
 
 Do not implement:
 
-- Windows Graphics Capture.
-- Actual screen streaming.
+- COM 2 to COM 1 outgoing application window streaming.
 - WASAPI audio capture.
-- WebRTC media transport.
-- Hardware video encoding.
-- Video decoding.
-- Actual MP4 recording.
+- Microphone capture.
+- Audio streaming.
+- Windows virtual desktop integration.
+- Automatic recording.
+- MP4 generation.
+- Recording recovery.
 - Actual remote performance collection.
 - Actual centralized log synchronization.
-- Windows virtual desktop integration.
 - Remote keyboard or mouse control.
+- Hidden capture.
+- Screen-sharing exclusion.
+- Application concealment.
 
-These belong to subsequent project phases.
+These belong to subsequent approved project phases where applicable.
 
-## 31. Final report
+## 40. Final report
 
 Provide a concise report containing:
 
 - Features completed.
-- Files modified.
+- Important files modified.
 - Dependencies added.
+- Capture implementation.
+- Encoder implementation.
+- Hardware acceleration availability.
+- WebRTC implementation.
 - Native commands and events added.
-- Security implementation.
 - Actual frontend and Rust test results.
-- Actual two-device connection test results, if performed.
+- Actual two-device streaming results.
 - Git commit information.
+- Security findings.
 - Remaining blockers.
 - Implementation decisions.
-- Phase 4 prerequisites.
+- Phase 5 prerequisites.
 
-Select exactly one status:
+Select exactly one final status:
 
 ```text
-READY FOR PHASE 4
+READY FOR PHASE 5
+
 PARTIALLY READY — ACTION REQUIRED
+
 BLOCKED — PREREQUISITES REQUIRED
 ```
 
-## 32. Final instructions
+Do not fabricate implementation or test results.
 
-- Continue from the existing repository.
-- Verify Phase 2 prerequisites before implementation.
-- Implement actual LAN connection functionality.
-- Replace only the appropriate mock services.
-- Preserve the existing UI and architecture.
+## 41. Final instructions
+
+- Continue from the existing DualConnect repository.
+- Verify Phase 3 prerequisites.
+- Implement actual authorized COM 1 screen capture.
+- Implement actual encrypted video transmission to COM 2.
+- Preserve the existing UI and role architecture.
+- Keep COM 1 lightweight.
+- Prefer hardware acceleration.
+- Replace only relevant mock services.
 - Prioritize feature completion.
-- Avoid unnecessary performance benchmarking.
-- Maintain secure authentication and explicit local authorization.
-- Complete all Phase 3 steps sequentially.
-- Stop before Phase 4.
+- Avoid unnecessary benchmarking and documentation.
+- Complete all Phase 4 steps sequentially.
+- Stop before Phase 5.
 
-**Start DualConnect Phase 3 development now.**
+**Start DualConnect Phase 4 development now.**
