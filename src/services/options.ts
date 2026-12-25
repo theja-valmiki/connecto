@@ -6,7 +6,6 @@ export const defaults = {
   discovery: false,
   reconnect: true,
   timeout: 60,
-  sidebar: true,
   notifications: false,
   viewerMode: "Embedded",
   resolution: "1080p",
@@ -34,6 +33,10 @@ function load() {
 export function validOptions(o: Options) {
   return (
     o.path.length < 1024 &&
+    ["Embedded", "Fullscreen", "Detached"].includes(o.viewerMode) &&
+    ["720p", "1080p", "1440p", "Original"].includes(o.resolution) &&
+    ["Balanced", "Performance", "High quality"].includes(o.profile) &&
+    ["System", "Dark"].includes(o.remote) &&
     o.minimum >= 1 &&
     o.minimum <= 10000 &&
     Number.isInteger(o.timeout) &&

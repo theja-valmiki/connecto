@@ -32,7 +32,9 @@ export function retain(rows: EventRow[]) {
 }
 function read(): EventRow[] {
   try {
-    return retain(JSON.parse(localStorage.getItem(key) || "[]"));
+    const rows = retain(JSON.parse(localStorage.getItem(key) || "[]"));
+    if (localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(rows));
+    return rows;
   } catch {
     return [];
   }

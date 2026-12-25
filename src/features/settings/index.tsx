@@ -1,5 +1,5 @@
 import { draftState } from "@services/options";
-import { lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { defaults, saveOptions, validOptions, useOptions, type Options } from "@services/options";
 import { log } from "@services/events";
 const Advanced = lazy(() => import("./Advanced").then((m) => ({ default: m.Advanced })));
@@ -144,7 +144,9 @@ export function SettingsPage({ role }: { role: Role }) {
       <Typography>Manual launch · Automatic startup disabled</Typography>
       {role === "COM2" && (
         <>
-          <Advanced o={o} set={set} />
+          <Suspense fallback="Loading console defaults...">
+            <Advanced o={o} set={set} />
+          </Suspense>
           <Button
             onClick={() => {
               if (

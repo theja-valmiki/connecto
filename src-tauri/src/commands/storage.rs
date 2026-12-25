@@ -11,8 +11,18 @@ pub struct Space {
     total: u64,
 }
 
+fn local_path(path: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        matches!(path.components().next(),Some(Component::Prefix(part)) if matches!(part.kind(),Prefix::Disk(_)))
+    }
+    #[cfg(not(windows))]
+    path.is_absolute()
+}
+
 fn inspect(path: PathBuf, root: &Path) -> Result<Space, &'static str> {
-    if !root.is_absolute() || !root.is_dir() {
+    if !local_path(root) || !root.is_absolute() || !root.is_dir() {
         return Err("Choose an existing directory");
     }
     let disks = sysinfo::Disks::new_with_refreshed_list();
@@ -38,9 +48,7 @@ pub async fn recording_space(
     path: String,
     pick: bool,
 ) -> Result<Space, &'static str> {
-    if window.label() != "main" {
-        return Err("Main window required");
-    }
+    super::require_console(&window)?;
     let docs = window
         .path()
         .document_dir()
@@ -65,9 +73,7 @@ pub async fn recording_space(
 /// Fails when no supported file is selected or the OS rejects playback.
 #[tauri::command]
 pub async fn external_mp4(window: WebviewWindow, location: bool) -> Result<(), &'static str> {
-    if window.label() != "main" {
-        return Err("Main window required");
-    }
+    super::require_console(&window)?;
     let file = tauri::async_runtime::spawn_blocking(|| {
         rfd::FileDialog::new()
             .add_filter("MP4", &["mp4"])
@@ -77,7 +83,8 @@ pub async fn external_mp4(window: WebviewWindow, location: bool) -> Result<(), &
     .ok()
     .flatten()
     .filter(|p| {
-        p.is_file()
+        local_path(p)
+            && p.is_file()
             && p.extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("mp4"))
     })
@@ -90,4 +97,16 @@ pub async fn external_mp4(window: WebviewWindow, location: bool) -> Result<(), &
             .open_path(file.to_str().ok_or("Invalid path")?, None::<&str>)
     }
     .map_err(|_| "Unable to open file")
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    #[test]
+    fn only_drive_paths_pass_the_local_filter() {
+        assert!(local_path(Path::new(r"C:\Videos")));
+        for name in [r"\\server\share", r"\\?\C:\Videos", r"relative"] {
+            assert!(!local_path(Path::new(name)));
+        }
+    }
 }

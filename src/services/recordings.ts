@@ -46,7 +46,7 @@ function restore(): Entry[] {
     return [];
   }
 }
-export const library = create(() => ({ items: restore(), notice: "", blocked: false }));
+export const library = create(() => ({ items: [] as Entry[], notice: "", blocked: false }));
 export function save(items: Entry[], notice = "") {
   try {
     localStorage.setItem(key, JSON.stringify(items));
@@ -130,12 +130,20 @@ export async function checkStorage(manual = false) {
   }
 }
 export function fail(reason: string, failed = true) {
+  library.setState({ blocked: true });
   finalize(reason, failed);
   library.setState({ blocked: true, notice: reason });
 }
 export function watchRecording() {
+  if (!library.getState().items.length) library.setState({ items: restore() });
   const off = useSession.subscribe((s, p) => {
-    if (s.id !== p.id) library.setState({ blocked: false });
+    if (s.id !== p.id) {
+      library.setState({ blocked: false, notice: "" });
+      if (s.started) {
+        destination = useOptions.getState().path;
+        id = s.id;
+      }
+    }
     finalize(s.phase === "reconnecting" ? "Network interruption" : "");
     void checkStorage();
   });

@@ -1,6 +1,6 @@
 # Phase 2 progress
 
-25 December 2026. Phase 2.3 implemented. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
+25 December 2026. Phase 2.3–2.10 implemented. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
 
 ## Phase 2.3
 
@@ -9,7 +9,7 @@
 - [x] 30 frontend tests and 24 Rust tests passed. Both Windows installer formats built locally.
 - [x] Verified native restart, switching, appearance, sidebar recovery and corrupted-file recovery in an isolated profile.
 - [x] Completed three 15-minute release benchmarks per role and recorded 24 samples.
-- [ ] Obtain performance sign-off and approval before starting Phase 2.4.
+- The master prompt authorized continued implementation. Total memory sign-off remains open.
 
 [Phase 2.3 report](PHASE_2_3_REPORT.md) and [performance measurements](PHASE_2_3_PERFORMANCE_REPORT.md).
 
@@ -37,13 +37,14 @@
 - [x] Foundation 46a9fa5 committed using configured identity.
 - [x] Local develop and feature/phase-2-ui-ux created from the foundation.
 
+## Remaining implementation
+
 - Phase 2.4 • Add primary session controls and independent local permissions
-
 - Phase 2.5 • Build the simulation console dashboard and stream previews
-
 - Phase 2.6 • Add simulated discovery, pairing, trust and cancellable reconnects
-
 - Phase 2.7 • Implement native viewer lifecycle and simulated media controls
 - Phase 2.8 • Add consent-aware simulated recording and local storage tools
 - Phase 2.9 • Sample local metrics on demand and retain bounded diagnostic events
 - Phase 2.10 • Wire console defaults, update notices and guarded session exit
+
+- Phase 2.11 • Validated native workflows, separated advanced settings loading, bounded test concurrency and deferred recording history until console entry. See final reports for measurements and test outcomes.

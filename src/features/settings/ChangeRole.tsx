@@ -1,3 +1,4 @@
+import { draftState } from "@services/options";
 import { useState } from "react";
 import { Alert, Button, Typography } from "@mui/material";
 import { ConfirmationDialog } from "@components/common";
@@ -29,7 +30,9 @@ export function ChangeRole({ role }: { role: Role }) {
         open={step === "confirm"}
         title={"Switch to " + label + "?"}
         onCancel={() => setStep("closed")}
-        onConfirm={() => void change(target)}
+        onConfirm={() => {
+          if (!draftState.dirty || window.confirm("Discard unsaved settings?")) void change(target);
+        }}
       >
         <Typography>
           Current role: COM {role.slice(-1)}. This will replace the current layout with the{" "}
