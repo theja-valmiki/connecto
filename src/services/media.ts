@@ -1,3 +1,4 @@
+import { useOptions } from "./options";
 import { create } from "zustand";
 import { useSession } from "./session";
 import type { Channel } from "./contracts";
@@ -37,5 +38,19 @@ export function unavailable(channel: Channel) {
   useSession.getState().stop(channel);
 }
 useSession.subscribe((s, prev) => {
+  if (s.phase === "connected" && !prev.started) {
+    const { profile, resolution, fps, volume, viewerMode, fallback, adaptive, autoHide } =
+      useOptions.getState();
+    useMedia.setState({
+      profile,
+      resolution,
+      fps,
+      volume,
+      viewerMode,
+      fallback,
+      adaptive,
+      autoHide,
+    });
+  }
   if (prev.id && prev.id !== s.id) useMedia.setState(mediaDefaults);
 });

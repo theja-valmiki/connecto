@@ -1,10 +1,15 @@
+import { useOptions } from "@services/options";
 import { useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import { ConfirmationDialog } from "@components/common";
 import { useSession } from "@services/session";
 import { useAppStore } from "@stores/useAppStore";
 export function NetworkActions() {
-  const interrupt = useSession((s) => s.interrupt);
+  const start = useSession((s) => s.interrupt);
+  const interrupt = (restore: boolean) => {
+    const o = useOptions.getState();
+    start(restore, o.reconnect ? o.timeout : 0);
+  };
   return (
     <Stack direction="row" sx={{ flexWrap: "wrap" }}>
       <Button onClick={() => interrupt(true)}>Simulate interruption</Button>

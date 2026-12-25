@@ -1,3 +1,4 @@
+import { useOptions } from "@services/options";
 import { useEffect, useState } from "react";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { AppCard, PageHeader, SectionHeader, ConfirmationDialog } from "@components/common";
@@ -6,6 +7,10 @@ import { useSession, type Discovery } from "@services/session";
 import { NetworkActions, Trust } from "./NetworkActions";
 export function ConnectionPage() {
   const s = useSession();
+  const { discover } = s;
+  useEffect(() => {
+    if (useOptions.getState().discovery) discover("Available");
+  }, [discover]);
   const [ip, setIp] = useState(""),
     [code, setCode] = useState(""),
     [scenario, choose] = useState<Discovery>("Available");

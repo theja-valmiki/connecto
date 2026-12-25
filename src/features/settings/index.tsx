@@ -1,3 +1,8 @@
+import { draftState } from "@services/options";
+import { lazy, useEffect } from "react";
+import { defaults, saveOptions, validOptions, useOptions, type Options } from "@services/options";
+import { log } from "@services/events";
+const Advanced = lazy(() => import("./Advanced").then((m) => ({ default: m.Advanced })));
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -21,7 +26,30 @@ export function SettingsPage({ role }: { role: Role }) {
   const update = useAppStore((s) => s.updatePreferences);
   const [draft, setDraft] = useState<string | null>(null);
   const name = draft ?? saved;
-  const valid = validName(name.trim());
+  const options = useOptions();
+  const [changes, set] = useState<Options | null>(null);
+  const o = changes ?? options;
+  const valid = validName(name.trim()) && validOptions(o);
+  const dirty = name !== saved || changes !== null;
+  const collapsed = useAppStore((s) => s.sidebarCollapsed);
+  useEffect(() => {
+    draftState.dirty = dirty;
+    function leave(e: MouseEvent) {
+      if (
+        dirty &&
+        (e.target as HTMLElement).closest("a") &&
+        !window.confirm("Discard unsaved settings?")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+    document.addEventListener("click", leave, true);
+    return () => {
+      document.removeEventListener("click", leave, true);
+      draftState.dirty = false;
+    };
+  }, [dirty]);
   const home = role === "COM1" ? "/client" : "/console";
   return (
     <Stack spacing={2} sx={{ width: "100%", maxWidth: 680, mx: "auto" }}>
@@ -39,7 +67,7 @@ export function SettingsPage({ role }: { role: Role }) {
             direction="row"
             sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}
           >
-            <SectionHeader>Device role · COM {role.slice(-1)}</SectionHeader>
+            <SectionHeader>General · Device role · COM {role.slice(-1)}</SectionHeader>
             <ChangeRole role={role} />
           </Stack>
           <TextField
@@ -53,14 +81,36 @@ export function SettingsPage({ role }: { role: Role }) {
           <Stack direction="row" spacing={1}>
             <Button
               variant="contained"
-              disabled={!valid || saving || name.trim() === saved}
+              disabled={!valid || saving || !dirty}
               onClick={async () => {
-                if (await update({ deviceName: name.trim() })) setDraft(null);
+                try {
+                  if (
+                    changes?.notifications &&
+                    "Notification" in window &&
+                    Notification.permission === "default"
+                  )
+                    await Notification.requestPermission();
+                  if (name.trim() !== saved && !(await update({ deviceName: name.trim() }))) return;
+                  setDraft(null);
+                  if (changes) {
+                    saveOptions(changes);
+                    set(null);
+                  }
+                  log("Settings", "Preferences saved", "success");
+                } catch {
+                  log("Settings", "Save failed. Check local storage and retry.", "critical");
+                }
               }}
             >
               Save
             </Button>
-            <Button disabled={saving || draft === null} onClick={() => setDraft(null)}>
+            <Button
+              disabled={saving || !dirty}
+              onClick={() => {
+                setDraft(null);
+                set(null);
+              }}
+            >
               Cancel
             </Button>
           </Stack>
@@ -72,6 +122,11 @@ export function SettingsPage({ role }: { role: Role }) {
           sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}
         >
           <SectionHeader>Appearance</SectionHeader>
+          {role === "COM2" && (
+            <Button onClick={() => void update({ sidebarCollapsed: !collapsed })}>
+              {collapsed ? "Expand" : "Collapse"} sidebar
+            </Button>
+          )}
           <ToggleButtonGroup size="small" exclusive value={theme} aria-label="Theme">
             {(["system", "light", "dark"] as const).map((mode) => (
               <ToggleButton
@@ -86,6 +141,28 @@ export function SettingsPage({ role }: { role: Role }) {
           </ToggleButtonGroup>
         </Stack>
       </AppCard>
+      <Typography>Manual launch · Automatic startup disabled</Typography>
+      {role === "COM2" && (
+        <>
+          <Advanced o={o} set={set} />
+          <Button
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Reset console defaults? Save to apply. Recordings and logs are kept.",
+                )
+              )
+                set(defaults);
+            }}
+          >
+            Reset console defaults
+          </Button>
+          {!validOptions(o) && (
+            <Typography color="error">Check volume, timeout and free space ranges.</Typography>
+          )}
+        </>
+      )}
+      <Typography>About · Developer Diagnostics</Typography>
       <Stack
         direction="row"
         sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}

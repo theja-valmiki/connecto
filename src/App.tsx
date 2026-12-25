@@ -1,3 +1,4 @@
+import { Lifecycle } from "@components/Lifecycle";
 import { events, monitor } from "@services/events";
 import { watchRecording } from "@services/recordings";
 import { lazy, Suspense, useEffect, useMemo } from "react";
@@ -125,7 +126,14 @@ export function AppContent() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <AppLayout notifications={<Notices />}>
+      <AppLayout
+        notifications={
+          <>
+            <Lifecycle />
+            <Notices />
+          </>
+        }
+      >
         <RoleRoutes />
       </AppLayout>
     </ThemeProvider>
