@@ -133,3 +133,10 @@ mod tests {
         assert_eq!(endpoint(IpAddr::from([127, 0, 0, 1]), 80), Err(Fault::Port));
     }
 }
+pub mod discovery;
+fn valid_name(s: &str) -> bool {
+    !s.trim().is_empty()
+        && s.chars().count() <= 64
+        && s.len() <= 240
+        && !s.chars().any(char::is_control)
+}
