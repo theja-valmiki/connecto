@@ -1,3 +1,4 @@
+import { events, monitor } from "@services/events";
 import { watchRecording } from "@services/recordings";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useLocation } from "react-router-dom";
@@ -87,10 +88,28 @@ function RoleRoutes() {
   );
 }
 function Notices() {
+  const banner = events((s) => s.banner);
+  useEffect(() => {
+    if (!banner || banner.severity === "critical" || banner.severity === "warning") return;
+    const t = setTimeout(
+      () => events.setState({ banner: null }),
+      banner.severity === "success" ? 3000 : 5000,
+    );
+    return () => clearTimeout(t);
+  }, [banner]);
   const error = useAppStore((s) => (s.initializationStatus === "ready" ? s.saveError : null));
   const recovered = useAppStore((s) => s.recovered);
   const dismiss = useAppStore((s) => s.dismissNotice);
-  if (!error && !recovered) return null;
+  if (!error && !recovered)
+    return banner ? (
+      <Alert
+        sx={{ maxWidth: 360 }}
+        severity={banner.severity === "critical" ? "error" : banner.severity}
+        onClose={() => events.setState({ banner: null })}
+      >
+        Simulation · {banner.message}
+      </Alert>
+    ) : null;
   return (
     <Alert sx={{ maxWidth: 380 }} onClose={dismiss} severity={error ? "error" : "warning"}>
       {error || "Damaged preferences were backed up. Choose your role again."}
@@ -98,6 +117,7 @@ function Notices() {
   );
 }
 export function AppContent() {
+  useEffect(monitor, []);
   const system = useSystemTheme();
   const choice = useAppStore((s) => s.themePreference);
   const mode = choice === "system" ? system : choice;

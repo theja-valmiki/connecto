@@ -45,3 +45,4 @@
 
 - Phase 2.7 • Implement native viewer lifecycle and simulated media controls
 - Phase 2.8 • Add consent-aware simulated recording and local storage tools
+- Phase 2.9 • Sample local metrics on demand and retain bounded diagnostic events

@@ -2,7 +2,8 @@ import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import { MainLayout } from "@layouts/MainLayout";
-import { EmptyState } from "@components/common";
+const Logs = lazy(() => import("../monitor/Logs"));
+const Performance = lazy(() => import("../monitor/Performance"));
 import { Dashboard } from "./Dashboard";
 const Diagnostics = lazy(() => import("@features/dashboard/Diagnostics"));
 const Connection = lazy(() =>
@@ -26,19 +27,8 @@ export default function ConsoleEntry() {
         <Route path="connection" element={<Connection />} />
         <Route path="media" element={<Media />} />
         <Route path="recordings" element={<Recordings />} />
-        <Route
-          path="performance"
-          element={
-            <EmptyState
-              title="Performance"
-              message="Performance monitoring is not available yet."
-            />
-          }
-        />
-        <Route
-          path="logs"
-          element={<EmptyState title="Logs" message="Centralized logs are not available yet." />}
-        />
+        <Route path="performance" element={<Performance />} />
+        <Route path="logs" element={<Logs />} />
         <Route path="*" element={<Navigate replace to="/console" />} />
       </Routes>
     </MainLayout>
