@@ -1,3 +1,65 @@
+# DualConnect Phase 2 delivery
+
+25 December 2026 · Windows x64 · 0.2.0
+
+**PARTIALLY READY — ACTION REQUIRED**
+
+The application runs in simulation mode. The original 150 MB total memory goal was missed in both roles. The first client launch exceeded two seconds. See [measurements](PHASE_2_PERFORMANCE_REPORT.md) and [Phase 3 prerequisites](PHASE_3_READINESS.md).
+
+## Implementation history
+
+Work continued from 94fa138 on feature/phase-2-ui-ux. The earlier foundation, onboarding and native preference work remain in place. The Phase 1 report is unchanged.
+
+| Step | Commit               | Scope                                                               |
+| ---- | -------------------- | ------------------------------------------------------------------- |
+| 2.4  | 4117c46              | Primary session controls, permissions and indicators                |
+| 2.5  | 9baf314              | Management dashboard and stream previews                            |
+| 2.6  | 9e497b1              | Discovery, manual address, pairing, trust and reconnect simulation  |
+| 2.7  | faafd60              | Viewer windows and media controls                                   |
+| 2.8  | e30bc4a              | Recording metadata, storage checks, recovery and library            |
+| 2.9  | c302c6c              | Local samples, simulated remote panel and event logs                |
+| 2.10 | 131b592              | Console settings, notifications, guarded exit and simulated updates |
+| 2.11 | d4ac602              | Validation, role checks, local path checks and lazy loading         |
+| 2.12 | This delivery commit | Version, release packages, tests and documentation                  |
+
+## Behavior and boundaries
+
+The application uses native window controls, local preferences, disk capacity, picker dialogs and Windows process information. New IPC names are open_viewer, close_viewer, recording_space, external_mp4 and local_metrics. See src-tauri/src/commands, src/services and src/features. [Service contracts](SERVICE_CONTRACTS.md) describe their responsibilities.
+
+Pairing, peer configuration, sharing, audio, encoding, recording, remote performance, log synchronization and updates run as demonstrations. Consent is volatile. COM 1 and COM 2 simulate peers separately. There is no real capture, MP4 generation, authenticated LAN connection or remote input. See [mock guide](MOCK_SERVICE_GUIDE.md).
+
+Recording recovery preserves metadata and interruption reasons. A failed finalization stays marked for review. Recording duration after a crash may be unknown. Simulated batches report receipt and retain local logs on failure. They do not replay a real peer queue. Native notifications depend on WebView permission and platform support. Theme and sidebar save immediately. Console defaults and native identity use separate stores, so a failed settings save can be partial.
+
+## Verification
+
+44 frontend tests and 25 Rust tests passed. [Automated and Windows tests](PHASE_2_TEST_REPORT.md) include the test counts, desktop checks and outstanding manual scenarios. See [screenshots and UI notes](UI_UX_DESIGN.md). The benchmark covered one short launch per role and a navigation exercise. Native working sets were below 27 MiB. The measured process trees reached 356.88 and 379.83 MiB at idle.
+
+## Windows artifacts
+
+npm.cmd run tauri:build completed with exit 0. Files are local under target/release, with installers in bundle/nsis and bundle/msi. Both installers are below 15 MB. WebView2 Runtime is required. Budget separately for runtime provisioning on machines without it.
+
+The NSIS configuration uses downloadBootstrapper when WebView2 is missing.
+
+| Artifact                        |   Bytes | Authenticode | SHA-256                                                          |
+| ------------------------------- | ------: | ------------ | ---------------------------------------------------------------- |
+| dualconnect.exe                 | 4816896 | NotSigned    | 6F02FE7BC2867D6FB1AF105D20AF2BCD76360E210B8B745421C11F2186A5B3AE |
+| DualConnect_0.2.0_x64_en-US.msi | 2400256 | NotSigned    | A7ADF03D8616229BE69FE8E3A8C478F289200FAB411523CBBCB7B0D7734A6B85 |
+| DualConnect_0.2.0_x64-setup.exe | 1688978 | NotSigned    | 845D23A6964D9B90FF21AA7D7DD53F1CFF0645A69BDFAD3E76BD2A028547AFE8 |
+
+No installer was run or published. Signing, distribution and installation require separate action.
+
+## Security and handoff
+
+Storage and process commands check the main console role. Playback requires a native file choice. The CSP restricts content and no remote-input or general shell interface was added. Logs use fixed event descriptions. Local demonstration data is unencrypted. npm audit reported zero vulnerabilities. The scoped credential pattern scan found no matching secrets. Pattern checks cannot establish absence of all secrets.
+
+CI includes feature branches. The release workflow is tag-triggered. Only the feature branch is intended for GitHub. No release tags or binaries are part of the commit. Performance acceptance, additional desktop validation and explicit approval to begin Phase 3 remain open.
+
+---
+
+## Historical Phase 2.1 record
+
+The following earlier report is retained for traceability. Its version and status refer to that earlier checkpoint.
+
 # DualConnect — Phase 2 Progress Report
 
 **25 December 2026 · Version 0.0.1 · Phase 2.1 in progress**

@@ -24,3 +24,7 @@ The following captures show live Windows release content in an isolated profile.
 - [Primary client](phase-2-3-com1-client.png), [Management console](phase-2-3-com2-console.png)
 - [Settings](phase-2-3-device-settings.png), [Confirmation](phase-2-3-role-change-dialog.png)
 - [Light](phase-2-3-light-theme.png), [Dark](phase-2-3-dark-theme.png)
+
+## Phase 2 delivery · 0.2.0
+
+Client controls stay visible during active sharing. Console routes separate overview, connection, media, recordings, performance, logs and settings. Viewer controls support keyboard operation and independent playback. [Client](phase-2-client.png) · [Console](phase-2-console.png) · [Media](phase-2-media.png).

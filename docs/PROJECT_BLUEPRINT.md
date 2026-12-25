@@ -33,3 +33,7 @@
 
 - **COM 1 (Primary):** Connects to COM 2 over LAN, shares authorized screen/audio sources, receives COM 2's selected window in a full-screen viewer with standard window controls and virtual desktop navigation, and provides pause/terminate controls.
 - **COM 2 (Companion):** Receives authorized COM 1 streams, shares a selected application window to COM 1, and optionally records sessions locally with explicit consent for offline playback.
+
+## Phase 2 delivery · 0.2.0
+
+The Windows desktop simulation now covers primary and companion workflows. Keep real discovery, capture, media transport and recording behind future implementation gates. See [Phase 2 delivery](PHASE_2_REPORT.md).

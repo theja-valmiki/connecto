@@ -1,3 +1,4 @@
+import { version } from "../../../package.json";
 import { memo, useEffect } from "react";
 import { PageHeader, SectionHeader } from "@components/common";
 import Apps from "@mui/icons-material/Apps";
@@ -199,7 +200,7 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
           </Typography>
           <Stack spacing={1}>
             <Typography variant="h6">{appInfo?.name ?? "DualConnect"}</Typography>
-            <Typography variant="body2">Version: {appInfo?.version ?? "0.0.1"}</Typography>
+            <Typography variant="body2">Version: {appInfo?.version ?? version}</Typography>
             <Typography variant="body2">
               Identifier: {appInfo?.identifier ?? "com.dualconnect.desktop"}
             </Typography>

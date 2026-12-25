@@ -9,3 +9,7 @@ The existing Zustand store owns the current validated preferences and transient 
 5. Error boundaries suppress exception details in production. A production view reload retries lazy imports. Storage errors never render arbitrary OS text.
 
 Performance marks preferences-start and preferences-ready cover the initial IPC load, legacy lookup and validation. No diagnostic timer runs in the app.
+
+## Phase 2 delivery · 0.2.0
+
+The session store owns volatile grants, retry deadlines and sharing state. Media changes apply to the live view. Console defaults apply on a later connection. Recording observes grants independently from the viewer. Page effects dispose timers and listeners when leaving a route.

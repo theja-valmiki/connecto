@@ -31,3 +31,7 @@ A configured device has a COM1 or COM2 role, an explicit completion flag and a t
 Readers and writers take an exclusive OS lock on preferences.lock. Rust creates a temporary file in the same directory, writes and syncs it and uses tempfile persistence to replace the destination atomically. Cooperating processes serialize their reads and writes. A second process must reload to see new settings.
 
 Malformed JSON and invalid version 1 data are copied to a unique file ending in .corrupt.json before installing safe defaults. A failed backup stops replacement. A higher numeric schemaVersion blocks loading and saving without rewriting the source. Future migrations belong in the version dispatch before version 1 deserialization. No earlier native JSON schema exists. Backups can contain original user data and should remain private.
+
+## Phase 2 delivery · 0.2.0
+
+The native schema stays at version 1 for identity, appearance and onboarding. Console draft defaults use local WebView key console.options.v1. Theme and sidebar preferences apply immediately. Trust metadata, events and library entries use separate demo keys. Browser storage and native saves are independent transactions. Session consent is never persisted.

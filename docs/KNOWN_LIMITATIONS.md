@@ -21,3 +21,7 @@ The remote MIT license resolves ownership for this repository. The idle RAM and 
 Total idle RAM still exceeds 150 MB. No exception has been accepted. See the [benchmark report](PHASE_2_3_PERFORMANCE_REPORT.md) for first-launch variability and memory retained after interaction. Windows 10, additional scaling configurations, signing and live installer tests remain outstanding. Tests used a separate app identifier for data isolation.
 
 Display names are editable local metadata. A stale window must reload if another instance saves different preferences. Recovery backups may contain private data. Settings and role guards do not authorize remote access. The opener plugin remains registered without additional privileges. Diagnostic ping length and production error redaction were tightened in this step.
+
+## Phase 2 delivery · 0.2.0
+
+No real pairing, synchronization, streaming, recording, remote control or update installation. Local library entries are simulated metadata. WebView storage can be cleared independently of native preferences. See [validation](PHASE_2_TEST_REPORT.md) and [readiness](PHASE_3_READINESS.md).

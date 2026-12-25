@@ -35,3 +35,7 @@ AppContent owns the sole theme provider and resolves the existing Zustand appear
 ## Phase 2.3 role initialization
 
 The [role lifecycle](ROLE_BASED_ARCHITECTURE.md) supersedes the preview routing described above. The existing storage crate now owns validated versioned JSON persistence for device preferences. The earlier SQLite contract remains a placeholder. Tauri resolves the app directory and provides narrowly scoped commands. The [Zustand store](STATE_MANAGEMENT.md) uses the native [preferences schema](PREFERENCES_SCHEMA.md) and mounts one role entry only after validation.
+
+## Phase 2 delivery · 0.2.0
+
+A single Tauri process owns the role and primary WebView. A fixed second window is created for detached playback. BroadcastChannel carries simulated display state only. Local disk and process information comes from Rust commands. See [contracts](SERVICE_CONTRACTS.md).

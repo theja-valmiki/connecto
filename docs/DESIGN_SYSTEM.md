@@ -19,3 +19,7 @@ Segoe UI falls back to system UI and sans-serif. Use the 8 px spacing scale and 
 Import Button, IconButton, Tooltip, FormField and Divider through the common exports where convenient. They retain native MUI props including disabled and loading behavior. PageHeader, SectionHeader, AppCard, EmptyState, LoadingState, ErrorState, ConfirmationDialog and StatusBadge compose the remaining shared UI. Confirmation uses a labelled dialog with Cancel initially focused. StatusBar and NotificationContainer are layout slots without application logic.
 
 The existing Zustand store reads only the appearance key `dualconnect.appearance`. Unknown or unavailable storage falls back to System. Writes use localStorage and retain in-memory state if persistence fails. The system media-query listener unregisters on unmount. The HTML color-scheme hint follows the OS before React loads. An explicit preference different from the OS can still show briefly during startup.
+
+## Phase 2 delivery · 0.2.0
+
+The console uses MUI cards, responsive grids and compact filters. Confirmation dialogs protect destructive metadata removal and active session exit. Simulations use text labels in addition to warning colors.

@@ -1,6 +1,6 @@
 # Phase 2 progress
 
-25 December 2026. Phase 2.3–2.10 implemented. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
+25 December 2026. See the [0.2.0 delivery report](PHASE_2_REPORT.md) for current status. See the [roadmap and acceptance criteria](PHASE_2_IMPLEMENTATION_PLAN.md).
 
 ## Phase 2.3
 
@@ -48,3 +48,5 @@
 - Phase 2.10 • Wire console defaults, update notices and guarded session exit
 
 - Phase 2.11 • Validated native workflows, separated advanced settings loading, bounded test concurrency and deferred recording history until console entry. See final reports for measurements and test outcomes.
+
+- Phase 2.12 • Versioned Windows build, release inventory, 44 frontend tests, 25 Rust tests and documentation. Memory and startup remain open.

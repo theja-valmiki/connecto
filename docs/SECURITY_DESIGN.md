@@ -24,3 +24,7 @@ Phase 1 uses least-privilege window capabilities:
 
 - **WebView2 Strategy:** Tauri 2 uses the Windows default WebView2 Evergreen Bootstrapper (`embedBootstrapper` / `downloadBootstrapper` depending on distribution config; the default Evergreen Bootstrapper requires internet access during installation only if Edge WebView2 Runtime is not already present on the target machine; offline fixed-runtime or offline bootstrapper strategies can be evaluated in Phase 10).
 - **Code Signing:** Production Authenticode code signing (EV/OV certificate or Trusted Signing) is a **required future distribution milestone** before public Windows EXE/MSI distribution to satisfy Windows SmartScreen and Smart App Control trust checks. Windows security warnings and protections must never be disabled.
+
+## Phase 2 delivery · 0.2.0
+
+The recording picker requires an explicit selection. Playback accepts only a user-selected existing MP4 with a local drive path. The check rejects direct UNC and device paths. Drive mapping and junctions are not a storage sandbox. Diagnostic events exclude codes, captured material and file paths. Demo metadata is unencrypted and unsuitable for confidential data.

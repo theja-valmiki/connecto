@@ -34,3 +34,7 @@
 | Clean shutdown behavior                | `ExitCode: 0` in `443 ms` (cold) / `163 ms` (warm)                               | `CloseMainWindow()` exited cleanly; zero lingering `dualconnect` or WebView2 processes                    |
 
 > **Streaming Disclaimer:** LAN streaming latency, 1080p @ 30 FPS throughput, and 8-hour stability have **not** been validated in Phase 1 and remain future Phase 4–9 milestones.
+
+## Phase 2 delivery · 0.2.0
+
+Retain all original thresholds pending an explicit decision. See [Phase 2 measurements](PHASE_2_PERFORMANCE_REPORT.md) for process tree accounting and outstanding targets.

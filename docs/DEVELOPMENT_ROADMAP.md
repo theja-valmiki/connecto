@@ -14,3 +14,7 @@ DualConnect follows a strict 10-phase incremental roadmap. Each media or native 
 10. **Phase 10 — Testing, packaging and stable release**
 
 Phases 2–10 must not be implemented without explicit approval after Phase 1 acceptance criteria are resolved.
+
+## Phase 2 delivery · 0.2.0
+
+Phase 2 delivers the simulation and Windows packaging. [Phase 3 prerequisites](PHASE_3_READINESS.md) remain open. No network implementation has begun.
