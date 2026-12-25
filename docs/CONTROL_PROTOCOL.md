@@ -1,0 +1,9 @@
+# DualConnect control protocol v1
+
+TCP frames consist of a four-byte unsigned big-endian byte count followed by 1–16384 bytes of JSON. Protocol version and public DER certificate are exchanged before TLS solely to bootstrap mutual certificate verification. The actual leaf must match. No application commands are accepted at this stage.
+
+Inside TLS both endpoints exchange Hello with protocol version, application version, name, role, certificate-derived identifier and whether they have a local pin. Peers must use matching builds and opposite roles. Stored pins are verified before login can proceed. First-use login exchanges OPAQUE CredentialRequest, CredentialResponse and CredentialFinalization. Neither the code nor registration data goes on the wire. The server sends Rejected or Accepted with a fresh random session ID after local approval or mutual pin verification.
+
+Control frames include version, session, seq and body. Each direction starts at one. Reject mismatched session IDs, duplicates, gaps, bad version, malformed payloads and unauthorized roles. Ping is answered by Pong with its sequence. Request names an authorization owned by the other side. Grant conveys the owner's decision, including revocation and an optional request sequence. Only COM 1 controls screen, audio and screen recording. Only COM 2 controls its application window and window recording. The local queue holds 16 actions. Outgoing writes have a five-second deadline.
+
+Configuration messages are reserved. No remote configuration is applied. Disconnect is intentional. Error represents an unsupported operation. No media payload, remote input, log replication or remote performance payload is supported.

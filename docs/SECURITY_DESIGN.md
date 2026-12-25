@@ -28,3 +28,11 @@ Phase 1 uses least-privilege window capabilities:
 ## Phase 2 delivery · 0.2.0
 
 The recording picker requires an explicit selection. Playback accepts only a user-selected existing MP4 with a local drive path. The check rejects direct UNC and device paths. Drive mapping and junctions are not a storage sandbox. Diagnostic events exclude codes, captured material and file paths. Demo metadata is unencrypted and unsuitable for confidential data.
+
+## Phase 3 · 0.3.0
+
+The Windows application uses dpapi-store with its native Windows CurrentUser backend for one per-profile device credential and one optional peer pin. Private PKCS#8 keys are never sent over IPC. A local user account compromise remains outside this protection. Back up neither pairing codes nor decrypted key material in logs. A lost identity requires an explicit trust reset on the counterpart.
+
+The self-signed device certificates are checked by rustls using per-connection trust roots, normal TLS 1.3 certificate and handshake signatures and exact certificate matching. An initial certificate received over TCP has no identity authority. Before any control frame, require both saved fingerprints or authenticate the six digits with [opaque-ke](https://github.com/meta/opaque-ke) 4.0.1. The server provisions its registration locally for the temporary password. Both sides use the ordered certificate fingerprints as OPAQUE identifiers and the TLS exporter as context. The implementation uses Ristretto255, TripleDH and SHA-512. See [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807.html). The library reports a historical audit. That does not certify this application or this exact dependency version. Obtain an independent review of the composition before wider use.
+
+The primary permits at most five fresh negotiation attempts per code and serializes failures with a one-second delay. The five-minute deadline covers approval. A successful pairing consumes the challenge. COM 1 must explicitly approve the fresh request. Local authorizations are separate and session-scoped. A trusted reconnect checks both identities again and clears grants. Revocation cancels the local task and clears the stored pin. Each device manages its own trust independently.

@@ -233,7 +233,9 @@ mod tests {
         let state = AppState::new();
         let info = build_app_info(&state);
         assert_eq!(info.name, "DualConnect");
-        assert_eq!(info.version, "0.0.1");
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap_or_default();
+        assert_eq!(config["version"], info.version);
         assert_eq!(info.identifier, "com.dualconnect.desktop");
     }
 

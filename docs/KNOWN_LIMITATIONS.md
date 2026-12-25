@@ -25,3 +25,7 @@ Display names are editable local metadata. A stale window must reload if another
 ## Phase 2 delivery · 0.2.0
 
 No real pairing, synchronization, streaming, recording, remote control or update installation. Local library entries are simulated metadata. WebView storage can be cleared independently of native preferences. See [validation](PHASE_2_TEST_REPORT.md) and [readiness](PHASE_3_READINESS.md).
+
+## Phase 3 · 0.3.0
+
+Physical two-device multicast, adapter changes, sleep and wake, firewall prompts, and trusted reconnection across real Wi-Fi loss remain pending. Current trust supports one counterpart per profile. Remember on each device. A changed identity requires local verification and explicit removal. Matching application versions are required. No production security assessment, media transport or remote control is included. The Phase 2 memory and startup findings remain open.

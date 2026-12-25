@@ -18,3 +18,7 @@ Phases 2–10 must not be implemented without explicit approval after Phase 1 ac
 ## Phase 2 delivery · 0.2.0
 
 Phase 2 delivers the simulation and Windows packaging. [Phase 3 prerequisites](PHASE_3_READINESS.md) remain open. No network implementation has begun.
+
+## Phase 3 · 0.3.0
+
+Phase 3 introduces native Windows LAN control. See [the implementation report](PHASE_3_REPORT.md) and [Phase 4 prerequisites](PHASE_4_READINESS.md). The media plane remains disabled.

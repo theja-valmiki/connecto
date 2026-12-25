@@ -60,19 +60,19 @@ Do not implement custom cryptographic algorithms.
 
 ## 4. Phase 3 development steps
 
-| Step | Feature |
-|---|---|
-| 3.1 | Native networking foundation |
-| 3.2 | Device identity |
-| 3.3 | Automatic LAN discovery |
-| 3.4 | Manual IP connection |
-| 3.5 | Encrypted transport |
-| 3.6 | Secure pairing |
-| 3.7 | Trusted-device management |
-| 3.8 | Session and control protocol |
-| 3.9 | Heartbeat and reconnection |
-| 3.10 | UI integration |
-| 3.11 | Error handling and security |
+| Step | Feature                           |
+| ---- | --------------------------------- |
+| 3.1  | Native networking foundation      |
+| 3.2  | Device identity                   |
+| 3.3  | Automatic LAN discovery           |
+| 3.4  | Manual IP connection              |
+| 3.5  | Encrypted transport               |
+| 3.6  | Secure pairing                    |
+| 3.7  | Trusted-device management         |
+| 3.8  | Session and control protocol      |
+| 3.9  | Heartbeat and reconnection        |
+| 3.10 | UI integration                    |
+| 3.11 | Error handling and security       |
 | 3.12 | Functional validation and closure |
 
 Implement all steps sequentially without unnecessary intermediate approvals.
@@ -609,22 +609,22 @@ Requirements:
 
 Implement actionable errors for:
 
-| Error | Expected behavior |
-|---|---|
-| Discovery unavailable | Offer manual IP connection |
-| Incorrect IP | Display validation error |
-| Device unreachable | Retry or cancel |
-| Port unavailable | Display configuration error |
-| Pairing code incorrect | Display remaining attempts |
-| Pairing code expired | Request new code |
-| Pairing rejected | Return to disconnected state |
-| Identity mismatch | Reject connection |
-| TLS handshake failed | Terminate connection safely |
-| Protocol incompatible | Display version information |
-| Network disconnected | Attempt reconnect |
-| Reconnect timeout | Return to disconnected state |
-| Trust revoked | Terminate session |
-| Device already connected | Reject additional session |
+| Error                    | Expected behavior            |
+| ------------------------ | ---------------------------- |
+| Discovery unavailable    | Offer manual IP connection   |
+| Incorrect IP             | Display validation error     |
+| Device unreachable       | Retry or cancel              |
+| Port unavailable         | Display configuration error  |
+| Pairing code incorrect   | Display remaining attempts   |
+| Pairing code expired     | Request new code             |
+| Pairing rejected         | Return to disconnected state |
+| Identity mismatch        | Reject connection            |
+| TLS handshake failed     | Terminate connection safely  |
+| Protocol incompatible    | Display version information  |
+| Network disconnected     | Attempt reconnect            |
+| Reconnect timeout        | Return to disconnected state |
+| Trust revoked            | Terminate session            |
+| Device already connected | Reject additional session    |
 
 Never expose credentials or sensitive cryptographic material in error messages.
 
