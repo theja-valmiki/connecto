@@ -1,52 +1,135 @@
-//! LAN discovery (mDNS) and peer connection management skeleton.
-
-use dualconnect_core::CoreError;
-use dualconnect_security::PairingChallenge;
+//! Native DualConnect LAN control transport.
 use serde::{Deserialize, Serialize};
+use std::{
+    net::{IpAddr, SocketAddr},
+    time::Duration,
+};
+use tokio::{
+    io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
+    net::{TcpListener, TcpStream},
+    time::timeout,
+};
 
-/// Connection status reported to upper layers in future phases.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ConnectionState {
-    /// Not connected to any peer.
+/// Sanitized failures suitable for IPC.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[allow(missing_docs, reason = "Self-describing IPC error codes")]
+pub enum Fault {
+    Address,
+    Port,
+    Unreachable,
+    Timeout,
+    Protocol,
+    Version,
+    Identity,
+    Authentication,
+    Expired,
+    Rejected,
     Disconnected,
-    /// Discovering peers over LAN.
-    Discovering,
-    /// Active authenticated LAN session.
-    Connected,
+    Busy,
+    Discovery,
+    Storage,
+    Denied,
+    Attempts,
 }
-
-/// Placeholder for LAN mDNS peer discovery.
-///
-/// # Errors
-/// Always returns `CoreError::not_implemented` in Phase 1.
-pub fn discover_lan_peers() -> Result<Vec<String>, CoreError> {
-    Err(CoreError::not_implemented(
-        "dualconnect-connection",
-        "mDNS LAN peer discovery",
-    ))
+type Result<T> = std::result::Result<T, Fault>;
+impl From<std::io::Error> for Fault {
+    fn from(_: std::io::Error) -> Self {
+        Self::Disconnected
+    }
 }
-
-/// Placeholder for establishing an authenticated LAN session.
-///
-/// # Errors
-/// Delegates validation to `dualconnect-security` and returns `NotImplemented` in Phase 1.
-pub fn connect_peer(challenge: &PairingChallenge) -> Result<ConnectionState, CoreError> {
-    dualconnect_security::verify_pairing_challenge(challenge)?;
-    Err(CoreError::not_implemented(
-        "dualconnect-connection",
-        "Peer-to-peer LAN connection",
-    ))
+async fn timed<T>(secs: u64, f: impl Future<Output = Result<T>>) -> Result<T> {
+    timeout(Duration::from_secs(secs), f)
+        .await
+        .map_err(|_| Fault::Timeout)?
 }
-
+const MAX: usize = 16384;
+async fn send<W: AsyncWrite + Unpin, T: Serialize>(w: &mut W, v: &T) -> Result<()> {
+    let b = serde_json::to_vec(v).map_err(|_| Fault::Protocol)?;
+    if b.len() > MAX {
+        return Err(Fault::Protocol);
+    }
+    w.write_u32(u32::try_from(b.len()).map_err(|_| Fault::Protocol)?)
+        .await?;
+    w.write_all(&b).await?;
+    w.flush().await?;
+    Ok(())
+}
+async fn read<R: AsyncRead + Unpin, T: serde::de::DeserializeOwned>(r: &mut R) -> Result<T> {
+    let len = r.read_u32().await? as usize;
+    if !(1..=MAX).contains(&len) {
+        return Err(Fault::Protocol);
+    }
+    let mut b = vec![0; len];
+    r.read_exact(&mut b).await?;
+    serde_json::from_slice(&b).map_err(|_| Fault::Protocol)
+}
+fn local(ip: IpAddr) -> bool {
+    let ip = ip.to_canonical();
+    if ip.is_loopback() {
+        return true;
+    }
+    if !match ip {
+        IpAddr::V4(v) => v.is_private() || v.is_link_local(),
+        IpAddr::V6(v) => v.is_unique_local(),
+    } {
+        return false;
+    }
+    if_addrs::get_if_addrs().is_ok_and(|list| {
+        list.iter().any(|a| match (ip, &a.addr) {
+            (IpAddr::V4(v), if_addrs::IfAddr::V4(i)) => {
+                i.broadcast != Some(v)
+                    && u32::from(i.netmask) != 0
+                    && (u32::from(v) & u32::from(i.netmask))
+                        == (u32::from(i.ip) & u32::from(i.netmask))
+            }
+            (IpAddr::V6(v), if_addrs::IfAddr::V6(i)) => {
+                u128::from(i.netmask) != 0
+                    && (u128::from(v) & u128::from(i.netmask))
+                        == (u128::from(i.ip) & u128::from(i.netmask))
+            }
+            _ => false,
+        })
+    })
+}
+fn endpoint(ip: IpAddr, port: u16) -> Result<SocketAddr> {
+    if port < 1024 {
+        return Err(Fault::Port);
+    }
+    if !local(ip) {
+        return Err(Fault::Address);
+    }
+    Ok(SocketAddr::new(ip.to_canonical(), port))
+}
+async fn dial(addr: SocketAddr) -> Result<TcpStream> {
+    timed(6, async {
+        TcpStream::connect(endpoint(addr.ip(), addr.port())?)
+            .await
+            .map_err(|_| Fault::Unreachable)
+    })
+    .await
+}
+async fn listen(port: u16) -> Result<TcpListener> {
+    if port < 1024 {
+        return Err(Fault::Port);
+    }
+    TcpListener::bind(("0.0.0.0", port))
+        .await
+        .map_err(|_| Fault::Port)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dualconnect_core::ErrorCode;
-
+    #[tokio::test]
+    async fn reject_oversized_frame() {
+        let bytes = u32::MAX.to_be_bytes();
+        assert_eq!(
+            read::<_, String>(&mut bytes.as_slice()).await,
+            Err(Fault::Protocol)
+        );
+    }
     #[test]
-    fn discover_lan_peers_returns_not_implemented() {
-        let err = discover_lan_peers().err();
-        assert!(matches!(err, Some(e) if e.code == ErrorCode::NotImplemented));
+    fn reject_internet_and_reserved_ports() {
+        assert!(!local(IpAddr::from([8, 8, 8, 8])));
+        assert_eq!(endpoint(IpAddr::from([127, 0, 0, 1]), 80), Err(Fault::Port));
     }
 }

@@ -1,846 +1,321 @@
-# DualConnect — Phase 2 Master Implementation Prompt
+# DualConnect — Phase 3: LAN Discovery, Pairing & Secure Connection
 
 ## 1. Objective
 
-Act as a Senior Software Architect, React TypeScript Developer, Rust Developer, Tauri Desktop Engineer and UI/UX Engineer.
-
-Continue development of the existing DualConnect application according to the approved Blueprint v3.0.
-
-Complete all remaining Phase 2 features using a feature-first development approach.
-
-Primary objectives:
-
-- Build a professional Windows desktop application.
-- Maintain a single codebase and single installer.
-- Implement a lightweight COM 1 primary client.
-- Implement a centralized COM 2 management console.
-- Implement complete connection and session management UI.
-- Implement viewer and media management UI.
-- Implement automatic authorized recording workflows.
-- Implement centralized logs and performance monitoring UI.
-- Implement application settings and recovery workflows.
-- Maintain reusable, scalable and maintainable architecture.
-- Use replaceable mock services for functionality scheduled for future phases.
-
-Do not recreate the project.
-
-Do not implement Phase 3 or subsequent project phases.
+- Continue development of the existing DualConnect application.
+- Replace Phase 2 mock connection services with actual native Rust networking services.
+- Establish secure communication between COM 1 and COM 2 on the same local network.
+- Preserve the existing UI, preferences, role architecture and Tauri foundation.
+- Follow the feature-first development approach.
+- Do not implement screen capture, audio streaming or recording engines during Phase 3.
 
 ## 2. GitHub repository
 
 Repository URL: [ADD_GITHUB_REPOSITORY_URL]
 
-Branching strategy:
+Branch strategy:
 
 ```text
 main
 develop
-feature/phase-2-ui-ux
+feature/phase-3-lan-connection
+```
+
+- Inspect existing repository status.
+- Verify Phase 2 implementation and readiness.
+- Preserve existing changes and Git history.
+- Create the Phase 3 feature branch from the verified Phase 2 integration commit.
+- Commit completed features separately.
+- Do not force-push or publish releases without approval.
+
+## 3. Technology stack
+
+Continue using:
+
+- Tauri 2.
+- React and TypeScript.
+- Material UI.
+- Zustand.
+- Rust.
+- Tokio.
+- Cargo Workspace.
+- windows-rs.
+- Serde.
+- mDNS for local device discovery.
+- TLS 1.3 for encrypted transport.
+- Windows DPAPI for protecting sensitive local credentials.
+
+Evaluate maintained Rust libraries such as:
+
+- `mdns-sd`
+- `rustls`
+- `tokio-rustls`
+- `uuid`
+- `secrecy`
+- `zeroize`
+
+Select compatible dependencies after inspecting the existing Cargo workspace.
+
+Do not implement custom cryptographic algorithms.
+
+## 4. Phase 3 development steps
+
+| Step | Feature |
+|---|---|
+| 3.1 | Native networking foundation |
+| 3.2 | Device identity |
+| 3.3 | Automatic LAN discovery |
+| 3.4 | Manual IP connection |
+| 3.5 | Encrypted transport |
+| 3.6 | Secure pairing |
+| 3.7 | Trusted-device management |
+| 3.8 | Session and control protocol |
+| 3.9 | Heartbeat and reconnection |
+| 3.10 | UI integration |
+| 3.11 | Error handling and security |
+| 3.12 | Functional validation and closure |
+
+Implement all steps sequentially without unnecessary intermediate approvals.
+
+## 5. Network architecture
+
+```text
+COM 1                              COM 2
+Primary Client                     Management Console
+     |                                   |
+     |------ LAN Device Discovery ------>|
+     |                                   |
+     |<----- Connection Request ---------|
+     |                                   |
+     |<==== Encrypted Pairing ==========>|
+     |                                   |
+     |------ Local Approval ------------>|
+     |                                   |
+     |<==== Authenticated Session ======>|
+     |                                   |
+     |<==== Control Messages ===========>|
+     |<==== Heartbeat ==================>|
 ```
 
 Requirements:
 
-- Inspect the existing repository and branch status.
-- Continue from the existing feature branch.
-- Preserve existing Git history.
-- Preserve the existing MIT license.
-- Preserve unrelated user changes.
-- Do not recreate existing branches unnecessarily.
-- Commit each completed development step separately.
-- Perform secret scanning before pushing.
-- Do not force-push.
-- Do not publish unsigned installers.
-- Do not create public releases without approval.
+- Same-LAN communication.
+- No cloud server.
+- No external relay server.
+- No internet dependency for normal connection.
+- One COM 1 and one COM 2 per session.
+- Bidirectional authenticated control communication.
+- View-only collaboration architecture.
+- Native Rust owns connection state.
 
-## 3. Feature-first development strategy
+## 6. Phase 3.1 — Native networking foundation
 
-This instruction supersedes previous requirements for repeated performance benchmarking during intermediate Phase 2 steps.
-
-For Phase 2.3 through Phase 2.10:
-
-- Focus on implementing features.
-- Reuse existing working components.
-- Run TypeScript validation.
-- Run ESLint validation.
-- Run relevant automated tests.
-- Run Rust compilation and relevant tests when native code changes.
-- Perform a basic desktop functionality check.
-- Fix implementation errors.
-- Commit completed changes.
-- Maintain a concise progress report.
-
-Do not perform during intermediate steps:
-
-- Idle resource sampling.
-- Extended soak testing.
-- Repeated startup benchmarking.
-- Detailed CPU, RAM or GPU benchmarking.
-- Repeated memory stress testing.
-- Repeated release installer generation.
-- Extensive performance reports.
-- Unnecessary screenshot generation.
-- Repeated full-project audits.
-- Unnecessary documentation.
-
-Defer comprehensive testing and performance optimization to Phase 2.11.
-
-Defer final installer generation and comprehensive documentation to Phase 2.12.
-
-Do not report deferred validations as passed.
-
-## 4. Inspect existing implementation
-
-Before making changes, inspect:
-
-- Existing source code.
-- Current Git branch.
-- Existing frontend architecture.
-- Existing Rust workspace.
-- Tauri configuration.
-- Native IPC commands.
-- Existing preferences.
-- Existing role-based implementation.
-- Existing automated tests.
-- Existing documentation.
-- Existing mock services.
-
-Read available reports:
-
-```text
-docs/PHASE_1_REPORT.md
-docs/PHASE_2_1_REPORT.md
-docs/PHASE_2_BASELINE_REPORT.md
-docs/PHASE_2_2_REPORT.md
-docs/PHASE_2_2_PERFORMANCE_REPORT.md
-docs/PHASE_2_3_REPORT.md
-docs/PHASE_2_4_REPORT.md
-docs/PHASE_2_PROGRESS.md
-docs/PROJECT_BLUEPRINT.md
-docs/ARCHITECTURE.md
-docs/KNOWN_LIMITATIONS.md
-```
-
-Identify which Phase 2 steps are already implemented.
-
-Do not repeat completed implementation.
-
-Continue from the first incomplete step.
-
-If existing implementation partially satisfies a requirement, complete only the missing functionality.
-
-## 5. Technology stack
-
-Preserve the existing stack:
-
-| Layer                        | Technology                     |
-| ---------------------------- | ------------------------------ |
-| Desktop framework            | Tauri 2                        |
-| Frontend                     | React + TypeScript             |
-| Build tool                   | Vite                           |
-| UI framework                 | Material UI                    |
-| State management             | Zustand                        |
-| Routing                      | React Router                   |
-| Native backend               | Rust                           |
-| Native architecture          | Cargo Workspace                |
-| Async runtime                | Tokio                          |
-| Windows integration          | windows-rs                     |
-| Preferences                  | Local versioned preferences    |
-| Future structured storage    | SQLite                         |
-| Future credential protection | Windows DPAPI                  |
-| Frontend testing             | Vitest + React Testing Library |
-| Native testing               | Cargo Test                     |
-| CI/CD                        | GitHub Actions                 |
-| Distribution                 | NSIS EXE + MSI                 |
-
-Future technologies:
-
-- Windows Graphics Capture.
-- WASAPI.
-- WebRTC.
-- D3D11.
-- Hardware-accelerated encoding.
-- mDNS.
-- Native recording and recovery.
-
-Do not implement these future media and networking engines during Phase 2.
-
-Do not introduce Electron, unnecessary Node.js servers, additional UI frameworks or cloud dependencies.
-
-## 6. Overall architecture
-
-```text
-                 DualConnect
-           Single Windows Application
-                       |
-               Application Root
-                       |
-        ┌──────────────┴──────────────┐
-        │                             │
-   COM 1 Client                COM 2 Console
-   Lightweight                 Management
-        │                             │
-        └──────────────┬──────────────┘
-                       │
-             Shared Service Contracts
-                       │
-        ┌──────────────┴──────────────┐
-        │                             │
-   Mock Services                Native IPC
-   Phase 2                      Tauri + Rust
-        │                             │
-        │                      Existing Workspace
-        │                             │
-        └──── Future Native Services ─┘
-```
+Implement the connection infrastructure inside the existing connection crate.
 
 Requirements:
 
-- Single executable.
-- Single installer.
-- Role-based initialization.
-- Role-specific lazy loading.
-- Shared design system.
-- Shared typed service contracts.
-- Native Rust foundation.
-- No unnecessary background services.
-- No cloud dependency.
-- Manual application launch.
-- One main WebView window.
-- Additional viewer windows only when explicitly required.
-- View-only collaboration.
-- No remote keyboard or mouse control.
+- Tokio asynchronous networking.
+- Configurable application listening port.
+- TCP-based reliable control transport.
+- Connection lifecycle management.
+- Connection cancellation.
+- Connection timeouts.
+- Graceful socket shutdown.
+- Structured network errors.
+- Bounded message queues.
+- Background task lifecycle management.
+- No blocking operations on the React UI thread.
 
-## 7. Phase 2 implementation roadmap
+Initialize networking only when required.
 
-| Step | Development area                            |
-| ---- | ------------------------------------------- |
-| 2.1  | Existing project validation                 |
-| 2.2  | Design system and application shell         |
-| 2.3  | Onboarding and role-based initialization    |
-| 2.4  | COM 1 lightweight client                    |
-| 2.5  | COM 2 centralized management console        |
-| 2.6  | Connection and session management           |
-| 2.7  | Viewer and media management                 |
-| 2.8  | Automatic recording and storage management  |
-| 2.9  | Performance monitoring and centralized logs |
-| 2.10 | Settings, notifications and recovery        |
-| 2.11 | Comprehensive testing and optimization      |
-| 2.12 | Release build and documentation             |
+Do not introduce a separate Node.js server.
 
-Implement remaining steps sequentially.
+## 7. Phase 3.2 — Device identity
 
-Do not stop after every intermediate step merely to request approval.
+Generate a persistent cryptographic device identity on first initialization.
 
-Continue automatically unless a material architectural decision, security issue, destructive operation or explicit user approval is required.
+Device information:
 
----
-
-# PHASE 2.1 — Existing Project Validation
-
-## 8. Foundation verification
-
-Reuse existing Phase 2.1 validation results.
-
-Verify that the current project retains:
-
-- Existing Cargo workspace.
-- Existing React application.
-- Existing native IPC integration.
-- Existing diagnostic functionality.
-- Existing test infrastructure.
-- Existing build configuration.
-- Existing Git configuration.
-- Existing MIT license.
-
-Preserve existing native commands:
-
-```text
-get_app_info
-get_system_info
-get_backend_status
-ping_backend
-```
-
-Do not repeat previous detailed benchmarking.
-
-Carry forward unresolved performance findings to Phase 2.11.
-
----
-
-# PHASE 2.2 — Design System and Application Shell
-
-## 9. Design system
-
-Preserve and complete the existing centralized Material UI design system.
-
-### Dark theme
-
-| Token          | Value   |
-| -------------- | ------- |
-| Background     | #0F172A |
-| Surface        | #182233 |
-| Primary        | #3B82F6 |
-| Primary text   | #F1F5F9 |
-| Secondary text | #94A3B8 |
-| Border         | #334155 |
-| Success        | #22C55E |
-| Warning        | #F59E0B |
-| Error          | #EF4444 |
-
-### Light theme
-
-| Token          | Value   |
-| -------------- | ------- |
-| Background     | #F5F7FA |
-| Surface        | #FFFFFF |
-| Primary        | #2563EB |
-| Primary text   | #172033 |
-| Secondary text | #64748B |
-| Border         | #DCE3EB |
-| Success        | #15803D |
-| Warning        | #B45309 |
-| Error          | #DC2626 |
-
-Design requirements:
-
-- Segoe UI typography.
-- 8px primary spacing.
-- 4px secondary spacing.
-- 8px default border radius.
-- Minimal shadows.
-- Consistent icons.
-- 120–180ms transitions.
-- Accessible contrast.
-- Visible keyboard focus.
-- Reduced-motion support.
-- Responsive desktop layouts.
-
-## 10. Application shell
-
-Preserve existing native window functionality.
-
-Window configuration:
-
-- Default size: 1100 × 720 logical pixels.
-- Minimum size: 800 × 500 logical pixels.
-- Custom title bar: approximately 40px.
-- Resizable.
-- Minimizable.
-- Maximizable.
-- Fullscreen support.
-
-Title bar:
-
-- Application icon.
-- Application name.
-- Device role indicator.
-- Optional connection indicator.
-- Minimize.
-- Maximize.
-- Restore.
-- Close.
-- Window dragging.
-- Double-click maximize and restore.
-
-Preserve normal Windows window behavior.
-
-Do not implement application concealment or screen-sharing exclusion.
-
-## 11. Shared layouts and components
-
-Preserve and reuse:
-
-```text
-AppLayout
-ClientLayout
-ConsoleLayout
-OnboardingLayout
-ViewerLayout
-TitleBar
-Sidebar
-StatusBar
-PageHeader
-StatusBadge
-AppCard
-EmptyState
-LoadingState
-ErrorState
-ConfirmationDialog
-NotificationContainer
-```
-
-Sidebar:
-
-- Expanded width: 220px.
-- Collapsed width: 64px.
-- Remember collapsed state.
-- Active navigation indication.
-- Accessible labels.
-- Tooltips.
-- Keyboard navigation.
-
-COM 1 must not display the management sidebar.
-
----
-
-# PHASE 2.3 — Onboarding and Role-Based Initialization
-
-## 12. First-launch onboarding
-
-Implement or complete first-launch role selection.
-
-Display:
-
-- Application logo.
-- Welcome heading.
-- COM 1 role card.
-- COM 2 role card.
-- Automatically detected Windows hostname.
-- Continue button.
-- Application version.
-
-Requirements:
-
-- No default selected role.
-- Require explicit role selection.
-- Disable Continue until a role is selected.
-- Save the selected role.
-- Navigate to the selected role's home page.
-- Skip onboarding on subsequent launches.
-- Preserve existing theme preferences.
-- Handle preference failures gracefully.
-
-Do not introduce login, registration or cloud accounts.
-
-## 13. Device roles
-
-### COM 1 — Primary client
-
-- Minimal interface.
-- Connection creation.
-- Pairing approval.
-- Local permissions.
-- Sharing and recording status.
-- Incoming viewer access.
-- Stop and disconnect controls.
-
-### COM 2 — Management console
-
-- Connection management.
-- Media management.
-- Recording management.
-- Storage management.
-- Performance monitoring.
-- Centralized logs.
-- Advanced settings.
-
-Initialize only the selected role.
-
-Do not load both role bundles during startup.
-
-## 14. Local preferences
-
-Implement or preserve a centralized versioned preferences system.
-
-Suggested schema:
-
-```json
-{
-  "schemaVersion": 1,
-  "general": {
-    "role": null,
-    "deviceName": "",
-    "onboardingCompleted": false,
-    "autoLaunch": false
-  },
-  "appearance": {
-    "theme": "system",
-    "sidebarCollapsed": false
-  },
-  "connection": {
-    "autoDiscovery": true,
-    "autoReconnect": true,
-    "reconnectTimeoutSeconds": 60
-  },
-  "viewer": {
-    "adaptiveQuality": true,
-    "resolution": "1080p",
-    "fps": 30,
-    "autoHideToolbar": true
-  },
-  "media": {
-    "profile": "balanced",
-    "audioSource": "disabled",
-    "playbackVolume": 100
-  },
-  "recording": {
-    "format": "mp4",
-    "mode": "automatic-after-authorization",
-    "separateStreams": true,
-    "segmentation": "per-session",
-    "storagePath": null,
-    "minimumFreeSpaceGB": 2
-  },
-  "diagnostics": {
-    "refreshIntervalMs": 3000,
-    "logRetentionDays": 30,
-    "logBatchIntervalSeconds": 30
-  },
-  "updates": {
-    "checkOnLaunch": true
-  }
+```typescript
+interface DeviceIdentity {
+  deviceId: string;
+  deviceName: string;
+  role: "COM1" | "COM2";
+  protocolVersion: number;
+  appVersion: string;
+  publicKeyFingerprint: string;
 }
 ```
 
-Adapt this schema to the existing implementation.
-
 Requirements:
 
-- Native durable preference storage.
-- Atomic writes.
-- Schema validation.
-- Safe migrations.
-- Missing-file recovery.
-- Corrupted-file recovery.
-- Unsupported-schema handling.
-- Safe storage error handling.
-- No conflicting preference sources.
+- Unique device ID.
+- Cryptographic identity key pair.
+- Persistent identity across restarts.
+- Preserve existing device name and role preferences.
+- Protect private credentials using Windows DPAPI.
+- Never expose private keys to React.
+- Never log private credentials.
+- Do not use hostname, IP address or MAC address as authentication identity.
+- Handle corrupted or unavailable identity storage safely.
 
-Do not store:
+## 8. Phase 3.3 — Automatic LAN discovery
 
-- Session authorization.
-- Recording consent.
-- Pairing secrets.
-- Passwords.
-- Encryption keys.
-- Active connection state.
+Implement mDNS-based device discovery.
 
-## 15. Role-based routing
-
-Suggested routes:
+Suggested service:
 
 ```text
-/onboarding
-
-/client
-/client/settings
-/client/viewer
-
-/console
-/console/connection
-/console/media
-/console/recordings
-/console/performance
-/console/logs
-/console/settings
+_dualconnect._tcp.local.
 ```
 
-Requirements:
+COM 1:
 
-- Route according to saved role.
-- Prevent cross-role navigation.
-- Prevent incorrect layout flashing.
-- Handle invalid routes.
-- Preserve lazy loading.
-- Keep existing diagnostics accessible.
+- Advertise availability after creating a session.
+- Publish minimal connection metadata.
+- Stop advertising when the session is canceled or closed.
 
-## 16. Role change
+COM 2:
 
-Allow role changes through Settings.
-
-Requirements:
-
-- Display confirmation.
-- Preserve existing preferences.
-- End any active simulated session after confirmation.
-- Clear transient session state.
-- Dispose role-specific subscriptions.
-- Persist the new role.
-- Initialize the new role.
-- Navigate to its home page.
-- Preserve existing recordings and logs.
-- Handle failed preference saves.
-
----
-
-# PHASE 2.4 — COM 1 Lightweight Client
-
-## 17. COM 1 interface
-
-Build a minimal production-quality client.
-
-```text
-┌──────────────────────────────────────────────────────┐
-│ DualConnect     COM 1      Settings      ─   □   × │
-├──────────────────────────────────────────────────────┤
-│                                                      │
-│                   Primary Client                     │
-│                                                      │
-│               Device: WINDOWS-PC                     │
-│                                                      │
-│                 ● Disconnected                       │
-│                                                      │
-│                 [ Create Session ]                   │
-│                                                      │
-│           Connect your companion device              │
-│                                                      │
-├──────────────────────────────────────────────────────┤
-│ Local device ready                  Simulation mode  │
-└──────────────────────────────────────────────────────┘
-```
-
-Implement:
-
-- Device name.
-- Role indicator.
-- Connection status.
-- Create Session.
-- Pairing code presentation.
-- Pairing approval dialog.
-- Connected session interface.
-- Session duration.
-- Local authorization controls.
-- Screen-sharing status.
-- Audio-sharing status.
-- Recording status.
-- Incoming viewer action.
-- Stop Sharing.
-- Stop Recording.
-- Disconnect.
-- Reconnection status.
-- Essential Settings.
-
-Do not display:
-
-- Management sidebar.
-- Recording library.
-- Storage management.
-- Advanced performance dashboard.
-- Centralized logs.
-- Advanced encoding controls.
-- Local recording engine.
-
-## 18. COM 1 connected interface
-
-```text
-┌──────────────────────────────────────────────────────┐
-│ DualConnect     COM 1    ● Connected     ─   □   × │
-├──────────────────────────────────────────────────────┤
-│                                                      │
-│                Connected to COM 2                    │
-│                   COMPANION-PC                       │
-│                                                      │
-│  Screen sharing             Active        [ Stop ] │
-│  Audio sharing              Active        [ Stop ] │
-│  Recording on COM 2         Recording     [ Stop ] │
-│                                                      │
-│                [ Open COM 2 Viewer ]                 │
-│                                                      │
-│                [ Stop All Sharing ]                  │
-│                   [ Disconnect ]                     │
-│                                                      │
-├──────────────────────────────────────────────────────┤
-│ Session authorized                  Simulation mode  │
-└──────────────────────────────────────────────────────┘
-```
+- Discover available COM 1 devices.
+- Display device name.
+- Display IP address.
+- Display availability.
+- Refresh discovered devices.
+- Remove expired or unavailable entries.
 
 Requirements:
 
-- Keep sharing and recording indicators visible.
-- Keep local stop controls accessible.
-- Maintain independent screen, audio and recording states.
-- Do not automatically authorize sharing after pairing.
-- Do not allow COM 2 to override local permissions.
+- Handle multiple network adapters.
+- Handle IP address changes.
+- Avoid duplicate device entries.
+- Ignore incompatible device roles.
+- Stop discovery when no longer needed.
+- Treat discovery metadata as untrusted.
+- Do not expose pairing codes or credentials through mDNS.
+- Do not treat discovery as authentication.
 
-## 19. Local authorization
+## 9. Phase 3.4 — Manual IP connection
 
-Implement explicit session authorization for:
+Implement manual connection when automatic discovery fails.
 
-- COM 1 screen sharing.
-- COM 1 audio sharing.
-- Recording authorized content on COM 2.
+UI fields:
 
-Requirements:
-
-- Permissions unchecked by default.
-- Clearly explain each permission.
-- Identify recording destination.
-- Explain recording may continue when the viewer closes.
-- Allow independent authorization and revocation.
-- Do not capture microphone audio.
-- Do not persist session consent.
-- Require fresh authorization when changing sources.
-- Stop the corresponding simulated stream when authorization is revoked.
-
-All media and recording behavior remains simulated.
-
----
-
-# PHASE 2.5 — COM 2 Centralized Management Console
-
-## 20. Console layout
-
-Build the complete COM 2 management console.
-
-Sidebar navigation:
-
-```text
-Dashboard
-Connection
-Media
-Recordings
-Performance
-Logs
-Settings
-```
-
-Use the existing `ConsoleLayout`.
+- IP address.
+- Port where necessary.
+- Connect button.
 
 Requirements:
 
-- Collapsible sidebar.
-- Persistent sidebar preference.
-- Custom title bar.
-- Device role indicator.
-- Connection status.
-- Responsive content area.
-- Page-specific headers.
-- Consistent design system.
+- Validate IP addresses and ports.
+- Support appropriate IPv4 and IPv6 configurations.
+- Restrict connections to intended local-network interfaces.
+- Handle unreachable devices.
+- Handle incorrect ports.
+- Handle connection timeouts.
+- Handle incompatible application versions.
+- Provide retry and cancellation.
+- Do not scan unrelated network devices.
 
-## 21. COM 2 dashboard
+## 10. Phase 3.5 — Encrypted transport
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│ DualConnect        COM 2        ● Connected       ─   □   × │
-├──────────────┬───────────────────────────────────────────────┤
-│ Dashboard    │ Session Overview                              │
-│ Connection   │                                               │
-│ Media        │ ┌───────────────────────────────────────────┐ │
-│ Recordings   │ │                                           │ │
-│ Performance  │ │          COM 1 Screen Preview             │ │
-│ Logs         │ │                                           │ │
-│ Settings     │ └───────────────────────────────────────────┘ │
-│              │                                               │
-│              │ Audio       Recording       Quality           │
-│              │ ▂▄▆▃▅       ● Active        1080p / 30 FPS   │
-│              │                                               │
-│              │ Outgoing Window        Storage                │
-│              │ [ Preview ]            [ Available Space ]    │
-│              │                                               │
-│              │ [ Open Viewer ] [ Stop Recording ]            │
-├──────────────┴───────────────────────────────────────────────┤
-│ Session status                              Simulation mode  │
-└──────────────────────────────────────────────────────────────┘
-```
-
-Dashboard components:
-
-- Connected device information.
-- Session duration.
-- Incoming COM 1 screen preview.
-- Incoming audio indicator.
-- Outgoing COM 2 window preview.
-- Recording status.
-- Recording duration.
-- Current quality profile.
-- Storage status.
-- Connection health.
-- Viewer action.
-- Media management action.
-- Recording management action.
-- Disconnect action.
+Implement encrypted control communication.
 
 Requirements:
 
-- Use clearly labeled simulated previews.
-- Do not display fabricated live data as actual measurements.
-- Display meaningful disconnected and empty states.
-- Avoid excessive dashboard cards.
-- Load detailed modules only when requested.
+- TLS 1.3.
+- Cryptographically authenticated device identities.
+- Secure random generation.
+- Certificate or public-key identity verification.
+- Trusted-device identity pinning.
+- Reject unexpected identity changes.
+- Protect against replay attacks.
+- Reject malformed messages.
+- Enforce message size limits.
+- Enforce handshake timeouts.
+- Prevent unauthorized session establishment.
 
-## 22. Centralized controls
+For first-time pairing, use an established authenticated pairing protocol with an audited PAKE implementation or an equivalent reviewed mechanism that securely binds the pairing code to both device identities and the encrypted connection.
 
-COM 2 manages:
+Do not disable certificate verification or treat encryption alone as proof of peer identity.
 
-- Connection requests.
-- Incoming stream presentation.
-- Outgoing window selection.
-- Media quality settings.
-- Audio playback volume.
-- Authorized recording.
-- Recording library.
-- Storage configuration.
-- Device performance monitoring.
-- Centralized logs.
-- Approved device configuration.
+If an appropriate maintained pairing implementation cannot be integrated, report the blocker instead of inventing a cryptographic protocol.
 
-COM 2 cannot override COM 1 local permissions.
+## 11. Phase 3.6 — Secure pairing
 
----
+### COM 1 workflow
 
-# PHASE 2.6 — Connection and Session Management
+1. Select Create Session.
+2. Start the native connection listener.
+3. Generate a cryptographically random six-digit pairing code.
+4. Display the pairing code.
+5. Advertise device availability.
+6. Receive an authenticated pairing request.
+7. Display the requesting device information.
+8. Require explicit local approval.
+9. Establish the authenticated session.
 
-## 23. Connection workflow
+### COM 2 workflow
 
-COM 1 creates the session.
+1. Discover COM 1.
+2. Select the device.
+3. Enter the pairing code.
+4. Initiate the secure pairing protocol.
+5. Wait for COM 1 approval.
+6. Establish the authenticated session.
 
-COM 2 joins the session.
+### Pairing requirements
 
-```text
-COM 1 Creates Session
-          |
-Generate Pairing Code
-          |
-COM 2 Discovers Device
-          |
-Enter Pairing Code
-          |
-COM 1 Approves Request
-          |
-Simulated Connection Established
-          |
-Separate Media Authorization
-          |
-Authorized Session
-```
-
-Implement complete mock connection orchestration.
-
-## 24. Device discovery
-
-Implement simulated:
-
-- Automatic LAN discovery.
-- Available device list.
-- Device refresh.
-- Manual IP address entry.
-- Device unavailable state.
-- Discovery failure state.
-
-Do not perform actual network scanning or socket communication.
-
-## 25. Pairing
-
-Requirements:
-
-- Six-digit pairing code.
+- Six-digit code.
 - Five-minute expiration.
-- Maximum five failed attempts per mock code.
-- Regenerate expired code.
+- Maximum five failed attempts per code.
+- Rate-limit repeated attempts across connections.
+- Single-use pairing codes.
+- Invalidate previous codes after regeneration.
 - Explicit COM 1 approval.
-- Reject pairing requests.
-- Cancel pairing.
-- Handle incorrect codes.
-- Handle expired requests.
-- Remember trusted-device preference in the simulated workflow.
+- Reject unknown or incompatible devices.
+- Protect against replay and brute-force attempts.
+- Never transmit pairing codes in plaintext.
+- Never store pairing codes in logs or persistent preferences.
+- Clear expired pairing state.
 
-Mock trusted-device entries must not be treated as actual authentication credentials.
+Pairing approval must not grant screen, audio or recording permissions.
 
-Actual encrypted pairing belongs to Phase 3.
+## 12. Phase 3.7 — Trusted-device management
 
-## 26. Connection state machine
+Implement actual trusted-device storage.
 
-Suggested states:
+Suggested model:
+
+```typescript
+interface TrustedDevice {
+  deviceId: string;
+  deviceName: string;
+  role: "COM1" | "COM2";
+  publicKeyFingerprint: string;
+  firstPairedAt: string;
+  lastConnectedAt: string;
+}
+```
+
+Requirements:
+
+- Remember trusted devices after explicit approval.
+- Persist approved device identities.
+- Verify the stored identity during reconnection.
+- Reject identity mismatches.
+- Display trusted devices in Settings.
+- Forget trusted devices.
+- Revoke active sessions when trust is revoked.
+- Protect sensitive credentials using DPAPI.
+- Do not store private keys in frontend preferences.
+- Do not automatically restore media or recording consent.
+
+Trusted devices may reconnect automatically after manual application launch.
+
+## 13. Phase 3.8 — Session management
+
+Implement native session lifecycle management.
 
 ```typescript
 type ConnectionStatus =
@@ -859,43 +334,114 @@ type ConnectionStatus =
 
 Requirements:
 
-- Centralized state transitions.
-- Prevent invalid transitions.
-- Prevent duplicate requests.
-- Support cancellation.
-- Clear transient state on disconnect.
-- Maintain independent media and recording states.
+- Rust is the authoritative connection-state owner.
+- Unique session identifiers.
+- Authenticated peer identity.
+- Session creation timestamp.
+- Connection duration.
+- Valid state transitions.
+- Prevent duplicate sessions.
+- Reject additional unauthorized peers.
+- Support intentional disconnect.
+- Clear transient session state.
+- Preserve durable device preferences.
 
-## 27. Trusted devices
+## 14. Control communication protocol
 
-Implement mock trusted-device management:
+Implement a versioned, typed control protocol.
 
-- Device name.
-- Device role.
-- Last connected information.
-- Remember device.
-- Forget device.
-- Revoke simulated trust.
-- Confirmation before removal.
+Suggested message envelope:
 
-Do not store actual authentication secrets.
+```typescript
+interface ControlMessage {
+  protocolVersion: number;
+  messageId: string;
+  sessionId: string;
+  messageType: string;
+  timestamp: string;
+  payload: unknown;
+}
+```
 
-## 28. Reconnection
-
-Implement:
-
-- Automatic simulated reconnect.
-- Maximum timeout: 60 seconds.
-- Remaining-time display.
-- Cancel reconnect.
-- Retry status.
-- Successful reconnection.
-- Reconnection failure.
-- Intentional disconnect handling.
-
-Suggested retry schedule:
+Supported message categories:
 
 ```text
+SessionHello
+SessionAccepted
+SessionRejected
+DeviceInfo
+Heartbeat
+HeartbeatAck
+AuthorizationRequest
+AuthorizationResponse
+AuthorizationRevoked
+ConfigurationRequest
+ConfigurationResponse
+SessionDisconnect
+ErrorResponse
+```
+
+Requirements:
+
+- Strongly typed Rust message variants.
+- Length-delimited message framing.
+- Maximum message size.
+- Request-response correlation.
+- Duplicate-message protection.
+- Protocol version compatibility.
+- Payload validation.
+- Session identity validation.
+- Role-based message permissions.
+- Structured error responses.
+- Bounded message queues.
+
+Prepare protocol contracts for future screen, audio, recording, logging and configuration services.
+
+Do not transmit actual media during Phase 3.
+
+## 15. Authorization architecture
+
+Preserve separate session permissions for:
+
+- COM 1 screen sharing.
+- COM 1 audio sharing.
+- COM 1 content recording on COM 2.
+- COM 2 outgoing application window sharing.
+- COM 2 outgoing stream recording.
+
+Requirements:
+
+- Default permissions denied.
+- Explicit local authorization.
+- Session-scoped consent.
+- Independent permission revocation.
+- Authenticated authorization messages.
+- Native permission enforcement.
+- Visible authorization status.
+- Accessible local stop controls.
+- No remote override of local permissions.
+- Clear permissions when the session ends.
+
+Actual capture and recording remain disabled.
+
+Do not display authorization as active media transmission.
+
+## 16. Phase 3.9 — Heartbeat and reconnection
+
+Implement connection health monitoring.
+
+Suggested defaults:
+
+- Heartbeat interval: five seconds.
+- Connection-loss detection: fifteen seconds without a valid response.
+- Reconnection timeout: sixty seconds.
+
+These heartbeat defaults may be adjusted if implementation evidence supports a better configuration.
+
+Reconnection schedule:
+
+```text
+Immediate attempt
 1 second
 3 seconds
 7 seconds
@@ -906,1074 +452,323 @@ Until the 60-second deadline
 
 Requirements:
 
-- Do not reconnect after intentional disconnection.
+- Detect unexpected connection loss.
+- Automatically attempt trusted-device reconnection.
+- Rediscover changed IP addresses.
+- Verify peer identity during reconnection.
+- Display reconnecting status.
+- Support cancellation.
+- Handle sleep and wake.
+- Handle Wi-Fi disconnection.
+- Handle network adapter changes.
+- Stop after the timeout.
+- Do not reconnect after intentional disconnect.
 - Do not reconnect after trust revocation.
-- Restore only valid authorized session states.
-- Require fresh authorization when previous consent is invalid.
-- Clean up timers and subscriptions.
+- Revalidate session authorization.
+- Require fresh consent when authorization is no longer valid.
 
----
+## 17. Phase 3.10 — Native IPC integration
 
-# PHASE 2.7 — Viewer and Media Management
+Implement typed Tauri commands where required.
 
-## 29. Bidirectional viewer architecture
-
-```text
-COM 1 Screen + Authorized Audio
-              |
-              v
-          COM 2 Viewer
-
-COM 2 Selected Application Window
-              |
-              v
-          COM 1 Viewer
-```
-
-Implement the viewer UI using simulated media.
-
-No actual screen capture, audio streaming or WebRTC.
-
-## 30. Viewer modes
-
-Implement:
-
-- Embedded viewer.
-- Detached viewer window.
-- Fullscreen viewer.
-
-Defaults:
-
-- COM 1: fullscreen viewer.
-- COM 2: embedded viewer.
-
-Requirements:
-
-- Create detached windows only on demand.
-- Prevent duplicate detached viewer windows.
-- Preserve the active session when the viewer closes.
-- Dispose viewer-specific resources.
-- Do not initialize actual media decoders.
-- Keep recording state independent from viewer state.
-
-## 31. Viewer toolbar
-
-Implement:
-
-- Fullscreen.
-- Exit fullscreen.
-- Fit to window.
-- Actual size.
-- Zoom in.
-- Zoom out.
-- Reset zoom.
-- Pause local playback.
-- Resume local playback.
-- Detach viewer.
-- Return to main window.
-- Close viewer.
-- Quality indicator.
-- Audio playback control where applicable.
-
-Zoom range:
-
-- 50% to 200%.
-
-Toolbar behavior:
-
-- Auto-hide in fullscreen.
-- Reappear on pointer movement or keyboard interaction.
-- Preserve visible sharing and recording status.
-- Support keyboard accessibility.
-
-## 32. Keyboard shortcuts
-
-Implement application-scoped shortcuts:
-
-| Shortcut         | Action                         |
-| ---------------- | ------------------------------ |
-| F11              | Toggle fullscreen              |
-| Esc              | Exit fullscreen                |
-| Ctrl + Plus      | Zoom in                        |
-| Ctrl + Minus     | Zoom out                       |
-| Ctrl + 0         | Reset zoom                     |
-| Ctrl + Shift + V | Open viewer                    |
-| Space            | Pause or resume local playback |
-| Alt + F4         | Standard window close          |
-
-Requirements:
-
-- Avoid unnecessary global keyboard hooks.
-- Do not interfere with text inputs.
-- Do not intercept unrelated application shortcuts.
-- Preserve normal Windows behavior.
-
-## 33. Media management page
-
-Implement:
-
-- Incoming stream preview.
-- Outgoing stream preview.
-- Screen source selection.
-- Audio source selection.
-- Quality profile.
-- Resolution.
-- Frame rate.
-- Adaptive quality.
-- Playback volume.
-- Requested versus effective quality.
-- Stream availability.
-- Stream errors.
-
-### Quality profiles
-
-| Profile      | Suggested resolution | FPS |
-| ------------ | -------------------- | --: |
-| Performance  | 720p                 |  30 |
-| Balanced     | 1080p                |  30 |
-| High quality | 1080p                |  60 |
-
-Default: Balanced.
-
-Manual resolution options:
-
-- 720p.
-- 1080p.
-- 1440p.
-- Original.
-
-Frame-rate options:
-
-- 15 FPS.
-- 30 FPS.
-- 60 FPS.
-
-Requirements:
-
-- Automatic quality reduction during simulated network degradation.
-- Automatic quality restoration when conditions improve.
-- Manual override.
-- Automatic supported encoding fallback simulation.
-- Display effective quality separately from requested quality.
-
-## 34. Audio management
-
-COM 1 source options:
-
-- Selected application audio.
-- System audio.
-- Disabled.
-
-COM 2 playback:
-
-- Volume.
-- Mute.
-- Unmute.
-- Audio availability indicator.
-
-Requirements:
-
-- No microphone capture.
-- Explicit local authorization.
-- No silent fallback to broader system audio.
-- Audio failure must not stop an otherwise healthy screen stream.
-- Document Windows 10 application-specific audio limitations.
-
-## 35. Media state architecture
-
-Maintain independent state machines for:
-
-- Incoming screen.
-- Outgoing screen.
-- Audio.
-- Viewer.
-- Recording.
-- Connection.
-
-Suggested media states:
-
-```typescript
-type MediaStatus =
-  | "unavailable"
-  | "not-authorized"
-  | "authorized"
-  | "starting"
-  | "active"
-  | "paused"
-  | "interrupted"
-  | "stopping"
-  | "failed";
-```
-
-Do not represent authorization alone as active transmission.
-
----
-
-# PHASE 2.8 — Automatic Recording and Storage Management
-
-## 36. Recording architecture
-
-Recording must be centralized on COM 2.
+Suggested commands:
 
 ```text
-Authorized COM 1 Screen + Audio
-                  |
-                  v
-            COM 2 Recorder
-                  |
-                  v
-           COM1_Screen.mp4
-
-
-Authorized COM 2 Window
-                  |
-                  v
-            COM 2 Recorder
-                  |
-                  v
-           COM2_Window.mp4
+get_local_device
+start_device_discovery
+stop_device_discovery
+get_discovered_devices
+create_session
+cancel_session
+regenerate_pairing_code
+connect_to_device
+connect_by_ip
+approve_pairing
+reject_pairing
+get_connection_status
+disconnect_session
+cancel_reconnect
+get_trusted_devices
+forget_trusted_device
 ```
 
-Implement simulated recording workflows only.
-
-Do not implement actual MP4 generation or media recording engines.
-
-## 37. Automatic recording
-
-Requirements:
-
-- Start recording automatically after explicit authorization and stream availability.
-- Start each authorized stream independently.
-- Record both authorized shared streams as separate files.
-- Keep recording active when the viewer is paused or closed.
-- Display visible recording indicators on both devices.
-- Allow COM 1 to stop recording its shared content.
-- Allow COM 2 to stop recording.
-- Stop recording when relevant authorization is revoked.
-- Finalize simulated recordings when the session ends.
-- Do not create recording files on COM 1.
-- Do not upload recordings to cloud storage.
-
-Pairing approval must not automatically grant recording consent.
-
-## 38. Recording state machine
-
-Suggested states:
-
-```typescript
-type RecordingStatus =
-  | "unavailable"
-  | "awaiting-authorization"
-  | "ready"
-  | "starting"
-  | "recording"
-  | "interrupted"
-  | "finalizing"
-  | "completed"
-  | "recovery-required"
-  | "failed";
-```
-
-Maintain separate recording states for COM 1 and COM 2 streams.
-
-Recording failure must not automatically terminate a healthy live session.
-
-## 39. Recording organization
-
-Final recording design:
+Suggested native events:
 
 ```text
-Documents/
-└── DualConnect/
-    └── Recordings/
-        └── YYYY-MM-DD/
-            └── Session_0001/
-                ├── COM1_Screen.mp4
-                ├── COM2_Window.mp4
-                └── session.json
+device-discovered
+device-updated
+device-removed
+pairing-requested
+pairing-expired
+connection-state-changed
+session-established
+session-disconnected
+reconnection-started
+reconnection-failed
+authorization-changed
+connection-error
 ```
 
 Requirements:
 
-- One session directory.
-- Separate final MP4 files.
-- Per-session recording segmentation.
-- Independent stream availability.
-- Session metadata.
-- Recording duration.
-- Device information.
-- Stream information.
-- Recording interruptions and gaps.
-
-Future internal recoverable segments may be used for crash recovery.
-
-Do not generate fake playable MP4 files during Phase 2.
-
-## 40. Recording storage
-
-Implement:
-
-- Default recording directory presentation.
-- Custom directory selection.
-- Native directory picker where required.
-- Storage path validation.
-- Available disk space display.
-- Minimum free-space setting.
-- Storage warning.
-- Recording storage preferences.
-
-Default minimum free space: 2 GB.
-
-Requirements:
-
-- Prevent simulated recording start when storage is insufficient.
-- Simulate safe finalization when the storage threshold is reached.
-- Preserve existing recordings.
-- Do not automatically delete recordings.
-- Apply storage path changes to subsequent recording sessions.
-- Clearly distinguish actual local disk information from simulated recording data.
-
-## 41. Recording library
-
-Implement COM 2 recording library.
-
-Features:
-
-- Grid view.
-- List view.
-- Search.
-- Date filtering.
-- Session filtering.
-- Sorting.
-- Recording details.
-- Session details.
-- Duration.
-- File size.
-- Stream availability.
-- Rename.
-- Delete confirmation.
-- Open file location.
-- External player action.
-- Export action.
-
-Requirements:
-
-- Use Windows external media player for actual supported files.
-- Do not build an internal media player.
-- Clearly label mock recording entries.
-- Do not attempt to open nonexistent mock files.
-- Restrict real file operations to authorized paths.
-- Do not delete actual user files without confirmation.
-- Preserve recordings until manually deleted.
-
-## 42. Recording recovery
-
-Implement simulated recovery scenarios:
-
-- Network interruption.
-- Recording interruption.
-- Storage exhaustion.
-- Application crash recovery.
-- Missing stream.
-- Failed finalization.
-
-Requirements:
-
-- Automatic recovery attempt.
-- Preserve recoverable recording metadata.
-- Display recovery-required status.
-- Resume only authorized recording.
-- Show interruption gaps.
-- Do not report unsuccessful recovery as completed.
-
-Actual crash-safe MP4 recovery belongs to Phase 8.
-
----
-
-# PHASE 2.9 — Performance Monitoring and Centralized Logs
-
-## 43. Performance monitoring
-
-Implement COM 2 performance dashboard.
-
-Display separate device sections:
-
-- COM 1.
-- COM 2.
-
-### Application metrics
-
-- Application CPU.
-- Native memory.
-- Total application memory.
-- Private bytes.
-- GPU usage where available.
-- Application uptime.
-
-### Aggregate device metrics
-
-- Total CPU usage.
-- Total RAM usage.
-- GPU usage where available.
-- Disk usage.
-- Available storage.
-
-### Future media metrics
-
-- Bitrate.
-- Frame rate.
-- Resolution.
-- Latency.
-- Packet loss.
-- Dropped frames.
-- Network throughput.
-
-Requirements:
-
-- Use actual local native metrics where supported.
-- Use clearly labeled mock remote metrics.
-- Display unavailable metrics as unavailable.
-- Do not substitute fabricated values for unavailable measurements.
-- Collect metrics only when the Performance page is active.
-- Suggested refresh interval: three seconds.
-- Stop polling when leaving the page or minimizing the application.
-- Avoid background monitoring when not required.
-
-Implementing the performance dashboard is a feature requirement, not a requirement to execute extended performance benchmarks.
-
-## 44. Centralized logging
-
-Both devices retain local diagnostic logs.
-
-COM 2 provides centralized access.
-
-```text
-COM 1 Local Logs
-        |
-        | Simulated synchronization
-        v
-COM 2 Centralized Log Interface
-        ^
-        |
-COM 2 Local Logs
-```
-
-Requirements:
-
-- Both devices retain logs.
-- Centralized COM 2 access.
-- Batch synchronization every 30 seconds in the simulated workflow.
-- Immediate simulated critical-error notifications.
-- Local retention when disconnected.
-- Deduplication.
-- Bounded queues.
-- Thirty-day log retention.
-- No unnecessary background log polling.
-
-Actual authenticated log synchronization belongs to a later project phase.
-
-## 45. Log structure
-
-Suggested log model:
-
-```typescript
-interface DiagnosticLog {
-  id: string;
-  timestamp: string;
-  deviceRole: "COM1" | "COM2";
-  sessionId?: string;
-  severity: "debug" | "info" | "warning" | "error" | "critical";
-  module: string;
-  code?: string;
-  message: string;
-  metadata?: Record<string, unknown>;
-}
-```
-
-Requirements:
-
-- Structured events.
-- Sanitized metadata.
-- Consistent timestamps.
-- Device identification.
-- Session correlation.
-- Severity classification.
-
-Never log:
-
-- Pairing codes.
-- Passwords.
-- Authentication tokens.
-- Encryption keys.
-- Captured screen content.
-- Captured audio content.
-- Unnecessary private information.
-
-## 46. Logs interface
-
-Implement:
-
-- All devices filter.
-- COM 1 filter.
-- COM 2 filter.
-- Severity filter.
-- Module filter.
-- Date filter.
-- Search.
-- Sort.
-- Log details.
-- Copy selected log.
-- Export logs.
-- Refresh.
-- Empty state.
-- Error state.
-
-Use bounded or paginated rendering for large log collections.
-
-Do not delete recording files during log cleanup.
-
----
-
-# PHASE 2.10 — Settings, Notifications and Recovery
-
-## 47. Settings architecture
-
-COM 2 contains advanced settings.
-
-COM 1 contains essential local settings.
-
-### COM 2 settings categories
-
-```text
-General
-Appearance
-Connection
-Display and Media
-Audio
-Recording and Storage
-Device Configuration
-Privacy and Security
-Notifications
-Keyboard Shortcuts
-Developer Diagnostics
-About
-```
-
-## 48. General settings
-
-Implement:
-
-- Device name.
-- Current role.
-- Change role.
-- Application version.
-- Manual launch preference information.
-
-Keep automatic startup disabled.
-
-## 49. Appearance settings
-
-Implement:
-
-- System theme.
-- Light theme.
-- Dark theme.
-- Sidebar preference.
-- Consistent theme preview.
-
-## 50. Connection settings
-
-Implement:
-
-- Automatic discovery preference.
-- Automatic reconnect preference.
-- Manual IP fallback.
+- Strongly typed request and response models.
+- Structured error handling.
+- Validated IPC inputs.
+- Least-privilege Tauri capabilities.
+- Native state remains authoritative.
+- React subscribes to relevant native events.
+- Clean up event listeners.
+- Do not use high-frequency IPC polling.
+- Do not expose arbitrary socket or shell operations.
+
+Adapt command names to existing service contracts.
+
+## 18. COM 1 UI integration
+
+Replace mock connection functionality with native services.
+
+Implement actual:
+
+- Create Session.
+- Pairing code generation.
+- Waiting for COM 2.
+- Pairing approval.
+- Pairing rejection.
+- Connected device information.
+- Connection duration.
+- Connection status.
+- Authorization requests.
+- Reconnection status.
+- Disconnect.
 - Trusted-device management.
-- Reconnect timeout information.
-
-Actual discovery and authentication remain simulated.
-
-## 51. Display and media settings
-
-Implement:
-
-- Default viewer mode.
-- Resolution.
-- Frame rate.
-- Quality profile.
-- Adaptive quality.
-- Toolbar auto-hide.
-- Encoding fallback preference.
-
-Apply changes through typed service contracts.
-
-## 52. Recording and storage settings
-
-COM 2 only:
-
-- Recording destination.
-- Automatic authorized recording.
-- Separate-stream recording information.
-- MP4 format information.
-- Per-session organization.
-- Minimum free disk space.
-- External playback.
-- Manual retention policy.
-
-Automatic recording preference does not replace per-session consent.
-
-## 53. Device configuration
-
-COM 2 may manage approved device settings.
 
 Requirements:
 
-- Display COM 1 and COM 2 configuration separately.
-- Simulate remote configuration requests.
-- Display pending, accepted and rejected states.
-- Persist approved device preferences.
-- Do not allow COM 2 to override COM 1 permissions.
-- Do not allow remote configuration to enable unauthorized capture.
-- Require local approval for sensitive configuration changes.
+- Preserve lightweight COM 1 layout.
+- No management sidebar.
+- Do not load COM 2 management modules.
+- Keep essential local controls accessible.
+- Do not initialize media or recording engines.
 
-Actual remote configuration transport belongs to a future phase.
+## 19. COM 2 UI integration
 
-## 54. Privacy and security
+Replace mock connection functionality with native services.
 
-Implement:
+Implement actual:
 
+- Device discovery.
+- Available device list.
+- Manual IP connection.
+- Pairing code submission.
+- Waiting for approval.
+- Connection establishment.
+- Connected device information.
+- Connection health.
 - Trusted-device management.
-- Forget device.
-- Local permission information.
-- Sharing authorization information.
-- Recording authorization information.
-- Session consent information.
-- View-only access information.
-- Local storage information.
-
-Do not claim actual encryption or secure authentication has been implemented when only mock services exist.
-
-## 55. Settings Save and Cancel
-
-Requirements:
-
-- Maintain a settings draft.
-- Save only after validation.
-- Cancel restores persisted values.
-- Detect unsaved changes.
-- Confirm before leaving with unsaved changes.
-- Handle failed saves.
-- Apply live media controls separately from settings drafts.
-- Preserve theme and role preferences.
-- Confirm before resetting preferences.
-- Do not delete recordings or logs during preference reset.
-
-## 56. Developer diagnostics
-
-Move or integrate existing foundation diagnostics into Settings.
+- Reconnection.
+- Disconnect.
 
 Preserve:
 
-- Application information.
-- System information.
-- Backend status.
-- IPC ping.
-- Module inventory.
-- Heavy media initialization status.
-- Structured error demonstration.
-- Diagnostic export where supported.
+- Existing management console.
+- Existing sidebar.
+- Existing theme.
+- Existing settings.
+- Existing viewer and recording UI.
+
+Screen previews, audio streaming, recording and remote performance metrics remain simulated or unavailable until their corresponding phases.
+
+Clearly distinguish actual connected status from simulated media features.
+
+## 20. Mock service replacement
+
+Replace only connection-related mock implementations.
+
+```text
+ConnectionService     → Native Rust
+DiscoveryService      → Native Rust
+PairingService        → Native Rust
+TrustedDeviceService  → Native Rust
+SessionService        → Native Rust
+
+ScreenService         → Mock / Unavailable
+AudioService          → Mock / Unavailable
+RecordingService      → Mock / Unavailable
+RemoteMetricsService  → Mock / Unavailable
+RemoteLogService      → Mock / Unavailable
+```
 
 Requirements:
 
-- On-demand initialization.
-- No unnecessary background polling.
-- Refresh only while visible.
-- Stop polling when hidden or minimized.
-- Keep diagnostics lightweight.
+- Preserve shared service contracts.
+- Keep deterministic mocks available for automated tests.
+- Do not silently fall back to a fake successful connection.
+- Do not represent simulated media as live transmission.
 
-## 57. Notifications
+## 21. Phase 3.11 — Error handling
 
-Implement:
+Implement actionable errors for:
 
-- In-app notifications.
-- Windows native notifications where supported.
-- Success messages.
-- Information messages.
-- Warning messages.
-- Persistent critical-error banners.
+| Error | Expected behavior |
+|---|---|
+| Discovery unavailable | Offer manual IP connection |
+| Incorrect IP | Display validation error |
+| Device unreachable | Retry or cancel |
+| Port unavailable | Display configuration error |
+| Pairing code incorrect | Display remaining attempts |
+| Pairing code expired | Request new code |
+| Pairing rejected | Return to disconnected state |
+| Identity mismatch | Reject connection |
+| TLS handshake failed | Terminate connection safely |
+| Protocol incompatible | Display version information |
+| Network disconnected | Attempt reconnect |
+| Reconnect timeout | Return to disconnected state |
+| Trust revoked | Terminate session |
+| Device already connected | Reject additional session |
 
-Suggested durations:
+Never expose credentials or sensitive cryptographic material in error messages.
 
-- Success: three seconds.
-- Information: five seconds.
-- Warnings: persistent when action is required.
-- Critical errors: persistent until acknowledged or resolved.
+## 22. Windows firewall handling
 
-Notification scenarios:
+- Detect and report likely firewall-related connection failures.
+- Provide instructions for allowing DualConnect on trusted private networks.
+- Do not disable Windows Firewall.
+- Do not automatically create broad inbound firewall rules.
+- Request approval before changing firewall configuration.
+- Do not expose the application through internet port forwarding.
+- Do not use UPnP to open router ports.
 
-- Connection established.
-- Pairing failed.
-- Device unavailable.
-- Connection interrupted.
-- Connection restored.
-- Screen source closed.
-- Audio unavailable.
-- Recording started.
-- Recording stopped.
-- Recording failed.
-- Storage low.
-- Update available.
+## 23. Security requirements
 
-Clearly label simulated events.
+Mandatory:
 
-## 58. Recovery and failure isolation
+- Authenticated encrypted transport.
+- Secure device identity.
+- Explicit pairing approval.
+- Pairing rate limiting.
+- Replay protection.
+- Trusted-device identity verification.
+- Secure credential storage.
+- Validated control messages.
+- Bounded message queues.
+- Session isolation.
+- Least-privilege native permissions.
+- Explicit local media authorization.
+- No unauthorized capture.
+- No hidden recording.
+- No remote keyboard or mouse control.
+- No application concealment.
+- No cloud communication.
+- No unrestricted shell or filesystem access.
 
-Implement independent recovery behavior.
+## 24. Suggested project organization
 
-| Failure                     | Expected behavior                              |
-| --------------------------- | ---------------------------------------------- |
-| Network interruption        | Attempt simulated reconnect                    |
-| Reconnect timeout           | Return to disconnected state                   |
-| Screen source failure       | Stop affected stream                           |
-| Audio failure               | Preserve healthy screen stream                 |
-| Viewer failure              | Preserve authorized recording where applicable |
-| Recording failure           | Preserve healthy live session                  |
-| Storage exhaustion          | Safely finalize simulated recording            |
-| Log synchronization failure | Preserve local logs                            |
-| Encoding failure            | Simulate supported fallback                    |
-| Permission revocation       | Stop affected activity                         |
-| Application restart         | Restore preferences, not session consent       |
+Adapt the existing Cargo workspace:
 
-Requirements:
+```text
+crates/
+├── connection/
+│   └── src/
+│       ├── discovery/
+│       ├── transport/
+│       ├── pairing/
+│       ├── protocol/
+│       ├── session/
+│       ├── heartbeat/
+│       └── reconnect/
+├── security/
+│   └── src/
+│       ├── identity/
+│       ├── credentials/
+│       └── trust/
+├── storage/
+├── diagnostics/
+├── core/
+└── windows-native/
+```
 
-- Avoid permanent loading states.
-- Provide actionable error messages.
-- Support Retry and Cancel.
-- Dispose failed operation resources.
-- Prevent duplicate recovery attempts.
-- Do not restore invalid authorization.
-
-## 59. Application exit
-
-When an active simulated session exists:
-
-- Display exit confirmation.
-- Explain sharing will stop.
-- Explain recording will be finalized.
-- Provide Cancel and Exit.
-
-On exit:
-
-- Stop simulated sharing.
-- Clear session authorization.
-- Finalize simulated recording state.
-- Dispose timers.
-- Dispose subscriptions.
-- Close detached viewer windows.
-- Preserve preferences.
-- Perform clean shutdown.
-
-## 60. Update management
-
-Implement update notification UI.
-
-Requirements:
-
-- Simulate update availability once per application launch.
-- Display current version.
-- Display available version.
-- Display release information.
-- Provide update action presentation.
-- Provide dismiss action.
-- Prevent automatic restart during active sessions.
-
-Do not implement actual update downloading or installation.
-
-Future update packages must be signature-verified.
-
----
-
-# SHARED IMPLEMENTATION ARCHITECTURE
-
-## 61. Frontend organization
-
-Adapt the existing structure toward:
+Frontend:
 
 ```text
 src/
-├── app/
-│   ├── initialization/
-│   ├── routing/
-│   └── providers/
-├── components/
-│   ├── common/
-│   ├── TitleBar/
-│   ├── Sidebar/
-│   ├── StatusBar/
-│   └── Notifications/
-├── layouts/
-│   ├── AppLayout.tsx
-│   ├── ClientLayout.tsx
-│   ├── ConsoleLayout.tsx
-│   ├── OnboardingLayout.tsx
-│   └── ViewerLayout.tsx
 ├── features/
-│   ├── onboarding/
-│   ├── primary-client/
-│   ├── management-console/
 │   ├── connection/
-│   ├── viewer/
-│   ├── media/
-│   ├── recording/
-│   ├── performance/
-│   ├── logs/
-│   ├── settings/
-│   ├── diagnostics/
-│   ├── recovery/
-│   └── updates/
+│   ├── primary-client/
+│   └── management-console/
 ├── services/
 │   ├── contracts/
 │   ├── ipc/
 │   └── mocks/
 ├── stores/
-├── themes/
-├── hooks/
-├── types/
-├── utils/
-└── tests/
+└── types/
 ```
 
-Requirements:
+Reuse existing files and modules.
 
-- Reuse existing files.
-- Avoid unnecessary restructuring.
-- Avoid duplicate components.
-- Avoid duplicate providers.
-- Avoid circular dependencies.
-- Keep feature modules independently testable.
-- Preserve lazy loading.
-- Do not create unnecessary empty folders.
+Do not unnecessarily restructure the project.
 
-## 62. Rust architecture
+## 25. Feature-first validation
 
-Preserve the existing Cargo workspace:
+During development:
 
-```text
-src-tauri/
-crates/
-├── core/
-├── connection/
-├── screen/
-├── audio/
-├── media/
-├── recording/
-├── storage/
-├── security/
-├── diagnostics/
-└── windows-native/
-```
+- Implement required features.
+- Run relevant TypeScript validation.
+- Run ESLint.
+- Run relevant frontend tests.
+- Run Rust compilation.
+- Run relevant Rust tests.
+- Perform basic desktop functionality checks.
+- Fix implementation errors.
+- Commit completed features.
 
-Use actual existing crate names.
+Do not perform:
 
-Requirements:
+- Extended idle sampling.
+- Memory soak testing.
+- Repeated startup benchmarks.
+- Detailed CPU, RAM or GPU benchmarking.
+- Repeated installer generation.
+- Unnecessary screenshots.
+- Extensive intermediate documentation.
 
-- Preserve module boundaries.
-- Keep native IPC strongly typed.
-- Preserve structured errors.
-- Implement only necessary native desktop functionality.
-- Keep heavy media modules uninitialized.
-- Do not implement actual networking or media engines.
-- Do not move raw media frames through React IPC.
+## 26. Phase 3.12 — Functional validation
 
-## 63. Service contracts
+Validate actual networking using two authorized Windows computers where available.
 
-Implement reusable, replaceable service interfaces:
+### Test scenarios
 
-```text
-PreferencesService
-DeviceService
-ConnectionService
-SessionService
-AuthorizationService
-MediaService
-ViewerService
-RecordingService
-StorageService
-PerformanceService
-DiagnosticLogService
-NotificationService
-UpdateService
-```
+1. Launch COM 1.
+2. Launch COM 2.
+3. Create a session on COM 1.
+4. Discover COM 1 from COM 2.
+5. Enter the pairing code.
+6. Approve pairing on COM 1.
+7. Establish the encrypted connection.
+8. Exchange authenticated control messages.
+9. Disconnect.
+10. Reconnect using trusted-device identity.
+11. Test incorrect pairing codes.
+12. Test expired pairing codes.
+13. Test pairing rejection.
+14. Test unexpected device identity changes.
+15. Test network interruption.
+16. Test automatic reconnection.
+17. Test reconnect timeout.
+18. Test manual IP connection.
+19. Test trust revocation.
+20. Verify clean connection shutdown.
 
-Requirements:
+Use local integration tests where two physical computers are unavailable.
 
-- Keep interfaces independent from mock implementations.
-- Separate UI from service logic.
-- Use typed request and response models.
-- Use structured errors.
-- Support cancellation.
-- Support resource cleanup.
-- Support deterministic mock scenarios.
-- Prepare future replacement with native Rust services.
+Do not claim two-device LAN validation based only on localhost testing.
 
-Do not duplicate existing contracts unnecessarily.
+## 27. Final quality checks
 
-## 64. Mock service architecture
-
-Implement mock services for:
-
-- Device discovery.
-- Pairing.
-- Session establishment.
-- Media authorization.
-- Screen streaming.
-- Audio streaming.
-- Recording.
-- Recording recovery.
-- Remote configuration.
-- Remote performance metrics.
-- Log synchronization.
-- Network interruption.
-- Reconnection.
-- Update availability.
-
-Requirements:
-
-- No actual network communication.
-- No actual screen capture.
-- No actual audio capture.
-- No actual MP4 generation.
-- No fake security guarantees.
-- Clearly identify simulation mode.
-- Deterministic success and failure scenarios.
-- Configurable simulated delays.
-- Clean cancellation.
-- No automatic fabricated peer activity outside explicit simulation workflows.
-
-## 65. Zustand state management
-
-Use focused stores or slices:
-
-```text
-preferencesStore
-settingsDraftStore
-connectionStore
-sessionStore
-authorizationStore
-viewerStore
-mediaStore
-recordingStore
-performanceStore
-diagnosticsStore
-notificationStore
-updateStore
-```
-
-Adapt names to existing conventions.
-
-Requirements:
-
-- Single authoritative source for each state domain.
-- Focused selectors.
-- Avoid unnecessary global re-renders.
-- Keep persistent preferences separate from transient state.
-- Keep connection, media, viewer and recording states independent.
-- Clean up role-specific subscriptions.
-- Clear transient state on disconnect and role change.
-- Do not persist session consent.
-
-## 66. Security and privacy requirements
-
-Mandatory:
-
-- Explicit local authorization.
-- Separate pairing and sharing consent.
-- Separate recording consent.
-- Visible sharing indicators.
-- Visible recording indicators.
-- Accessible local stop controls.
-- View-only collaboration.
-- No remote keyboard or mouse control.
-- No unauthorized capture.
-- No hidden recording.
-- No screen-sharing exclusion.
-- No application concealment.
-- No unrestricted shell access.
-- No arbitrary filesystem access.
-- Least-privilege Tauri capabilities.
-- Restrictive CSP.
-- Validated IPC inputs.
-- Sanitized errors and logs.
-- No secrets in source code.
-- No cloud uploads.
-
-COM 2 must never override COM 1 local authorization.
-
-## 67. Performance-conscious implementation
-
-Follow lightweight architecture principles throughout development.
-
-- Role-based lazy loading.
-- No COM 2 management initialization on COM 1.
-- No recording engine on COM 1.
-- No unnecessary WebView instances.
-- No unnecessary polling.
-- On-demand diagnostics.
-- On-demand performance monitoring.
-- Focused Zustand subscriptions.
-- Selective Material UI imports.
-- Avoid duplicate event listeners.
-- Dispose timers.
-- Dispose subscriptions.
-- Dispose detached viewer resources.
-- Keep heavy media modules inactive.
-- Avoid unnecessary dependencies.
-- Avoid speculative optimization.
-
-Do not perform extended performance benchmarking during intermediate feature implementation.
-
----
-
-# PHASE 2.11 — COMPREHENSIVE TESTING AND OPTIMIZATION
-
-## 68. Full functional validation
-
-After Phase 2.3 through Phase 2.10 are implemented, execute comprehensive validation.
-
-Test:
-
-- First-launch onboarding.
-- Both device roles.
-- Role persistence.
-- Role changes.
-- Theme persistence.
-- Native window controls.
-- Sidebar behavior.
-- Connection workflows.
-- Pairing workflows.
-- Authorization workflows.
-- Viewer modes.
-- Media controls.
-- Automatic recording simulation.
-- Recording library.
-- Storage settings.
-- Performance dashboard.
-- Centralized logs.
-- Settings Save and Cancel.
-- Notifications.
-- Reconnection.
-- Recovery.
-- Application exit.
-- Resource cleanup.
-
-## 69. Automated quality checks
-
-Use existing package scripts.
+Execute the existing script equivalents:
 
 ```bash
 npm.cmd run typecheck
 npm.cmd run lint
-npm.cmd run format:check
 npm.cmd run test:run
 npm.cmd run build
 ```
@@ -1987,447 +782,128 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Requirements:
+Add security and protocol tests for:
 
-- Preserve existing tests.
-- Add meaningful feature-specific tests.
-- Fix failed tests.
-- Do not remove tests merely to achieve passing results.
-- Record actual exit codes and test counts.
+- Invalid message payloads.
+- Oversized messages.
+- Unsupported protocol versions.
+- Unauthorized requests.
+- Expired pairing codes.
+- Replay rejection.
+- Identity mismatch.
+- Failed authentication.
+- Session cleanup.
 
-## 70. Native desktop validation
+Do not fabricate test results.
 
-Validate the actual Tauri application.
+## 28. Documentation
 
-Test:
-
-- Windows 11.
-- Windows 10 where an appropriate test environment is available.
-- Native window controls.
-- Window resizing.
-- Fullscreen.
-- Detached viewer lifecycle.
-- Windows Snap.
-- Available DPI scaling configurations.
-- Keyboard accessibility.
-- Native IPC.
-- Preferences.
-- Native notifications.
-- Directory picker.
-- Application shutdown.
-
-Document unavailable environments.
-
-## 71. Final performance optimization
-
-Perform comprehensive performance validation once at this stage.
-
-Existing performance targets:
-
-| Metric                  | Target                    |
-| ----------------------- | ------------------------- |
-| Startup                 | ≤2 seconds                |
-| Idle CPU                | ≤1%                       |
-| Native idle working set | ≤50 MB                    |
-| Original total idle RAM | ≤150 MB                   |
-| Installer size          | ≤15 MB excluding WebView2 |
-
-Future media targets:
-
-| Metric               | Target         |
-| -------------------- | -------------- |
-| Default quality      | 1080p / 30 FPS |
-| LAN latency          | ≤150 ms        |
-| Continuous operation | 8 hours        |
-
-Future media targets cannot be validated using Phase 2 mock services.
-
-Investigate:
-
-- Startup variability.
-- Role-specific bundle sizes.
-- WebView2 memory overhead.
-- Repeated interaction memory growth.
-- Unnecessary background tasks.
-- Unreleased subscriptions.
-- Detached viewer resource cleanup.
-- Delayed WebView2 process shutdown.
-
-Use appropriate final benchmarking and interaction testing.
-
-Do not perform unnecessary repetitive measurements.
-
-The historical 150 MB total memory target remains unresolved.
-
-Do not silently adopt alternative memory budgets.
-
-If a target cannot be achieved:
-
-- Document actual results.
-- Explain identified causes.
-- Document optimization attempts.
-- Recommend evidence-based alternatives.
-- Request approval for any target revision.
-
-Do not artificially manipulate memory measurements.
-
----
-
-# PHASE 2.12 — RELEASE BUILD AND DOCUMENTATION
-
-## 72. Version management
-
-Finalize Phase 2 version:
-
-```text
-0.2.0
-```
-
-Update relevant version locations consistently:
-
-- package.json.
-- Package lockfile where required.
-- Cargo manifests.
-- Tauri configuration.
-- Application About screen.
-- Documentation.
-
-## 73. Final release build
-
-Execute the existing Tauri release build command.
-
-Generate:
-
-- Windows x64 release executable.
-- NSIS EXE installer.
-- MSI installer.
-
-Record:
-
-- Artifact names.
-- Artifact sizes.
-- SHA-256 checksums.
-- Build results.
-- Signing status.
-- WebView2 requirements.
-
-Request approval before installing or uninstalling on the host.
-
-Do not bypass Windows security warnings.
-
-Do not publish unsigned installers.
-
-## 74. Final documentation
-
-Maintain concise progress documentation during implementation.
-
-At Phase 2.12, create or update the required final documentation:
+Create or update only necessary documentation:
 
 ```text
 docs/
-├── PROJECT_BLUEPRINT.md
-├── ARCHITECTURE.md
-├── DEVELOPMENT_ROADMAP.md
-├── PHASE_2_PROGRESS.md
-├── UI_UX_DESIGN.md
-├── DESIGN_SYSTEM.md
-├── ROLE_BASED_ARCHITECTURE.md
-├── PREFERENCES_SCHEMA.md
-├── STATE_MANAGEMENT.md
-├── SERVICE_CONTRACTS.md
-├── MOCK_SERVICE_GUIDE.md
-├── RECORDING_DESIGN.md
-├── CENTRALIZED_LOGGING_DESIGN.md
+├── PHASE_3_REPORT.md
+├── PHASE_4_READINESS.md
+├── CONNECTION_ARCHITECTURE.md
+├── CONTROL_PROTOCOL.md
 ├── SECURITY_DESIGN.md
-├── PERFORMANCE_TARGETS.md
-├── PHASE_2_PERFORMANCE_REPORT.md
-├── PHASE_2_TEST_REPORT.md
-├── PHASE_2_REPORT.md
-├── PHASE_3_READINESS.md
+├── DEVELOPMENT_ROADMAP.md
 └── KNOWN_LIMITATIONS.md
 ```
 
-Reuse existing documentation.
+Document:
 
-Consolidate overlapping documents where practical.
+- Implemented features.
+- Networking architecture.
+- Discovery protocol.
+- Pairing mechanism.
+- Device identity.
+- Credential protection.
+- Control protocol.
+- Native IPC contracts.
+- Actual test results.
+- Remaining limitations.
 
-Do not generate redundant reports.
+Target Phase 3 milestone version: `0.3.0`.
 
-Update README with:
+## 29. Acceptance criteria
 
-- Application overview.
-- Technology stack.
-- Setup instructions.
-- Development commands.
-- Device roles.
-- Current features.
-- Simulation limitations.
-- Build instructions.
-- Future roadmap.
+- [ ] Native networking foundation implemented.
+- [ ] Persistent device identity implemented.
+- [ ] Automatic LAN discovery implemented.
+- [ ] Manual IP connection implemented.
+- [ ] Authenticated encrypted transport implemented.
+- [ ] Secure six-digit pairing implemented.
+- [ ] COM 1 pairing approval implemented.
+- [ ] Trusted-device storage implemented.
+- [ ] Trusted-device revocation implemented.
+- [ ] Native session management implemented.
+- [ ] Versioned control protocol implemented.
+- [ ] Heartbeat implemented.
+- [ ] Automatic reconnection implemented.
+- [ ] Sixty-second reconnect timeout implemented.
+- [ ] COM 1 native connection integration completed.
+- [ ] COM 2 native connection integration completed.
+- [ ] Local authorization boundaries preserved.
+- [ ] Structured error handling implemented.
+- [ ] Relevant frontend and Rust tests passed.
+- [ ] Actual LAN validation completed or explicitly marked pending.
+- [ ] No actual media engines initialized.
+- [ ] Phase 4 readiness assessed.
 
-Capture a small set of actual final application screenshots.
+## 30. Out of scope
 
-## 75. Git completion
+Do not implement:
 
-Requirements:
-
-- Review completed feature changes.
-- Verify repository cleanliness.
-- Perform secret scanning.
-- Preserve existing Git history.
-- Ensure all implementation steps are committed.
-- Verify existing GitHub Actions configuration.
-- Push only to the intended repository and branch.
-- Do not force-push.
-- Do not publish release binaries without approval.
-- Do not merge into main without approval.
-
----
-
-# FINAL ACCEPTANCE CRITERIA
-
-## 76. Application foundation
-
-- [ ] Existing Tauri architecture preserved.
-- [ ] Existing Rust workspace preserved.
-- [ ] Single executable and installer architecture.
-- [ ] Professional design system.
-- [ ] Custom title bar.
-- [ ] System, light and dark themes.
-- [ ] Responsive application layouts.
-
-## 77. Onboarding and preferences
-
-- [ ] First-launch role selection.
-- [ ] COM 1 role.
-- [ ] COM 2 role.
-- [ ] Automatic hostname detection.
-- [ ] Persistent device preferences.
-- [ ] Role persistence.
-- [ ] Role-based lazy loading.
-- [ ] Role change confirmation.
-- [ ] Preference recovery.
-
-## 78. COM 1 client
-
-- [ ] Minimal client interface.
-- [ ] No management sidebar.
-- [ ] Create session workflow.
-- [ ] Pairing approval.
-- [ ] Local screen authorization.
-- [ ] Local audio authorization.
-- [ ] Recording authorization.
-- [ ] Visible sharing status.
-- [ ] Visible recording status.
-- [ ] Incoming viewer access.
-- [ ] Independent stop controls.
-- [ ] Disconnect workflow.
-- [ ] Reconnection presentation.
-
-## 79. COM 2 console
-
-- [ ] Centralized dashboard.
-- [ ] Collapsible sidebar.
-- [ ] Connection management.
-- [ ] Incoming screen preview.
-- [ ] Incoming audio indicator.
-- [ ] Outgoing window preview.
-- [ ] Media management.
-- [ ] Recording management.
-- [ ] Performance dashboard.
-- [ ] Centralized logs.
-- [ ] Advanced settings.
-
-## 80. Connection and viewer
-
-- [ ] Mock device discovery.
-- [ ] Manual IP fallback.
-- [ ] Six-digit pairing.
-- [ ] Pairing expiration.
-- [ ] Trusted-device management UI.
-- [ ] Independent session authorization.
-- [ ] Automatic reconnect simulation.
-- [ ] Sixty-second reconnect timeout.
-- [ ] Embedded viewer.
-- [ ] Detached viewer.
-- [ ] Fullscreen viewer.
-- [ ] Viewer toolbar.
-- [ ] Zoom controls.
-- [ ] Keyboard shortcuts.
-- [ ] Adaptive quality simulation.
-- [ ] Audio playback controls.
-
-## 81. Recording and storage
-
-- [ ] Automatic authorized recording simulation.
-- [ ] Independent stream recording.
-- [ ] Separate MP4 output design.
-- [ ] COM 2-only recording architecture.
-- [ ] Per-session organization.
-- [ ] Viewer-independent recording.
-- [ ] Recording stop controls.
-- [ ] Storage selection.
-- [ ] Two GB minimum free-space handling.
-- [ ] Recording library.
-- [ ] Grid and list views.
-- [ ] External playback action.
-- [ ] Recording recovery simulation.
-
-## 82. Monitoring and settings
-
-- [ ] Application performance metrics.
-- [ ] Aggregate device metrics.
-- [ ] On-demand metric collection.
-- [ ] Local logs on both devices.
-- [ ] Centralized COM 2 log interface.
-- [ ] Thirty-second simulated log synchronization.
-- [ ] Immediate critical-error notifications.
-- [ ] Thirty-day log retention.
-- [ ] Settings Save and Cancel.
-- [ ] Approved device configuration.
-- [ ] Privacy settings.
-- [ ] Developer diagnostics.
-- [ ] Notifications.
-- [ ] Error recovery.
-- [ ] Active-session exit confirmation.
-- [ ] Update notification simulation.
-
-## 83. Final quality and delivery
-
-- [ ] Existing tests preserved.
-- [ ] New feature tests implemented.
-- [ ] Frontend validation passed.
-- [ ] Rust validation passed.
-- [ ] Native desktop validation completed.
-- [ ] Final performance investigation completed.
-- [ ] Security review completed.
-- [ ] Release build completed.
-- [ ] NSIS installer generated.
-- [ ] MSI installer generated.
-- [ ] Documentation completed.
-- [ ] Remaining limitations documented.
-- [ ] Phase 3 readiness assessed.
-
----
-
-# EXECUTION RULES
-
-## 84. Development execution
-
-Follow this cycle for each remaining intermediate step:
-
-```text
-Inspect Existing Implementation
-              |
-Implement Missing Features
-              |
-Run Essential Validation
-              |
-Fix Implementation Errors
-              |
-Commit Changes
-              |
-Update Concise Progress
-              |
-Continue Next Step
-```
-
-Do not spend excessive time producing intermediate reports.
-
-Do not repeat completed implementation.
-
-Do not repeatedly rebuild installers.
-
-Do not perform extended performance tests before Phase 2.11.
-
-Do not stop after each intermediate step unless a genuine blocker requires user input.
-
-## 85. Phase 2 scope boundary
-
-Phase 2 implements:
-
-- Complete desktop UI.
-- Actual local preferences.
-- Actual native window management.
-- Actual supported local diagnostics.
-- Actual supported local desktop integrations.
-- Typed service contracts.
-- Mock connection workflows.
-- Mock media workflows.
-- Mock recording workflows.
-- Mock remote management workflows.
-
-Phase 2 does not implement:
-
-- Actual LAN discovery.
-- Actual encrypted device pairing.
-- Actual network transport.
-- Actual screen capture.
-- Actual audio capture.
-- Actual WebRTC streaming.
-- Actual hardware encoding.
+- Windows Graphics Capture.
+- Actual screen streaming.
+- WASAPI audio capture.
+- WebRTC media transport.
+- Hardware video encoding.
+- Video decoding.
 - Actual MP4 recording.
-- Actual remote log synchronization.
-- Actual remote configuration transport.
 - Actual remote performance collection.
-- Actual update installation.
+- Actual centralized log synchronization.
+- Windows virtual desktop integration.
 - Remote keyboard or mouse control.
 
 These belong to subsequent project phases.
 
-## 86. Final report
+## 31. Final report
 
-After completing Phase 2, provide:
+Provide a concise report containing:
 
-1. Completed development steps.
-2. Features implemented.
-3. Actual versus simulated functionality.
-4. Important files created or modified.
-5. Native IPC commands added.
-6. Frontend and Rust test results.
-7. Native desktop validation results.
-8. Final performance results.
-9. Release artifact information.
-10. Git branch and commit information.
-11. Security findings.
-12. Remaining limitations.
-13. Pending user approvals.
-14. Phase 3 implementation prerequisites.
+- Features completed.
+- Files modified.
+- Dependencies added.
+- Native commands and events added.
+- Security implementation.
+- Actual frontend and Rust test results.
+- Actual two-device connection test results, if performed.
+- Git commit information.
+- Remaining blockers.
+- Implementation decisions.
+- Phase 4 prerequisites.
 
-Select exactly one final status:
+Select exactly one status:
 
 ```text
-READY FOR PHASE 3
-```
-
-```text
+READY FOR PHASE 4
 PARTIALLY READY — ACTION REQUIRED
-```
-
-```text
 BLOCKED — PREREQUISITES REQUIRED
 ```
 
-Do not fabricate results.
+## 32. Final instructions
 
-Do not declare readiness while mandatory validations or required approvals remain unresolved.
+- Continue from the existing repository.
+- Verify Phase 2 prerequisites before implementation.
+- Implement actual LAN connection functionality.
+- Replace only the appropriate mock services.
+- Preserve the existing UI and architecture.
+- Prioritize feature completion.
+- Avoid unnecessary performance benchmarking.
+- Maintain secure authentication and explicit local authorization.
+- Complete all Phase 3 steps sequentially.
+- Stop before Phase 4.
 
-## 87. Final instruction
-
-Continue from the existing DualConnect repository.
-
-Identify completed steps and implement only remaining functionality.
-
-Prioritize feature completion.
-
-Preserve correctness, security, maintainability and lightweight architecture.
-
-Complete Phase 2.3 through Phase 2.10 using essential validation only.
-
-Perform comprehensive testing and optimization once in Phase 2.11.
-
-Perform final release builds and documentation in Phase 2.12.
-
-Do not implement Phase 3.
-
-**Start completing the remaining DualConnect Phase 2 implementation now.**
+**Start DualConnect Phase 3 development now.**
