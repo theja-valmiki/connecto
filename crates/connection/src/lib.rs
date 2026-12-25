@@ -174,4 +174,5 @@ fn manual_requires_local_numeric_destination() {
     assert!(manual("localhost:47921").is_err());
     assert!(manual("127.0.0.1:65536").is_err());
 }
+mod pairing;
 mod transport;
