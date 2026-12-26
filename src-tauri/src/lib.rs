@@ -40,6 +40,8 @@ pub fn run() {
             commands::storage::external_mp4,
             commands::metrics::local_metrics,
             commands::viewer::open_viewer,
+            commands::viewer::current_desktop,
+            commands::viewer::return_viewer,
             commands::viewer::close_viewer,
             commands::preferences::get_preferences,
             commands::preferences::save_preferences,
