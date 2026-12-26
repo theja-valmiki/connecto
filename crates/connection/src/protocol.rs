@@ -76,6 +76,12 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    #[serde(skip)]
+    Preview {
+        session: String,
+        source: u32,
+        reply: tokio::sync::oneshot::Sender<Vec<u8>>,
+    },
     Video {
         session: String,
         command: super::video::Command,
@@ -169,4 +175,23 @@ fn validate_envelope() {
     f.version = 2;
     assert_eq!(f.validate("one", 1, false), Err(Fault::Version));
     assert!(serde_json::from_str::<Body>(r#"{"Request":"keyboard"}"#).is_err());
+}
+
+#[test]
+fn video_direction_is_authenticated() {
+    use super::video::Signal;
+    let mut frame = Frame {
+        version: 1,
+        session: "pair".into(),
+        seq: 3,
+        body: Body::WindowVideo(Signal::Ready { source: 1 }),
+    };
+    assert_eq!(frame.validate("pair", 3, true), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, false).is_ok());
+    frame.body = Body::WindowVideo(Signal::Suspend { source: 1 });
+    assert_eq!(frame.validate("pair", 3, false), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, true).is_ok());
+    frame.body = Body::Video(Signal::Ready { source: 1 });
+    assert_eq!(frame.validate("pair", 3, false), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, true).is_ok());
 }

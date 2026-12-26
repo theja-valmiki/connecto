@@ -77,6 +77,10 @@ impl Session {
                     }
                     Some((source, report)) = reports.recv() => outgoing_video.report(source, report, &self.emit),
                     action = self.actions.recv() => match action {
+                        Some(Action::Preview { session, source, reply }) if session == link.id => {
+                            outgoing_video.preview(source, reply);
+                            None
+                        }
                         Some(Action::Video { session, command }) if session == link.id => {
                             let target = if matches!(command, super::video::Command::Viewer { .. }) {
                                 &mut incoming_video

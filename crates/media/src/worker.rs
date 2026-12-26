@@ -92,7 +92,7 @@ fn serve(
     if stop.stopped() || !notify(Report::Selected(source.label())) {
         return Ok(());
     }
-    let mut active = None;
+    let mut active: Option<Video> = None;
     let mut minimized = false;
     let mut checked = Instant::now();
     while !stop.stopped() {
@@ -111,6 +111,11 @@ fn serve(
         }
         match rx.try_recv() {
             Ok(Work::Select(_)) => return Err(Failure::Cancelled),
+            Ok(Work::Preview(reply)) => {
+                if let Some(v) = &mut active {
+                    v.preview = Some(reply);
+                }
+            }
             Ok(Work::Suspend) => active = None,
             Ok(Work::Offer {
                 ticket,
@@ -152,6 +157,7 @@ struct Video {
     last_frame: Instant,
     last_packet: Instant,
     reported: bool,
+    preview: Option<Box<dyn FnOnce(Vec<u8>) + Send>>,
 }
 impl Video {
     fn new(rtc: Sender, q: Quality) -> Self {
@@ -166,6 +172,7 @@ impl Video {
             last_frame: now,
             last_packet: now,
             reported: false,
+            preview: None,
         }
     }
     fn configure(&mut self, q: Quality) {
@@ -236,6 +243,12 @@ impl Video {
         for sample in self.encoder.samples.drain(..) {
             if stop.stopped() {
                 return Ok(());
+            }
+            if sample.is_keyframe
+                && sample.data.len() <= 4 * 1024 * 1024
+                && let Some(reply) = self.preview.take()
+            {
+                reply(sample.data.clone());
             }
             self.rtc.write(sample.timestamp, sample.data)?;
             self.last_packet = Instant::now();

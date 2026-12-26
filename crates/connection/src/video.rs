@@ -1,4 +1,4 @@
-//! One video plane per authenticated control session.
+//! One video plane per direction in an authenticated control session.
 use super::{
     Fault, Result,
     protocol::{Body, Event},
@@ -17,11 +17,25 @@ use tokio::sync::mpsc::Sender;
 #[allow(missing_docs, reason = "Typed IPC video commands")]
 pub enum Command {
     Pick,
-    Select { source: u32, index: usize },
-    Configure { source: u32, quality: Quality },
-    Start { source: u32 },
+    Select {
+        source: u32,
+        index: usize,
+    },
+    Configure {
+        source: u32,
+        quality: Quality,
+    },
+    Change {
+        source: u32,
+    },
+    Start {
+        source: u32,
+        quality: Option<Quality>,
+    },
     Stop,
-    Viewer { signal: Signal },
+    Viewer {
+        signal: Signal,
+    },
 }
 
 /// Signals are scoped by the authenticated session, source and offer ticket.
@@ -217,6 +231,18 @@ impl Plane {
         }
         notify.then_some(self.body(Signal::Stopped { source }))
     }
+    pub fn preview(&self, source: u32, reply: tokio::sync::oneshot::Sender<Vec<u8>>) {
+        if self.sending
+            && self.window
+            && self.ready()
+            && self.ticket.is_some()
+            && self.source == source
+        {
+            let _ = self.submit(Work::Preview(Box::new(move |bytes| {
+                let _ = reply.send(bytes);
+            })));
+        }
+    }
     fn submit(&self, work: Work) -> Result<()> {
         if self.worker.as_ref().is_some_and(|w| w.submit(work)) {
             Ok(())
@@ -254,9 +280,28 @@ impl Plane {
                 self.quality = quality;
                 Ok(None)
             }
-            Command::Start { source }
+            Command::Change { source }
+                if self.window
+                    && self.sending
+                    && source == self.source
+                    && self.worker.is_some() =>
+            {
+                let stopped = self.stop(emit);
+                if self.command(Command::Pick, emit).is_err() {
+                    emit(Event::CaptureError {
+                        session: self.session.clone(),
+                        error: Failure::Busy,
+                    });
+                }
+                Ok(stopped)
+            }
+            Command::Start { source, quality }
                 if self.sending && self.source == source && self.consent == Consent::Selected =>
             {
+                if self.window {
+                    let q = quality.filter(|q| q.valid()).ok_or(Fault::Denied)?;
+                    self.quality = q;
+                }
                 self.consent = Consent::Ready;
                 let s = Signal::Ready { source };
                 emit(self.event(s.clone()));
@@ -430,7 +475,13 @@ fn viewer_cannot_pick_or_replay_authorization() {
     assert!(plane.command(Command::Pick, &|_| {}).is_err());
     assert!(
         plane
-            .command(Command::Start { source: 1 }, &|_| {})
+            .command(
+                Command::Start {
+                    source: 1,
+                    quality: None
+                },
+                &|_| {}
+            )
             .is_err()
     );
     assert!(plane.receive(Signal::Ready { source: 1 }, &|_| {}).is_ok());
@@ -441,4 +492,43 @@ fn viewer_cannot_pick_or_replay_authorization() {
     );
     assert!(plane.receive(Signal::Ready { source: 1 }, &|_| {}).is_err());
     assert!(!plane.ready());
+}
+
+#[test]
+fn window_consent_is_bound_to_the_selected_generation() {
+    let ip = std::net::Ipv4Addr::LOCALHOST.into();
+    let mut outgoing =
+        Plane::new("pair".into(), true, ip, ip, tokio::sync::mpsc::channel(2).0).window();
+    let mut incoming = Plane::new(
+        "pair".into(),
+        false,
+        ip,
+        ip,
+        tokio::sync::mpsc::channel(2).0,
+    );
+    assert!(
+        incoming
+            .receive(Signal::Ready { source: 1 }, &|_| {})
+            .is_ok()
+    );
+    outgoing.source = 1;
+    let start = |source| Command::Start {
+        source,
+        quality: Some(Quality::default()),
+    };
+    assert!(outgoing.command(start(1), &|_| {}).is_err());
+    outgoing.consent = Consent::Selected;
+    assert!(outgoing.command(start(2), &|_| {}).is_err());
+    assert!(matches!(
+        outgoing.command(start(1), &|_| {}),
+        Ok(Some(Body::WindowVideo(Signal::Ready { source: 1 })))
+    ));
+    assert!(outgoing.command(start(1), &|_| {}).is_err());
+    assert!(matches!(
+        outgoing.stop(&|_| {}),
+        Some(Body::WindowVideo(Signal::Stopped { source: 1 }))
+    ));
+    assert!(incoming.ready());
+    assert!(!outgoing.ready());
+    assert!(outgoing.command(start(1), &|_| {}).is_err());
 }

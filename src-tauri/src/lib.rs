@@ -35,6 +35,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::lan::lan_command,
+            commands::lan::window_preview,
             commands::storage::recording_space,
             commands::storage::external_mp4,
             commands::metrics::local_metrics,

@@ -69,6 +69,8 @@ pub enum Failure {
 }
 /// Messages accepted by the source worker.
 pub enum Work {
+    /// Return at most one already encoded keyframe for an authorized local preview.
+    Preview(Box<dyn FnOnce(Vec<u8>) + Send>),
     /// Index in the session-local choice snapshot.
     Select(usize),
     /// Start or replace a single receive-only peer connection.
