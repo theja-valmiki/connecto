@@ -1,24 +1,13 @@
 import { desktop, id } from "@services/windows";
-import { useState } from "react";
-import {
-  Stack,
-  TextField,
-  Button,
-  FormControlLabel,
-  Switch,
-  MenuItem,
-  Typography,
-} from "@mui/material";
+import { Configuration } from "@components/Management";
+import { Stack, TextField, FormControlLabel, Switch, MenuItem } from "@mui/material";
 import { AppCard } from "@components/common";
 import { Storage } from "../recording";
 import { Trust } from "../connection/NetworkActions";
 import { type Options } from "@services/options";
-import { useSession } from "@services/session";
 import { profilePatch, type profiles } from "@services/media";
 export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) {
   const windows = desktop();
-  const live = useSession((s) => s.phase === "connected");
-  const [status, respond] = useState("Idle");
   function field(k: keyof Options, label: string, choices?: string[]) {
     const value = o[k];
     if (typeof value === "boolean")
@@ -99,26 +88,7 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
       <AppCard>
         <details>
           <summary>Device Configuration</summary>
-          <Typography>COM 2 · Local display defaults above</Typography>
-          <Typography>
-            COM 1 · Simulated display theme {o.remote} · {live ? status : "Disconnected"}
-          </Typography>
-          <Button disabled={!live || status === "Pending"} onClick={() => respond("Pending")}>
-            Request {o.remote === "System" ? "Dark" : "System"} theme
-          </Button>
-          {live && status === "Pending" && (
-            <>
-              <Button
-                onClick={() => {
-                  set({ ...o, remote: o.remote === "System" ? "Dark" : "System" });
-                  respond("Accepted");
-                }}
-              >
-                Simulate COM 1 approval
-              </Button>
-              <Button onClick={() => respond("Rejected")}>Reject</Button>
-            </>
-          )}
+          <Configuration />
         </details>
       </AppCard>
       <AppCard>

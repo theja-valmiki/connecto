@@ -58,7 +58,19 @@ export function saveOptions(o: Options) {
 export function download(name: string, data: unknown) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    name.endsWith(".csv") && Array.isArray(data)
+      ? new Blob(
+          [
+            [
+              "time,device,severity,module,message,id",
+              ...data.map((r) =>
+                [r.time, r.device, r.severity, r.module, r.message, r.id].join(","),
+              ),
+            ].join("\r\n"),
+          ],
+          { type: "text/csv" },
+        )
+      : new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
   a.download = name;
   a.click();

@@ -15,6 +15,9 @@ const empty = () => ({
   record: false,
   recordAudio: false,
   windowRecord: false,
+  metrics: false,
+  logs: false,
+  configuration: false,
 });
 export type Discovery = "Available" | "Unavailable" | "Failure";
 const initial = () => ({

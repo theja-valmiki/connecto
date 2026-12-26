@@ -1,3 +1,5 @@
+import { useLan } from "@services/lan";
+import { management } from "@services/management";
 import { library } from "@services/recordings";
 import { AudioPlayback } from "@components/AudioControls";
 import { useVideo, useOutgoing } from "@services/video";
@@ -15,6 +17,8 @@ export function Dashboard() {
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
+  const lastContact = useLan((v) => v.lastContact);
+  const sync = management((v) => v.sync);
   const connected = s.phase === "connected";
   return (
     <Stack spacing={2.5}>
@@ -42,6 +46,13 @@ export function Dashboard() {
               <SectionHeader>{connected ? s.peer : "No connected device"}</SectionHeader>
               {connected && <Duration since={s.started} />}
             </Stack>
+            {connected && (
+              <Typography variant="body2">
+                Last contact {lastContact ? new Date(lastContact).toLocaleTimeString() : "pending"}{" "}
+                · Diagnostics {s.allowed.logs ? sync : "off"} · Monitoring{" "}
+                {s.allowed.metrics ? "authorized" : "off"}
+              </Typography>
+            )}
             <Preview />
             <AudioPlayback />
             <Typography variant="body2">

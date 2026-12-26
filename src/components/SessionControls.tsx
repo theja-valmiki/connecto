@@ -1,3 +1,4 @@
+import { Approvals } from "./Management";
 import { RecordingStatus } from "./RecordingControls";
 import { AudioStop } from "./AudioControls";
 import { useOutgoing, callVideo } from "@services/video";
@@ -130,6 +131,7 @@ export function SessionStrip() {
     <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
       <strong>LAN · {lan.phase}</strong>
       <RecordingStatus primary={primary} />
+      {primary && lan.phase === "Connected" && <Approvals />}
       {primary && <AudioStop />}
       {video.authorized && (
         <>

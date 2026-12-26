@@ -1,10 +1,11 @@
+import { Access } from "@components/Management";
 import { useState } from "react";
 import { Stack, TextField, MenuItem, Button, Alert, Pagination } from "@mui/material";
 import { AppCard, PageHeader } from "@components/common";
-import { events, retain, log } from "@services/events";
+import { events, retain, database, refreshLogs } from "@services/events";
 import { download } from "@services/options";
 export default function Logs() {
-  const { rows, error, offline } = events();
+  const { rows, error } = events();
   const [filters, set] = useState({ device: "", severity: "", module: "", time: "", search: "" });
   const [asc, sort] = useState(false),
     [page, go] = useState(1),
@@ -25,10 +26,8 @@ export default function Logs() {
     offset = 20 * (Math.min(page, count) - 1);
   return (
     <Stack spacing={2}>
-      <PageHeader
-        title="Logs"
-        description="Local diagnostics and simulated batches · 30 days or 500 events"
-      />
+      <PageHeader title="Logs" description="Authorized diagnostics · 30 days · Latest 500 events" />
+      <Access scope="logs" />
       {error && <Alert severity="error">Local log storage failed</Alert>}
       {msg && <Alert onClose={() => notify("")}>{msg}</Alert>}
       <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
@@ -67,20 +66,32 @@ export default function Logs() {
           );
         })}
         <Button onClick={() => sort(!asc)}>{asc ? "Oldest" : "Newest"} first</Button>
-        <Button onClick={() => events.setState({ rows: retain(rows) })}>Refresh</Button>
+        <Button onClick={() => refreshLogs()}>Refresh</Button>
         <Button onClick={() => download("diagnostics.json", result)}>Export logs</Button>
-        <Button
-          onClick={() => {
-            events.setState({ offline: !offline });
-            log(
-              "Sync",
-              offline ? "Batch sync enabled" : "Sync failed. Local logs retained",
-              offline ? "success" : "critical",
-            );
-          }}
-        >
-          {offline ? "Retry sync" : "Simulate sync failure"}
-        </Button>
+        <Button onClick={() => download("diagnostics.csv", result)}>Export CSV</Button>
+        {[false, true].map((remote) => (
+          <Button
+            key={String(remote)}
+            color="error"
+            onClick={async () => {
+              if (
+                window.confirm(
+                  "Delete all stored " +
+                    (remote ? "COM 1 copies" : "local diagnostics") +
+                    " on this console?",
+                )
+              )
+                try {
+                  await database("Clear", { remote });
+                  await refreshLogs();
+                } catch {
+                  notify("Deletion failed");
+                }
+            }}
+          >
+            Clear {remote ? "COM 1 copies" : "local"}
+          </Button>
+        ))}
       </Stack>
       {!result.length && <Alert severity="info">No matching events</Alert>}
       {result.slice(offset, offset + 20).map((r) => (
@@ -89,7 +100,8 @@ export default function Logs() {
             <summary>
               {r.time} · {r.device} · {r.severity} · {r.module} · {r.message}
             </summary>
-            Session {r.session || "none"} · Event {r.id}
+            {r.received && r.received - Date.parse(r.time) / 1000 > 30 ? "Delayed" : "Diagnostic"} ·
+            Event {r.id}
             <Button
               onClick={() =>
                 navigator.clipboard
