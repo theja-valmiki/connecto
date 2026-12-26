@@ -56,3 +56,7 @@ Local Windows lock, sleep or session detachment cancels LAN jobs. Recovery requi
 ## Phase 8 recording
 
 Only COM 2 main-window commands may open the SQLite catalog or accept binary MP4 data. The recording gate checks role, session, source, independent scope and current token. Losing authorization invalidates queue admission. Grants are ephemeral. The recording library retains historical metadata and plain local media. Select a trusted local directory with appropriate Windows file permissions. No external servers are required. Obtain all necessary participant and organizational approvals before sharing or recording.
+
+## Phase 9 boundaries
+
+Management uses the established encrypted link, with independent session grants and local role checks. Paired identity alone grants no diagnostics. Native code checks the sender, envelope sequence, response ID, payload type, interval and event count. Raw messages never enter the diagnostic transport. Only the main window can request diagnostic storage. The console alone can import remote rows. Storage uses fixed paths and parameterized values. Local files inherit Windows profile protection. See [security review](PHASE_9_SECURITY_REPORT.md).

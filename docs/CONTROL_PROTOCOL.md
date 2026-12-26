@@ -23,3 +23,7 @@ The main window sends session-bound audio actions list, start, stop and viewer t
 ## Phase 8 recording
 
 The authenticated session carries record and recordAudio grants from COM 1 and a windowRecord grant from COM 2. The COM 2 Recording status reports screen, included audio and window activity to COM 1. Status conveys no rights. Local tap requests never deserialize from the network. Both endpoints must use the same app version.
+
+## Phase 9 management frames
+
+Metrics, Logs and Configuration are separate permissions owned by COM 1. Management packets travel inside the existing sequence-checked session envelope. Poll, Ack and Propose originate on COM 2. Sample, Batch, Current and Decision originate on COM 1. The local Cadence action restores the saved limit and has no wire representation. Only one proposal or poll per link is outstanding. Packet schemas reject unknown fields. Invalid scope, stale ID or wrong direction drops a management operation. Malformed outer frames still follow the transport's protocol failure policy.
