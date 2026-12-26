@@ -70,6 +70,8 @@ impl Session {
             started: trust::now(),
             trusted: link.trusted,
         });
+        let mut gate = super::management::Gate::default();
+        let (result, mut samples) = tokio::sync::mpsc::channel(1);
         'control: loop {
             // Keep any partially read frame alive across outbound traffic.
             let frame = read::<_, Frame>(&mut incoming);
@@ -85,7 +87,10 @@ impl Session {
                     }
                     Some((source, report)) = audio_reports.recv() => audio.report(source, report, &self.emit),
                     Some((source, report)) = reports.recv() => outgoing_video.report(source, report, &self.emit),
-                    action = self.actions.recv() => match action {
+                    Some(packet) = samples.recv() => gate.route(true,packet).map(Body::Management),
+action = self.actions.recv() => match action {
+Some(Action::Cadence{session,seconds}) if primary && session==link.id => {gate.cadence(seconds);None}
+                        Some(Action::Manage{session,packet}) if session==link.id => gate.route(primary,packet).map(Body::Management),
                         Some(Action::Tap{session,source,sink}) if !primary && session==link.id => {outgoing_video.tap(source,sink);None}
                         Some(Action::Recording{session,screen,audio,window}) if !primary && session==link.id=>Some(Body::Recording(screen,audio,window)),
                         Some(Action::Audio {session,command}) if session == audio.session => audio.command(command,&self.emit),
@@ -124,7 +129,7 @@ impl Session {
                                 && let Some(stop) = outgoing_video.stop(&self.emit) {
                                 Some(stop)
                             } else {
-                                (self.emit)(Event::Permission { permission: p, allow });
+                                gate.grant(p,allow); (self.emit)(Event::Permission { permission: p, allow });
                                 Some(Body::Grant(p, allow, requests.remove(&p)))
                             }
                         }
@@ -159,18 +164,29 @@ impl Session {
                             }
                             Body::Recording(screen,audio,window) if primary=>{(self.emit)(Event::Recording{screen,audio,window});None}
                             Body::Ping => Some(Body::Pong(rx)),
-                            Body::Pong(seq) if unanswered.pop_front() == Some(seq) => { last = Instant::now(); None }
+                            Body::Pong(seq) if unanswered.pop_front() == Some(seq) => { last = Instant::now();(self.emit)(Event::Heartbeat{link:link.id.clone()}); None }
                             Body::Request(p) if requests.insert(p, rx).is_none() => {
                                 (self.emit)(Event::Requested { permission: p });
                                 None
                             }
                             Body::Grant(p, allow, reply) => {
                                 if let Some(n) = reply && pending.remove(&p) != Some(n) { return Err(Fault::Protocol); }
-                                (self.emit)(Event::Permission { permission: p, allow });
+                                gate.grant(p,allow); (self.emit)(Event::Permission { permission: p, allow });
                                 None
                             }
                             Body::Disconnect => break 'control,
-                            Body::ConfigurationRequest(_) => Some(Body::Error),
+                            Body::Management(packet) => {
+use super::management::{Packet,sample};
+match gate.route(!primary,packet) {
+Some(Packet::Poll{id}) => {
+let sender=result.clone();
+tokio::task::spawn_blocking(move || {let _ = sender.try_send(Packet::Sample{id,data:sample().ok()});});
+},
+Some(packet)=>(self.emit)(Event::Management{link:link.id.clone(),packet}),
+None=>{}
+}
+None
+},
                             Body::Error => None,
                             _ => return Err(Fault::Protocol),
                         }

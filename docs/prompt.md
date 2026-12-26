@@ -1,21 +1,20 @@
-# DualConnect — Phase 8: Automatic Recording, Storage Management & Crash Recovery
+# DualConnect — Phase 9: Centralized Device Management, Performance Monitoring, Log Synchronization & Security Hardening
 
 ## 1. Objective
 
-- Act as a Senior Rust Developer, Windows Media Engineer, WebRTC Engineer, Database Architect and React TypeScript Developer.
+- Act as a Senior Rust Developer, Windows Native Application Engineer, System Architect, Security Engineer and React TypeScript Developer.
 - Continue development of the existing DualConnect application.
-- Implement automatic recording on COM 2 after explicit session-specific recording authorization.
-- Record the incoming COM 1 screen and authorized audio.
-- Record the outgoing COM 2 application window.
-- Generate separate MP4 files for both streams.
-- Implement per-session recording management.
-- Implement local storage management.
-- Implement automatic recording recovery after unexpected interruptions.
-- Replace Phase 2 mock recording services with actual native implementations.
-- Keep all recording processing and storage on COM 2.
+- Implement actual centralized device management on COM 2.
+- Implement actual remote performance monitoring.
+- Implement centralized diagnostic log synchronization.
+- Implement approved remote device configuration.
+- Strengthen existing security architecture.
+- Improve connection and media reliability.
+- Optimize application resource consumption.
+- Replace all remaining relevant mock services with actual implementations.
 - Preserve the lightweight COM 1 architecture.
-- Follow the feature-first development approach.
-- Do not implement Phase 9 or subsequent phases.
+- Preserve all functionality implemented during Phases 1–8.
+- Prepare the application for Phase 10 production validation and release.
 
 ## 2. GitHub repository
 
@@ -26,19 +25,19 @@ Branch strategy:
 ```text
 main
 develop
-feature/phase-8-recording-storage
+feature/phase-9-centralized-management
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 7 implementation.
-- Continue from the verified Phase 7 integration commit.
+- Verify Phase 8 implementation.
+- Continue from the verified Phase 8 integration commit.
 - Preserve existing Git history and MIT license.
 - Preserve unrelated user changes.
 - Commit completed features separately.
 - Do not force-push.
-- Do not publish installers or releases without approval.
+- Do not publish production installers or releases without approval.
 
 ## 3. Existing implementation review
 
@@ -47,1402 +46,1845 @@ Review the existing source code and available documentation:
 ```text
 docs/PROJECT_BLUEPRINT.md
 docs/ARCHITECTURE.md
-docs/PHASE_7_REPORT.md
-docs/PHASE_8_READINESS.md
-docs/MEDIA_PIPELINE.md
-docs/WEBRTC_ARCHITECTURE.md
-docs/AUDIO_CAPTURE_ARCHITECTURE.md
+docs/PHASE_8_REPORT.md
+docs/PHASE_9_READINESS.md
+docs/CONNECTION_ARCHITECTURE.md
 docs/BIDIRECTIONAL_MEDIA_ARCHITECTURE.md
+docs/AUDIO_CAPTURE_ARCHITECTURE.md
+docs/RECORDING_ARCHITECTURE.md
+docs/RECORDING_RECOVERY.md
+docs/DATABASE_SCHEMA.md
+docs/CONTROL_PROTOCOL.md
 docs/SECURITY_DESIGN.md
 docs/KNOWN_LIMITATIONS.md
 ```
 
 Verify:
 
+- Role-based initialization.
 - Authenticated LAN connection.
-- COM 1 screen streaming.
+- Secure pairing.
+- Trusted-device management.
+- Bidirectional video streaming.
 - COM 1 audio streaming.
-- COM 2 application window streaming.
-- Bidirectional WebRTC media transport.
-- Existing video encoding.
-- Existing Opus audio encoding.
-- Audio and video synchronization.
-- Independent media lifecycle management.
-- Local media authorization.
-- Viewer lifecycle.
 - Windows desktop integration.
-- Existing recording UI and mock services.
-- Network interruption and recovery.
+- Fullscreen and detached viewers.
+- Automatic authorized recording.
+- Separate MP4 generation.
+- SQLite recording metadata.
+- Storage management.
+- Recording recovery.
+- Existing diagnostics.
+- Existing Performance and Logs pages.
+- Existing device configuration services.
+- Existing update-check implementation.
 
-Reuse completed implementations.
+Identify incomplete implementations, mock services, architectural inconsistencies and unresolved errors.
 
-Resolve essential prerequisites before implementing actual recording.
+Resolve essential prerequisites before proceeding.
 
 ## 4. Technology stack
 
 Preserve the existing stack.
 
-| Layer                 | Technology                                                       |
-| --------------------- | ---------------------------------------------------------------- |
-| Desktop framework     | Tauri 2                                                          |
-| Frontend              | React + TypeScript                                               |
-| UI                    | Material UI                                                      |
-| State management      | Zustand                                                          |
-| Native backend        | Rust                                                             |
-| Async runtime         | Tokio                                                            |
-| Windows APIs          | windows-rs                                                       |
-| Video codec           | H.264                                                            |
-| Recording audio codec | AAC                                                              |
-| Recording container   | MP4                                                              |
-| Media transport       | Existing WebRTC implementation                                   |
-| Media processing      | Windows Media Foundation or compatible maintained implementation |
-| Recording metadata    | SQLite                                                           |
-| Session metadata      | JSON                                                             |
-| Storage               | COM 2 local filesystem                                           |
-| Diagnostics           | Existing tracing infrastructure                                  |
+| Layer                  | Technology                                 |
+| ---------------------- | ------------------------------------------ |
+| Desktop framework      | Tauri 2                                    |
+| Frontend               | React + TypeScript                         |
+| UI                     | Material UI                                |
+| State management       | Zustand                                    |
+| Native backend         | Rust                                       |
+| Async runtime          | Tokio                                      |
+| Windows APIs           | windows-rs                                 |
+| System monitoring      | Windows performance APIs                   |
+| Application monitoring | Native process metrics                     |
+| GPU monitoring         | Supported Windows GPU performance counters |
+| Logging                | tracing + tracing-appender                 |
+| Metadata storage       | SQLite                                     |
+| Preferences            | Versioned local JSON                       |
+| Credential protection  | Windows DPAPI                              |
+| Control communication  | Existing authenticated encrypted transport |
+| Media transport        | Existing WebRTC implementation             |
+| Updates                | Tauri Updater + GitHub Releases            |
 
-Evaluate maintained libraries for MP4 multiplexing, fragmented MP4, audio transcoding and recovery.
+Evaluate maintained libraries only where existing implementations are insufficient.
 
-Review dependency licenses before introducing additional media libraries.
+Do not introduce unnecessary monitoring agents, external services, cloud infrastructure or additional Node.js processes.
 
-Do not introduce cloud storage, external recording servers or unnecessary Node.js processes.
+## 5. Phase 9 development roadmap
 
-## 5. Phase 8 development roadmap
-
-| Step | Feature                                   |
-| ---- | ----------------------------------------- |
-| 8.1  | Native recording foundation               |
-| 8.2  | Recording authorization                   |
-| 8.3  | Automatic recording coordinator           |
-| 8.4  | COM 1 incoming video and audio recording  |
-| 8.5  | COM 2 outgoing window recording           |
-| 8.6  | MP4 multiplexing and finalization         |
-| 8.7  | Session storage and SQLite metadata       |
-| 8.8  | Storage management and disk protection    |
-| 8.9  | Recording interruption and crash recovery |
-| 8.10 | Recording library and playback            |
-| 8.11 | UI integration and resource cleanup       |
-| 8.12 | Functional validation and closure         |
+| Step | Feature                                |
+| ---- | -------------------------------------- |
+| 9.1  | Centralized management foundation      |
+| 9.2  | Device information and health          |
+| 9.3  | Local performance monitoring           |
+| 9.4  | Remote performance monitoring          |
+| 9.5  | Centralized performance dashboard      |
+| 9.6  | Structured diagnostic logging          |
+| 9.7  | Remote log synchronization             |
+| 9.8  | Centralized device configuration       |
+| 9.9  | Security hardening                     |
+| 9.10 | Connection and media reliability       |
+| 9.11 | Application performance optimization   |
+| 9.12 | Update management and final validation |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Recording architecture
+## 6. Centralized management architecture
 
 ```text
-COM 1
-  |
-  ├── Authorized Screen Capture
-  |           |
-  |       H.264 Encoder
-  |           |
-  └── Authorized Audio Capture
-              |
-          Opus Encoder
-              |
-       Encrypted WebRTC
-              |
-              v
-COM 2
-  |
-  ├── Incoming COM 1 Media
-  |           |
-  |           ├── Live Video Viewer
-  |           ├── Live Audio Playback
-  |           └── Authorized Recording Pipeline
-  |                       |
-  |                  COM1_Screen.mp4
-  |
-  └── Authorized COM 2 Window Capture
-              |
-          H.264 Encoder
-              |
-              ├── WebRTC Transmission to COM 1
-              └── Authorized Recording Pipeline
-                          |
-                     COM2_Window.mp4
+COM 1 — Primary Client
+          |
+          ├── Connection Management
+          ├── Screen Capture
+          ├── Audio Capture
+          ├── Incoming Video Viewer
+          ├── Local Performance Collector
+          ├── Local Diagnostic Logs
+          └── Local Authorization Controls
+                         |
+                         |
+             Authenticated LAN Connection
+                         |
+          ┌──────────────┴──────────────┐
+          |                             |
+     Media Transport              Control Transport
+          |                             |
+          |                       Device Information
+          |                       Performance Metrics
+          |                       Diagnostic Logs
+          |                       Approved Configuration
+          |                             |
+          └──────────────┬──────────────┘
+                         |
+COM 2 — Management Console
+          |
+          ├── Dashboard
+          ├── Connection
+          ├── Media
+          ├── Recordings
+          ├── Performance
+          ├── Logs
+          └── Settings
 ```
 
 Requirements:
 
-- All recording processing occurs on COM 2.
-- All recording files are stored on COM 2.
-- COM 1 does not initialize a recording engine.
-- COM 1 does not generate recording files.
-- Reuse existing encoded video streams where compatible.
-- Avoid duplicate screen capture.
-- Avoid duplicate video encoding.
-- Keep recording independent from viewer playback.
-- Maintain separate recording pipelines for both video directions.
-- Do not transmit recordings to external services.
+- COM 2 remains the centralized management console.
+- COM 1 remains the lightweight primary client.
+- Both devices retain local diagnostic logs.
+- COM 2 receives authorized diagnostic information from COM 1.
+- COM 2 manages approved device configuration.
+- All remote management remains restricted to DualConnect functionality.
+- COM 1 retains control over its local permissions.
+- No unrestricted remote system administration.
+- No cloud infrastructure.
 
-## 7. Phase 8.1 — Native recording foundation
+## 7. Phase 9.1 — Centralized management foundation
 
-Implement the recording infrastructure inside the existing recording crate.
+Implement a native management service using the existing authenticated control channel.
+
+Responsibilities:
+
+- Device information.
+- Device health.
+- Performance monitoring.
+- Diagnostic log synchronization.
+- Approved device configuration.
+- Media statistics.
+- Connection statistics.
+- Management request lifecycle.
+- Capability negotiation.
 
 Requirements:
 
-- Initialize recording modules only on COM 2.
-- Initialize recording only when required.
-- Support independent recording pipelines.
-- Support asynchronous file writing.
-- Support bounded media queues.
+- Use strongly typed management requests.
+- Use session-scoped authorization.
+- Validate authenticated peer identity.
+- Validate sender role.
+- Validate management capabilities.
+- Use bounded request queues.
+- Use request timeouts.
 - Support cancellation.
-- Support recording finalization.
-- Support interrupted recording recovery.
-- Preserve media timestamps.
-- Implement structured recording errors.
-- Avoid blocking the UI thread.
-- Avoid transferring raw video or audio through JSON IPC.
+- Prevent duplicate requests.
+- Maintain request correlation.
+- Keep management communication independent from media transport.
+- Prevent management traffic from delaying critical control messages.
 
-Suggested recording states:
+Do not introduce a separate unrestricted remote management server.
 
-```typescript
-type RecordingStatus =
-  | "unavailable"
-  | "not-authorized"
-  | "waiting-for-stream"
-  | "initializing"
-  | "recording"
-  | "interrupted"
-  | "recovering"
-  | "finalizing"
-  | "completed"
-  | "stopped"
-  | "failed";
-```
+## 8. Phase 9.2 — Device information
 
-Rust must remain authoritative for actual recording state.
+Implement actual local device information collection.
 
-## 8. Phase 8.2 — Recording authorization
-
-Recording authorization must remain independent from screen-sharing and audio-sharing authorization.
-
-Supported permissions:
-
-- Record COM 1 screen on COM 2.
-- Include authorized COM 1 audio in the recording.
-- Record COM 2 outgoing application window.
-
-Requirements:
-
-- Require explicit session-specific recording consent.
-- Default recording authorization to denied.
-- Clearly identify the recording destination as COM 2.
-- Explain that recording files remain on COM 2.
-- Allow COM 1 to approve or reject recording of its shared content.
-- Require local COM 2 authorization for recording its outgoing window.
-- Display visible recording indicators on both devices.
-- Keep Stop Recording accessible.
-- Support independent authorization revocation.
-- Do not persist recording consent across sessions or restarts.
-- Do not treat trusted-device status as recording consent.
-- Do not treat media-sharing consent as recording consent.
-- Do not allow COM 2 to override COM 1 recording permissions.
-
-For meetings, conversations and third-party content, require appropriate participant permission and compliance with applicable organizational policies.
-
-## 9. Recording authorization dialog
-
-Suggested COM 1 dialog:
-
-```text
-Allow Session Recording?
-
-Connected device: COMPANION-PC
-
-COM 2 is requesting permission to save authorized
-shared content locally.
-
-[ ] Allow recording of my shared screen
-[ ] Allow recording of my shared audio
-
-Recording files will be stored on COM 2.
-You can stop recording at any time.
-
-[ Deny ]                  [ Allow Selected ]
-```
-
-Requirements:
-
-- Permissions unchecked by default.
-- Display the authenticated requesting device.
-- Explain what will be recorded.
-- Explain where recordings will be stored.
-- Support separate screen and audio decisions.
-- Allow rejection without disconnecting the session.
-- Do not start recording until authorization is valid.
-
-## 10. Phase 8.3 — Automatic recording coordinator
-
-Implement automatic recording after valid authorization.
-
-Recording start conditions:
-
-```text
-Authenticated Session
-          +
-Explicit Recording Authorization
-          +
-Authorized Media Stream Available
-          +
-Storage Validation Successful
-          =
-Automatic Recording Start
-```
-
-Requirements:
-
-- Automatically start each authorized recording pipeline independently.
-- Do not require repeated manual Start Recording actions after session consent.
-- Start COM 1 recording when its authorized video becomes available.
-- Include COM 1 audio only when separate audio-recording authorization is valid.
-- Start COM 2 window recording when its authorized outgoing stream becomes available.
-- Do not wait for both streams before starting either recording.
-- Prevent duplicate recording initialization.
-- Prevent duplicate files for the same recording pipeline.
-- Display actual recording status.
-- Allow recording to be stopped independently.
-- Require fresh authorization after explicit recording revocation.
-
-Persist the automatic-recording preference, but never persist session consent.
-
-## 11. Independent recording states
-
-Maintain separate recording states.
+Suggested model:
 
 ```typescript
-interface SessionRecordingState {
-  sessionId: string;
-  com1Recording: {
-    status: RecordingStatus;
-    videoAuthorized: boolean;
-    audioAuthorized: boolean;
-    durationMs: number;
-    bytesWritten: number;
-  };
-  com2Recording: {
-    status: RecordingStatus;
-    videoAuthorized: boolean;
-    durationMs: number;
-    bytesWritten: number;
-  };
+interface DeviceInformation {
+  deviceId: string;
+  deviceName: string;
+  role: "COM1" | "COM2";
+  appVersion: string;
+  protocolVersion: string;
+  osName: string;
+  osVersion: string;
+  osBuild: string;
+  architecture: string;
+  processorName: string;
+  logicalProcessorCount: number;
+  totalMemoryBytes: number;
+  gpuNames: string[];
+  hardwareEncodingSupported: boolean;
+  hardwareDecodingSupported: boolean;
 }
 ```
 
 Requirements:
 
-- COM 1 recording can start independently.
-- COM 2 recording can start independently.
-- COM 1 audio can be added only when authorized.
-- One recording failure must not terminate the other.
-- Recording failure must not terminate healthy live media streams.
-- Stopping recording must not automatically stop screen sharing.
-- Stopping screen sharing must stop recording of that source.
-- Disconnecting the session must finalize both active recordings.
-
-## 12. Phase 8.4 — COM 1 incoming media recording
-
-Implement recording of incoming authorized COM 1 media on COM 2.
-
-Preferred pipeline:
-
-```text
-Incoming WebRTC Video
-          |
-          v
-Depacketized Encoded Video
-          |
-          v
-H.264 Recording Track
-          |
-          ├───────────────┐
-          |               |
-Incoming WebRTC Audio     |
-          |               |
-      Opus Decode         |
-          |               |
-       AAC Encode         |
-          |               |
-          v               v
-          MP4 Multiplexer
-                 |
-          COM1_Screen.mp4
-```
-
-Requirements:
-
-- Reuse incoming encoded H.264 video where compatible.
-- Avoid decoding and re-encoding video unnecessarily.
-- Preserve video presentation timestamps.
-- Preserve authorized audio timestamps.
-- Convert Opus to AAC where necessary for MP4 compatibility.
-- Maintain audio and video synchronization.
-- Support video-only recording when audio is unavailable or unauthorized.
-- Handle audio starting after video recording starts.
-- Handle audio stopping before video recording stops.
-- Handle video keyframes.
-- Handle packet loss.
-- Handle media interruptions.
-- Preserve valid recording segments.
-
-Do not capture COM 2's global system audio as a substitute for incoming COM 1 audio.
-
-## 13. Phase 8.5 — COM 2 outgoing window recording
-
-Implement recording of the authorized outgoing COM 2 application window.
-
-Preferred pipeline:
-
-```text
-Existing COM 2 Window Capture
-              |
-        Existing Encoder
-              |
-              ├── WebRTC Transmission
-              |
-              └── Recording Multiplexer
-                          |
-                   COM2_Window.mp4
-```
-
-Requirements:
-
-- Reuse the existing authorized capture pipeline.
-- Reuse the existing encoded video where compatible.
-- Avoid creating a second capture session.
-- Avoid creating a second encoder unnecessarily.
-- Record only the selected authorized application window.
-- Preserve source aspect ratio.
-- Preserve timestamps.
-- Handle window resizing.
-- Handle source closure.
-- Handle stream interruptions.
-- Support independent recording finalization.
-
-Do not capture the entire COM 2 desktop.
-
-Do not add COM 2 audio or microphone capture.
-
-## 14. Default recording configuration
-
-| Setting                 | Default                       |
-| ----------------------- | ----------------------------- |
-| Container               | MP4                           |
-| Video codec             | H.264                         |
-| Audio codec             | AAC                           |
-| Audio sample rate       | 48 kHz where supported        |
-| Audio bitrate           | 128 kbps initial target       |
-| Video resolution        | Effective stream resolution   |
-| Frame rate              | Effective stream frame rate   |
-| Quality profile         | Balanced                      |
-| Recording mode          | Automatic after authorization |
-| Segmentation            | Per session                   |
-| Recording location      | COM 2                         |
-| Retention               | Until manually deleted        |
-| Playback                | External Windows media player |
-| Minimum free disk space | 2 GB                          |
-
-Do not unnecessarily upscale or re-encode incoming video.
-
-Treat codec settings as compatible engineering defaults rather than verified hardware capabilities.
-
-## 15. Phase 8.6 — MP4 multiplexing
-
-Implement standards-compatible MP4 file generation.
-
-Requirements:
-
-- Generate valid H.264 video tracks.
-- Generate compatible AAC audio tracks where authorized.
-- Preserve presentation and decoding timestamps.
-- Handle codec initialization data.
-- Handle keyframe boundaries.
-- Handle video resolution changes.
-- Handle audio format changes.
-- Maintain audio and video synchronization.
-- Support recording interruption boundaries.
-- Finalize valid playable files.
-- Handle incomplete file writes.
-- Avoid loading entire recordings into memory.
-
-Prefer fragmented MP4 or recoverable internal recording segments during active recording.
-
-Produce finalized MP4 files for normal external playback.
-
-If format changes require segment boundaries or controlled transcoding, document and implement the compatible approach.
-
-Do not concatenate incompatible MP4 files blindly.
-
-## 16. Per-session recording segmentation
-
-The final recording output must contain separate files for each session.
-
-```text
-Documents/
-└── DualConnect/
-    └── Recordings/
-        └── YYYY-MM-DD/
-            └── Session_0001/
-                ├── COM1_Screen.mp4
-                ├── COM2_Window.mp4
-                └── session.json
-```
-
-Requirements:
-
-- Create a unique session directory.
-- Prevent directory-name collisions.
-- Create recording files only for authorized available streams.
-- Do not create empty placeholder MP4 files.
-- Keep separate final files for both video directions.
-- Support internal recoverable segments during recording.
-- Preserve interruption information.
-- Finalize available recordings independently.
-- Clean up temporary segments only after successful finalization.
-- Preserve recoverable data when finalization fails.
-
-Use unique session identifiers internally rather than relying solely on sequential folder names.
-
-## 17. Internal recovery storage
-
-Suggested temporary structure:
-
-```text
-Session_0001/
-├── .recovery/
-│   ├── manifest.json
-│   ├── com1/
-│   │   ├── segment_000001
-│   │   └── segment_000002
-│   └── com2/
-│       ├── segment_000001
-│       └── segment_000002
-├── COM1_Screen.mp4
-├── COM2_Window.mp4
-└── session.json
-```
-
-Adapt file extensions and segment structure to the selected recording implementation.
-
-Requirements:
-
-- Use recoverable media fragments.
-- Persist recovery metadata safely.
-- Maintain segment ordering.
-- Preserve timestamps.
-- Track completed segments.
-- Track incomplete segments.
-- Use atomic metadata updates where practical.
-- Prevent accidental overwrites.
-- Do not delete the only recoverable recording data.
-- Remove temporary files only after successful validation and finalization.
-
-Internal recovery segments are not separate user-facing recordings.
-
-## 18. Phase 8.7 — SQLite recording metadata
-
-Implement local recording metadata storage on COM 2 using SQLite.
-
-Suggested tables:
-
-```text
-recording_sessions
-recording_files
-recording_segments
-recording_interruptions
-recording_authorizations
-```
-
-### recording_sessions
-
-- Session ID.
-- COM 1 device ID.
-- COM 2 device ID.
-- Device display names.
-- Session start time.
-- Session end time.
-- Recording status.
-- Session directory.
-- Total recording size.
-- Recovery status.
-
-### recording_files
-
-- Recording ID.
-- Session ID.
-- Stream direction.
-- File path.
-- File size.
-- Duration.
-- Video codec.
-- Audio codec where applicable.
-- Resolution.
-- Frame rate.
-- Recording status.
-- Creation timestamp.
-- Finalization timestamp.
-
-### recording_segments
-
-- Segment ID.
-- Recording ID.
-- Sequence number.
-- Segment path.
-- Start timestamp.
-- End timestamp.
-- Completion status.
-
-### recording_interruptions
-
-- Interruption ID.
-- Recording ID.
-- Start timestamp.
-- End timestamp.
-- Interruption reason.
-
-### recording_authorizations
-
-- Session ID.
-- Authorized recording scope.
-- Authorizing device.
-- Authorization timestamp.
-- Revocation timestamp where applicable.
-
-Authorization records are historical audit metadata only.
-
-Never restore active recording permission from these records.
-
-Requirements:
-
-- Use versioned database migrations.
-- Use parameterized queries.
-- Use transactions.
-- Maintain referential integrity.
-- Handle database initialization failures.
-- Handle corrupted metadata safely.
-- Avoid storing raw media in SQLite.
-- Avoid storing pairing credentials.
-- Keep SQLite recording initialization exclusive to COM 2.
-
-## 19. Session metadata
-
-Generate a `session.json` file for each recording session.
-
-Suggested structure:
-
-```json
-{
-  "schemaVersion": 1,
-  "sessionId": "unique-session-id",
-  "startedAt": "ISO-8601",
-  "endedAt": "ISO-8601",
-  "devices": {
-    "com1": {
-      "deviceId": "device-id",
-      "deviceName": "PRIMARY-PC"
-    },
-    "com2": {
-      "deviceId": "device-id",
-      "deviceName": "COMPANION-PC"
-    }
-  },
-  "recordings": [
-    {
-      "direction": "COM1_TO_COM2",
-      "fileName": "COM1_Screen.mp4",
-      "durationMs": 0,
-      "sizeBytes": 0,
-      "videoCodec": "H264",
-      "audioCodec": "AAC",
-      "status": "completed"
-    },
-    {
-      "direction": "COM2_TO_COM1",
-      "fileName": "COM2_Window.mp4",
-      "durationMs": 0,
-      "sizeBytes": 0,
-      "videoCodec": "H264",
-      "audioCodec": null,
-      "status": "completed"
-    }
-  ],
-  "interruptions": [],
-  "recoveryStatus": "not-required"
-}
-```
-
-Populate metadata using actual recording results.
-
-Do not create metadata entries for nonexistent files.
-
-Do not include credentials, pairing codes or captured content.
-
-## 20. Phase 8.8 — Storage location management
-
-Default recording location:
-
-```text
-Documents/DualConnect/Recordings
-```
-
-Resolve the actual Windows Documents known-folder location instead of hardcoding a username or drive.
-
-Requirements:
-
-- Support the default recording directory.
-- Support a custom recording directory.
-- Use a native folder picker.
-- Validate directory existence.
-- Validate write permissions.
-- Validate available disk space.
-- Handle unavailable drives.
-- Handle disconnected external storage.
-- Handle invalid paths.
-- Display the current recording location.
-- Persist the approved storage location.
-
-Storage location changes apply to the next recording session.
-
-Do not move an active recording automatically.
-
-Do not enable cloud-synchronized storage automatically.
-
-## 21. Disk space protection
-
-Minimum free disk space: 2 GB.
-
-Requirements:
-
-- Check available disk space before recording starts.
-- Check disk space during active recording at a reasonable interval.
-- Prevent new recording initialization when insufficient space is available.
-- Reserve enough space for safe finalization.
-- Account for temporary recovery segments.
-- Account for both simultaneous recording pipelines.
-- Display low-storage warnings.
-- Stop and finalize affected recordings safely before storage is exhausted.
-- Preserve healthy live streaming when recording stops.
-- Do not automatically delete previous recordings.
-- Do not automatically delete unrelated files.
-
-Treat 2 GB as a minimum safety threshold, not a guarantee that every recording can be finalized.
-
-## 22. Storage usage information
-
-Display actual storage information on COM 2.
-
-- Total drive capacity.
-- Available disk space.
-- Recording storage usage.
-- Current session size.
-- COM 1 recording size.
-- COM 2 recording size.
-- Estimated remaining recording time.
-
-Calculate estimated recording time using available storage and actual or configured aggregate recording bitrate.
-
-Example:
-
-| Recording configuration | Approximate size per hour |
-| ----------------------- | ------------------------: |
-| One video at 3 Mbps     |                   1.35 GB |
-| Audio at 128 kbps       |                   57.6 MB |
-| Two videos plus audio   |                   2.76 GB |
-
-These are approximate decimal storage estimates excluding container overhead, temporary files and bitrate variation.
-
-Do not display estimates as guaranteed final file sizes.
-
-## 23. Recording and viewer independence
-
-Recording must remain independent from viewer playback.
-
-| Action                      | Expected behavior                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| Pause COM 2 viewer          | Authorized recording continues                                                    |
-| Mute COM 2 playback         | Authorized audio recording continues                                              |
-| Close COM 2 viewer          | Authorized recording continues                                                    |
-| Minimize COM 2              | Authorized recording continues                                                    |
-| Close COM 1 incoming viewer | Authorized COM 2 recording continues where its outgoing stream remains authorized |
-| Stop COM 1 screen sharing   | Stop recording COM 1 video                                                        |
-| Stop COM 1 audio sharing    | Stop recording COM 1 audio                                                        |
-| Stop COM 2 window sharing   | Stop recording COM 2 window                                                       |
-| Revoke recording permission | Stop affected recording                                                           |
-| Disconnect                  | Finalize active recordings                                                        |
-| Exit application            | Finalize active recordings                                                        |
-
-Requirements:
-
-- Maintain recording as an independent authorized media consumer.
-- Do not stop media delivery solely because the viewer closes when an authorized recording consumer remains.
-- Preserve visible recording indicators.
-- Keep local recording stop controls accessible.
-- Never continue recording after authorization revocation.
-
-## 24. Phase 8.9 — Recording interruption handling
-
-Handle:
-
-- Temporary network interruption.
-- Media transport interruption.
-- Encoder failure.
-- Capture source closure.
-- Audio endpoint disconnection.
-- Graphics device loss.
-- Computer sleep.
-- Windows session lock.
-- Storage interruption.
-- Unexpected application termination.
-
-Requirements:
-
-- Preserve completed recording segments.
-- Mark interruption timestamps.
-- Finalize the current recoverable segment where possible.
-- Display interrupted recording status.
-- Preserve valid recording metadata.
-- Attempt recovery after authorized media resumes.
-- Preserve the existing 60-second reconnection policy.
-- Revalidate recording and media authorization.
-- Resume only authorized recording.
-- Require fresh authorization when necessary.
-- Do not record content during unauthorized periods.
-- Do not fabricate missing video or audio.
-- Document gaps in session metadata.
-
-## 25. Automatic crash recovery
-
-Implement automatic recovery attempts on COM 2 application startup.
-
-Recovery workflow:
-
-```text
-COM 2 Application Launch
-           |
-           v
-Detect Incomplete Recording Sessions
-           |
-           v
-Validate Recovery Metadata
-           |
-           v
-Inspect Available Media Segments
-           |
-           v
-Recover Valid Recording Data
-           |
-           v
-Finalize Playable MP4 Where Possible
-           |
-           v
-Update SQLite and Session Metadata
-           |
-           v
-Display Recovery Result
-```
-
-Requirements:
-
-- Detect unfinished recording sessions.
-- Detect incomplete recording files.
-- Detect recoverable media segments.
-- Validate segment ordering and compatibility.
-- Recover valid available media.
-- Attempt finalization automatically.
-- Preserve original recoverable data until success is verified.
-- Mark partially recovered recordings accurately.
-- Report unrecoverable recording failures.
-- Avoid overwriting completed recordings.
-- Avoid repeated recovery loops.
-- Support retry where appropriate.
-
-Crash recovery must recover previously authorized recorded data only.
-
-Do not restart live capture or recording automatically after application restart.
-
-Fresh session authorization is required for new recording activity.
-
-## 26. Recording finalization
-
-Implement safe recording finalization.
-
-Triggers:
-
-- User stops recording.
-- Recording authorization revoked.
-- Media authorization revoked.
-- Shared source closes.
-- Session disconnects.
-- Application exits.
-- Disk-space threshold reached.
-- Unrecoverable media error.
-
-Requirements:
-
-- Stop accepting new media samples.
-- Drain valid queued samples.
-- Finalize remaining valid fragments.
-- Finalize MP4 metadata.
-- Validate resulting file structure.
-- Update recording duration.
-- Update recording size.
-- Update SQLite metadata.
-- Update `session.json`.
-- Mark recording completed or partially recovered.
-- Release recording resources.
-- Preserve recoverable segments if finalization fails.
-
-Do not present a recording as completed before successful finalization.
-
-## 27. Phase 8.10 — Recording library
-
-Implement the actual recording library on COM 2.
-
-Supported views:
-
-- Grid view.
-- List view.
-
-Display:
-
-- Session date.
-- Session start time.
-- Connected device names.
-- Available recording files.
-- Recording duration.
-- Recording size.
-- Recording status.
-- Recovery status.
-- Video resolution where available.
+- Collect actual device information.
+- Expose only necessary diagnostic information.
+- Handle unavailable hardware information.
+- Avoid collecting unnecessary hardware identifiers.
+- Do not collect Windows product keys.
+- Do not collect account credentials.
+- Do not collect installed application inventories.
+- Do not collect personal files.
+- Do not collect unrelated system activity.
+
+Remote device information requires an authenticated session and approved diagnostic-sharing scope.
+
+## 9. Device health management
+
+Implement actual device health status.
+
+Monitor:
+
+- Connection availability.
+- Control-channel health.
+- Media transport health.
+- Outgoing video availability.
+- Incoming video availability.
 - Audio availability.
+- Recording status.
+- Storage availability.
+- Hardware encoder availability.
+- Recovery status.
+- Last successful communication.
+
+Suggested health states:
+
+```typescript
+type DeviceHealth = "healthy" | "degraded" | "interrupted" | "unavailable" | "unknown";
+```
+
+Requirements:
+
+- Derive health from actual subsystem states.
+- Display the reason for degraded health.
+- Avoid presenting unavailable data as healthy.
+- Preserve independent subsystem states.
+- Do not disconnect the entire session because one noncritical subsystem fails.
+
+## 10. Phase 9.3 — Local performance monitoring
+
+Implement actual local performance collection on both devices.
+
+### Application-level metrics
+
+Collect where supported:
+
+- DualConnect native process CPU usage.
+- DualConnect native process working set.
+- Native process private memory.
+- Associated WebView2 process memory.
+- Aggregate application process-tree CPU usage.
+- Aggregate application process-tree working set.
+- Aggregate application private memory.
+- Application GPU usage.
+- Process uptime.
+- Active media pipeline count.
+
+### Aggregate device metrics
+
+Collect where supported:
+
+- Total device CPU usage.
+- Total physical memory.
+- Used physical memory.
+- Available physical memory.
+- GPU utilization.
+- GPU memory utilization.
+- Disk activity.
+- Available storage.
+- Aggregate network throughput.
+
+Requirements:
+
+- Use supported Windows performance APIs.
+- Calculate CPU usage from valid sampling intervals.
+- Clearly distinguish application usage from total device usage.
+- Clearly distinguish working set from private memory.
+- Avoid double-counting shared process memory where practical.
+- Document the limitations of aggregate working-set measurements.
+- Identify associated WebView2 processes accurately.
+- Display unavailable metrics as unavailable.
+- Do not fabricate GPU measurements.
+- Do not collect unrelated process names or application activity.
+
+## 11. Performance collection model
+
+Suggested model:
+
+```typescript
+interface PerformanceSnapshot {
+  deviceId: string;
+  collectedAt: string;
+
+  application: {
+    cpuPercent: number | null;
+    nativeWorkingSetBytes: number | null;
+    nativePrivateBytes: number | null;
+    processTreeWorkingSetBytes: number | null;
+    processTreePrivateBytes: number | null;
+    gpuPercent: number | null;
+    uptimeSeconds: number;
+  };
+
+  system: {
+    cpuPercent: number | null;
+    totalMemoryBytes: number | null;
+    usedMemoryBytes: number | null;
+    availableMemoryBytes: number | null;
+    gpuPercent: number | null;
+    gpuMemoryUsedBytes: number | null;
+    availableStorageBytes: number | null;
+  };
+}
+```
+
+Adapt this model to existing service contracts.
+
+Requirements:
+
+- Include collection timestamps.
+- Include device identifiers.
+- Include measurement availability.
+- Validate metric ranges.
+- Handle unsupported counters.
+- Handle counter initialization failures.
+- Handle stale samples.
+- Avoid retaining unnecessary historical metrics.
+
+## 12. On-demand metrics collection
+
+Approved collection behavior: On demand.
+
+Default refresh interval: 3 seconds.
+
+Requirements:
+
+- Start detailed monitoring when the COM 2 Performance page becomes active.
+- Request authorized COM 1 metrics only while required.
+- Stop detailed monitoring when the Performance page closes.
+- Stop unnecessary monitoring when the application is minimized.
+- Stop remote monitoring when the session disconnects.
+- Support manual refresh.
+- Prevent duplicate monitoring subscriptions.
+- Keep essential connection and storage safety checks independent.
+- Do not continuously collect detailed CPU, RAM or GPU metrics in the background.
+
+Suggested collection lifecycle:
+
+```text
+Performance Page Opened
+          |
+          v
+Start Local Collection
+          |
+          v
+Request Authorized Remote Collection
+          |
+          v
+Refresh Every 3 Seconds
+          |
+          v
+Page Closed / Session Ended
+          |
+          v
+Stop Detailed Collection
+```
+
+## 13. Phase 9.4 — Remote performance monitoring
+
+Implement authorized COM 1 performance monitoring from COM 2.
+
+Requirements:
+
+- Use the existing authenticated control channel.
+- Require an approved diagnostic-sharing scope.
+- Request structured performance snapshots.
+- Support subscription-based collection.
+- Support explicit subscription cancellation.
+- Validate remote requests.
+- Limit collection frequency.
+- Limit concurrent subscriptions.
+- Prevent unauthorized metric collection.
+- Prevent unbounded metric history.
+- Handle request timeouts.
+- Handle stale remote data.
+- Stop collection after disconnection.
+- Stop collection after permission revocation.
+
+COM 1 must not expose arbitrary process inspection or unrestricted system monitoring.
+
+## 14. Media performance statistics
+
+Collect actual media statistics where available.
+
+### Video statistics
+
+- Requested resolution.
+- Effective resolution.
+- Requested frame rate.
+- Effective frame rate.
+- Encoding bitrate.
+- Receiving bitrate.
+- Encoded frames.
+- Decoded frames.
+- Dropped frames.
+- Encoder type.
+- Decoder type.
+- Hardware acceleration status.
+- Keyframe information.
+
+### Audio statistics
+
+- Audio codec.
+- Sample rate.
+- Channel count.
+- Audio bitrate.
+- Packet loss.
+- Jitter.
+- Buffer underruns.
+- Audio activity.
+
+### Network statistics
+
+- Round-trip time.
+- Packet loss.
+- Media throughput.
+- Available bandwidth estimate.
+- Reconnection count.
+- Connection duration.
+
+### Recording statistics
+
+- Active recording pipelines.
+- Recording duration.
+- Bytes written.
+- Recording queue utilization.
+- Recording interruptions.
+- Finalization status.
+- Available storage.
+
+Requirements:
+
+- Reuse existing WebRTC statistics.
+- Reuse native media statistics.
+- Avoid duplicate measurement systems.
+- Clearly identify measured versus estimated values.
+- Do not treat network round-trip time as end-to-end video latency.
+
+## 15. Phase 9.5 — COM 2 performance dashboard
+
+Replace the existing mock Performance page with actual data.
 
 Suggested interface:
 
 ```text
-┌──────────────────────────────────────────────────────────┐
-│ Recordings                       Search      Grid | List │
-├──────────────────────────────────────────────────────────┤
-│ Session 0001                                             │
-│ 26 December 2026                                         │
-│                                                          │
-│ COM1_Screen.mp4     01:24:18     1.95 GB                 │
-│ COM2_Window.mp4     01:20:45     1.72 GB                 │
-│                                                          │
-│ [ Play ] [ Details ] [ Open Folder ] [ Delete ]         │
-├──────────────────────────────────────────────────────────┤
-│ Session 0002                                             │
-│ 26 December 2026                                         │
-│                                                          │
-│ COM1_Screen.mp4     00:45:12     1.02 GB                 │
-│ Status: Partially Recovered                              │
-│                                                          │
-│ [ Play ] [ Details ] [ Open Folder ] [ Delete ]         │
-└──────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│ Performance                         Live Monitoring ●       │
+├─────────────────────────────┬───────────────────────────────┤
+│ COM 1 — PRIMARY-PC          │ COM 2 — COMPANION-PC         │
+│                             │                               │
+│ Application CPU     12%     │ Application CPU      18%     │
+│ Application RAM    185 MB   │ Application RAM     240 MB   │
+│ Application GPU      8%     │ Application GPU      14%     │
+│                             │                               │
+│ System CPU          24%     │ System CPU           31%     │
+│ System RAM          48%     │ System RAM           56%     │
+│ System GPU          16%     │ System GPU           22%     │
+├─────────────────────────────┴───────────────────────────────┤
+│ CPU Usage                                                  │
+│ [ Live COM 1 and COM 2 Chart ]                             │
+│                                                            │
+│ Memory Usage                                               │
+│ [ Live COM 1 and COM 2 Chart ]                             │
+├────────────────────────────────────────────────────────────┤
+│ Video A       Video B       Audio        Recording         │
+│ Resolution    Resolution    Bitrate      Disk Write        │
+│ FPS           FPS           Jitter       Active Files      │
+│ Bitrate       Bitrate       Packet Loss  Available Space   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-Use actual recording metadata.
-
-Do not display mock recordings as real files.
-
-## 28. Recording library operations
-
-Implement:
-
-- Search recordings.
-- Filter by date.
-- Filter by device.
-- Filter by recording status.
-- Filter by stream direction.
-- Sort by date.
-- Sort by duration.
-- Sort by file size.
-- View recording details.
-- Rename session display label.
-- Open recording folder.
-- Play recording.
-- Export selected recording.
-- Delete recording.
-- Delete session.
+The displayed numbers are layout examples only.
 
 Requirements:
 
-- Validate file existence.
-- Handle missing recording files.
-- Handle externally modified files.
-- Prevent operations on active recording files.
-- Prevent accidental deletion.
-- Require confirmation before deletion.
-- Restrict filesystem operations to managed recording files and explicitly selected export destinations.
-- Update metadata after successful file operations.
-- Preserve remaining recordings when deleting one file.
+- Display both devices side by side.
+- Display application-level metrics.
+- Display aggregate device metrics.
+- Display actual media statistics.
+- Display actual recording statistics.
+- Display connection health.
+- Display collection timestamps.
+- Display unavailable and stale states.
+- Support manual refresh.
+- Support pause monitoring.
+- Support resume monitoring.
+- Preserve light and dark themes.
+- Avoid heavy charting dependencies where existing components are sufficient.
 
-## 29. External recording playback
+## 16. Performance chart management
 
-Use the default Windows media player.
+Implement lightweight live charts.
 
-Requirements:
+Suggested initial configuration:
 
-- Open finalized MP4 files using supported operating-system APIs.
-- Validate file existence.
-- Validate recording status.
-- Allow playback of valid recovered files.
-- Display actionable errors when playback fails.
-- Handle unavailable default media players.
-- Do not implement an internal video player.
-- Do not launch arbitrary executable files.
-- Do not use unrestricted shell commands.
-
-Playback must work locally without requiring an internet connection.
-
-## 30. Recording export
-
-Implement local recording export.
+- Refresh interval: 3 seconds.
+- History window: 5 minutes.
+- Maximum samples per metric: 100.
 
 Requirements:
 
-- Allow the user to select a finalized recording.
-- Allow the user to select an export destination.
-- Copy the selected MP4 file.
-- Support exporting both session recordings.
-- Support exporting session metadata where requested.
-- Validate destination write permissions.
-- Validate available disk space.
-- Display export progress for large files.
-- Support cancellation where practical.
-- Prevent accidental overwrites.
-- Preserve the original recording.
+- Use bounded in-memory history.
+- Remove old samples automatically.
+- Avoid storing detailed performance history indefinitely.
+- Avoid unnecessary chart animations.
+- Avoid excessive React re-renders.
+- Stop chart updates when the page is inactive.
+- Handle missing samples correctly.
+- Do not interpolate unavailable metrics as actual measurements.
 
-Do not upload recordings to external services.
+Detailed performance history persistence is not required.
 
-Do not automatically share recordings with other devices.
+## 17. Phase 9.6 — Structured diagnostic logging
 
-## 31. Recording deletion and retention
+Implement or complete structured logging using the existing tracing infrastructure.
 
-Retention policy: Keep recordings until manually deleted.
+Suggested log model:
 
-Requirements:
-
-- No automatic recording deletion.
-- No automatic deletion based on recording age.
-- No automatic deletion when storage becomes low.
-- Require confirmation before deletion.
-- Display selected recording names.
-- Display total selected storage size.
-- Prevent deletion of active recordings.
-- Handle deletion failures safely.
-- Update SQLite metadata after successful deletion.
-- Remove empty session directories only when safe.
-- Do not delete unrelated files.
-- Do not follow unsafe filesystem links outside the managed recording scope.
-
-Diagnostic log retention remains separate from recording retention.
-
-## 32. Phase 8.11 — COM 1 interface integration
-
-Preserve the lightweight COM 1 interface.
-
-```text
-┌──────────────────────────────────────────────────────┐
-│ DualConnect      COM 1       Connected              │
-├──────────────────────────────────────────────────────┤
-│                                                      │
-│                Connected to COM 2                    │
-│                                                      │
-│ Screen Sharing       Active             [ Stop ]    │
-│ Audio Sharing        Active             [ Stop ]    │
-│ Recording on COM 2   ● REC  00:42:18                 │
-│ Incoming Window      Available                       │
-│                                                      │
-│              [ Stop My Recording ]                   │
-│              [ Open COM 2 Viewer ]                   │
-│              [ Stop All Sharing ]                    │
-│                   [ Disconnect ]                     │
-│                                                      │
-└──────────────────────────────────────────────────────┘
-```
-
-Implement:
-
-- Recording authorization dialog.
-- Actual recording status received from COM 2.
-- Visible recording indicator.
-- Recording duration.
-- Stop My Recording.
-- Recording authorization revocation.
-- Recording interruption status.
-- Recording failure status.
-
-Requirements:
-
-- Do not add a recording library on COM 1.
-- Do not add advanced recording settings on COM 1.
-- Do not initialize a recording database on COM 1.
-- Do not initialize a recording engine on COM 1.
-- Do not generate recording files on COM 1.
-- Keep local recording revocation accessible.
-- Do not allow COM 2 to override local recording revocation.
-
-## 33. COM 2 dashboard integration
-
-Replace mock recording information with actual recording information.
-
-Display:
-
-- Session recording status.
-- COM 1 recording status.
-- COM 2 recording status.
-- Recording duration.
-- Current file size.
-- Available storage.
-- Recording authorization status.
-- Recording interruption status.
-- Recording recovery status.
-- Stop Recording action.
-- Open Recording Library action.
-
-Suggested dashboard:
-
-```text
-┌──────────────────────────────────────────────────────────┐
-│ Recording Session                                        │
-├───────────────────────────┬──────────────────────────────┤
-│ COM 1 Screen + Audio      │ COM 2 Application Window    │
-│ ● Recording               │ ● Recording                  │
-│ Duration: 00:42:18        │ Duration: 00:40:05           │
-│ Size: 980 MB              │ Size: 920 MB                 │
-│ [ Stop Recording ]        │ [ Stop Recording ]          │
-├───────────────────────────┴──────────────────────────────┤
-│ Total Size: 1.90 GB                                      │
-│ Available Storage: 128 GB                                │
-│                                                          │
-│ [ Stop All Recording ]       [ Recording Library ]      │
-└──────────────────────────────────────────────────────────┘
-```
-
-Use actual recording state and file statistics.
-
-## 34. Recording settings
-
-Implement actual COM 2 recording settings.
-
-Settings:
-
-- Automatic recording after authorization.
-- Default recording directory.
-- Custom recording directory.
-- Recording format.
-- Recording quality information.
-- Minimum free disk space.
-- Automatic crash recovery.
-- Recording retention information.
-- External playback information.
-
-Approved defaults:
-
-```json
-{
-  "recording": {
-    "enabled": true,
-    "mode": "automatic-after-authorization",
-    "format": "mp4",
-    "separateStreams": true,
-    "segmentation": "per-session",
-    "storagePath": null,
-    "minimumFreeSpaceGB": 2,
-    "automaticRecovery": true,
-    "retention": "manual-delete",
-    "playback": "external"
-  }
+```typescript
+interface DiagnosticLog {
+  id: string;
+  timestamp: string;
+  deviceId: string;
+  deviceRole: "COM1" | "COM2";
+  sessionId: string | null;
+  severity: "DEBUG" | "INFO" | "WARN" | "ERROR";
+  module: string;
+  eventCode: string;
+  message: string;
+  metadata: Record<string, unknown>;
 }
 ```
 
-Adapt the existing preference schema.
+Requirements:
+
+- Generate unique log identifiers.
+- Use UTC timestamps internally.
+- Include relevant session identifiers.
+- Include module information.
+- Include structured error codes.
+- Include severity.
+- Sanitize metadata.
+- Limit individual log-entry size.
+- Avoid excessive repetitive logs.
+- Support configurable diagnostic verbosity.
+- Use production-appropriate logging defaults.
+
+Never include:
+
+- Pairing codes.
+- Authentication tokens.
+- Private keys.
+- Passwords.
+- Raw video frames.
+- Raw audio samples.
+- Captured screen content.
+- Personal document contents.
+- Unrelated application activity.
+
+## 18. Logging categories
+
+Implement consistent module categories.
+
+```text
+Application
+Connection
+Discovery
+Pairing
+Authentication
+Authorization
+Security
+ScreenCapture
+WindowCapture
+VideoEncoder
+VideoDecoder
+AudioCapture
+AudioEncoder
+AudioPlayback
+WebRTC
+Viewer
+Recording
+Storage
+Database
+Recovery
+Performance
+Configuration
+WindowsIntegration
+Updates
+```
 
 Requirements:
 
-- Preserve Save and Cancel behavior.
-- Validate settings before saving.
-- Preserve existing preferences.
-- Use safe schema migrations.
-- Apply storage changes to the next session.
-- Never persist active recording consent.
-- Do not allow automatic recording settings to bypass authorization.
+- Preserve existing error codes where possible.
+- Use consistent event naming.
+- Avoid logging the same failure repeatedly.
+- Apply appropriate severity.
+- Distinguish expected user actions from application errors.
+- Preserve useful diagnostic context without exposing sensitive data.
 
-## 35. Recording control protocol
+## 19. Local log storage
+
+Both devices retain their own local diagnostic logs.
+
+Suggested storage:
+
+```text
+%LOCALAPPDATA%/DualConnect/
+├── logs/
+│   ├── dualconnect.2026-12-26.log
+│   ├── dualconnect.2026-12-27.log
+│   └── dualconnect.2026-12-28.log
+├── preferences.json
+├── database/
+└── recovery/
+```
+
+Requirements:
+
+- Use daily log rotation.
+- Use asynchronous log writing.
+- Preserve local logs during network interruptions.
+- Apply the approved 30-day log retention policy.
+- Restrict cleanup to managed diagnostic logs.
+- Handle unavailable log directories.
+- Handle storage errors.
+- Avoid unbounded log-file growth.
+- Do not apply diagnostic retention rules to recordings.
+
+## 20. Phase 9.7 — Remote log synchronization
+
+Implement centralized log synchronization from COM 1 to COM 2.
+
+Approved synchronization strategy:
+
+- Batch synchronization every 30 seconds.
+- Immediate synchronization of critical errors.
+
+```text
+COM 1 Local Diagnostic Logs
+              |
+              v
+Sanitized Log Batch
+              |
+              v
+Authenticated Control Channel
+              |
+              v
+COM 2 Remote Log Repository
+              |
+              v
+Centralized Logs Page
+```
+
+Requirements:
+
+- Synchronize only authorized DualConnect diagnostic logs.
+- Use the authenticated encrypted control channel.
+- Use bounded log batches.
+- Use unique log identifiers.
+- Support sequence tracking.
+- Support acknowledgments.
+- Support duplicate detection.
+- Support retry.
+- Preserve local logs when synchronization fails.
+- Prevent unbounded synchronization queues.
+- Stop synchronization after permission revocation.
+- Stop synchronization after session disconnection.
+- Preserve priority for critical control messages.
+
+Immediate critical-error delivery must be rate-limited to prevent error flooding.
+
+## 21. Log synchronization recovery
+
+Handle:
+
+- Temporary network interruption.
+- COM 2 unavailable.
+- Log batch transmission failure.
+- Duplicate batch reception.
+- Acknowledgment timeout.
+- Log rotation.
+- Application restart.
+- Remote log database failure.
+
+Requirements:
+
+- Resume authorized synchronization after reconnection.
+- Use acknowledged sequence checkpoints.
+- Avoid retransmitting all historical logs unnecessarily.
+- Preserve log ordering where practical.
+- Preserve original device timestamps.
+- Mark delayed log entries accurately.
+- Display synchronization status.
+- Display last successful synchronization time.
+
+Do not automatically upload logs to external services.
+
+## 22. Centralized log repository
+
+Implement COM 2 storage for authorized synchronized logs.
+
+Suggested SQLite tables:
+
+```text
+remote_diagnostic_logs
+log_sync_checkpoints
+```
+
+Suggested metadata:
+
+- Log identifier.
+- Source device identifier.
+- Source device role.
+- Original timestamp.
+- Received timestamp.
+- Severity.
+- Module.
+- Event code.
+- Sanitized message.
+- Sanitized metadata.
+- Session identifier.
+
+Requirements:
+
+- Use parameterized queries.
+- Use transactions.
+- Use appropriate indexes.
+- Deduplicate by stable log identifier.
+- Support paginated queries.
+- Apply 30-day diagnostic retention.
+- Handle corrupted metadata safely.
+- Do not store raw media.
+- Do not store authentication credentials.
+
+Reuse the existing SQLite infrastructure.
+
+## 23. COM 2 centralized Logs page
+
+Replace mock logs with actual local and synchronized diagnostic logs.
+
+Suggested interface:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ Logs                                                        │
+│                                                             │
+│ Device: All ▼    Severity: All ▼    Module: All ▼           │
+│ Search logs...                 [ Refresh ] [ Export ]       │
+├─────────────────────────────────────────────────────────────┤
+│ Time       Device  Level  Module       Message              │
+│ 10:30:01   COM1    INFO   Connection   Session established  │
+│ 10:30:03   COM1    INFO   Video        Encoder initialized  │
+│ 10:30:04   COM2    INFO   Recording    Recording started    │
+│ 10:35:10   COM1    WARN   Network      Connection degraded  │
+│ 10:35:14   COM2    INFO   Recovery     Connection restored  │
+├─────────────────────────────────────────────────────────────┤
+│ Last synchronized: 10:35:30                                 │
+│ [ Previous ]                 Page 1 of 10          [ Next ] │
+└─────────────────────────────────────────────────────────────┘
+```
+
+Implement:
+
+- COM 1 logs.
+- COM 2 logs.
+- Combined log view.
+- Device filter.
+- Severity filter.
+- Module filter.
+- Session filter.
+- Date-range filter.
+- Search.
+- Sorting.
+- Pagination.
+- Log details.
+- Copy selected log.
+- Export selected logs.
+- Export filtered logs.
+- Synchronization status.
+
+Use actual log records.
+
+Do not display example logs as real application activity.
+
+## 24. Diagnostic export
+
+Implement manual diagnostic export.
+
+Supported formats:
+
+- JSON.
+- CSV.
+- Plain text.
+
+Requirements:
+
+- Allow exporting selected logs.
+- Allow exporting filtered logs.
+- Allow exporting device information.
+- Allow exporting current performance snapshots.
+- Allow exporting relevant connection diagnostics.
+- Allow the user to select an export destination.
+- Sanitize exported information.
+- Validate destination permissions.
+- Prevent accidental overwrites.
+- Display export success or failure.
+
+Do not automatically upload crash reports or diagnostic exports.
+
+Do not include recordings or captured media in diagnostic bundles.
+
+## 25. Phase 9.8 — Centralized device configuration
+
+Implement approved device configuration management from COM 2.
+
+Configuration categories:
+
+| Category         | Management scope                  |
+| ---------------- | --------------------------------- |
+| Video quality    | Supported stream configuration    |
+| Frame rate       | Supported stream configuration    |
+| Bitrate          | Supported encoder configuration   |
+| Adaptive quality | Supported media preference        |
+| Audio quality    | Supported audio configuration     |
+| Diagnostics      | Approved logging preferences      |
+| Monitoring       | Approved diagnostic collection    |
+| Connection       | Supported DualConnect preferences |
+
+Requirements:
+
+- COM 2 can request supported configuration changes.
+- COM 1 validates requested changes.
+- COM 1 approves configuration changes where required.
+- Persist approved device preferences.
+- Display requested and effective values.
+- Reject unsupported configurations.
+- Preserve existing settings.
+- Preserve local authorization.
+- Do not expose arbitrary operating-system settings.
+
+## 26. Configuration authorization model
+
+Classify configuration changes.
+
+### Previously approved non-sensitive settings
+
+Examples:
+
+- Video bitrate.
+- Supported frame rate.
+- Adaptive quality.
+- Supported resolution.
+- Approved diagnostic refresh interval.
+
+These may be applied within the explicitly approved configuration scope.
+
+### Changes requiring fresh local authorization
+
+Examples:
+
+- Screen capture source.
+- Audio capture source.
+- Recording permission.
+- Diagnostic-sharing permission expansion.
+- Device trust changes.
+- Changes that broaden the scope of shared information.
+
+Requirements:
+
+- Require local approval when permission scope changes.
+- Display the requesting device.
+- Display requested configuration values.
+- Display the expected effect.
+- Support approval and rejection.
+- Support revocation.
+- Never treat approved configuration access as unrestricted system access.
+
+## 27. Configuration request lifecycle
+
+```text
+COM 2 Configuration Request
+              |
+              v
+Authenticated Control Channel
+              |
+              v
+COM 1 Request Validation
+              |
+              v
+Authorization Check
+              |
+       ┌──────┴──────┐
+       |             |
+   Approved       Rejected
+       |             |
+       v             v
+Apply Setting    Return Reason
+       |
+       v
+Persist Approved Preference
+       |
+       v
+Return Effective Configuration
+```
+
+Suggested model:
+
+```typescript
+interface ConfigurationRequest {
+  requestId: string;
+  sessionId: string;
+  targetDeviceId: string;
+  configurationVersion: number;
+  category: string;
+  changes: Record<string, unknown>;
+}
+
+interface ConfigurationResponse {
+  requestId: string;
+  status: "pending-approval" | "applied" | "rejected" | "failed";
+  effectiveConfiguration?: Record<string, unknown>;
+  reason?: string;
+}
+```
+
+Use allowlisted, strongly typed configuration fields in the actual implementation.
+
+Do not implement arbitrary key-value execution or unrestricted configuration mutation.
+
+## 28. COM 2 device configuration interface
+
+Implement centralized device settings.
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ Device Configuration                                     │
+├──────────────────────────────────────────────────────────┤
+│ Target Device: COM 1 — PRIMARY-PC                         │
+│ Connection: Connected                                    │
+│ Configuration Access: Approved                           │
+│                                                          │
+│ Video Resolution       [ 1080p ▼ ]                       │
+│ Frame Rate             [ 30 FPS ▼ ]                      │
+│ Adaptive Quality       [ Enabled ]                       │
+│ Audio Quality          [ Balanced ▼ ]                    │
+│ Diagnostic Level       [ INFO ▼ ]                        │
+│                                                          │
+│ Status: Configuration synchronized                       │
+│                                                          │
+│ [ Refresh ]                [ Cancel ] [ Apply Changes ]  │
+└──────────────────────────────────────────────────────────┘
+```
+
+Requirements:
+
+- Display actual remote configuration.
+- Display pending changes.
+- Display approval requirements.
+- Display rejected changes.
+- Display effective configuration.
+- Preserve Save and Cancel behavior.
+- Prevent conflicting simultaneous configuration requests.
+- Handle configuration version conflicts.
+- Handle disconnection during configuration updates.
+
+## 29. COM 1 lightweight client integration
+
+Preserve the minimal COM 1 interface.
+
+```text
+┌────────────────────────────────────────────────────────┐
+│ DualConnect      COM 1       Connected                 │
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│                Connected to COM 2                      │
+│                                                        │
+│ Screen Sharing          Active                         │
+│ Audio Sharing           Active                         │
+│ Recording on COM 2      ● REC                          │
+│ Incoming Window        Available                      │
+│ Device Health           Healthy                        │
+│                                                        │
+│              [ Open COM 2 Viewer ]                     │
+│              [ Stop My Recording ]                    │
+│              [ Stop All Sharing ]                      │
+│                   [ Disconnect ]                      │
+│                                                        │
+└────────────────────────────────────────────────────────┘
+```
+
+Requirements:
+
+- No management sidebar.
+- No advanced performance dashboard.
+- No centralized log viewer.
+- No recording library.
+- No recording engine.
+- No recording database initialization.
+- Provide essential local permissions.
+- Provide configuration approval dialogs.
+- Provide diagnostic-sharing permission controls.
+- Preserve visible screen, audio and recording indicators.
+- Preserve accessible stop and disconnect controls.
+
+## 30. Management control protocol
 
 Extend the existing authenticated control protocol.
 
 Suggested message categories:
 
 ```text
-RecordingAuthorizationRequest
-RecordingAuthorizationResponse
-RecordingAuthorizationRevoked
-RecordingStarted
-RecordingStatusChanged
-RecordingInterrupted
-RecordingResumed
-RecordingStopped
-RecordingFinalizing
-RecordingCompleted
-RecordingFailed
-RecordingStopRequest
-RecordingStorageWarning
+DeviceInformationRequest
+DeviceInformationResponse
+DeviceHealthChanged
+
+PerformanceSubscriptionRequest
+PerformanceSubscriptionAccepted
+PerformanceSubscriptionRejected
+PerformanceSnapshot
+PerformanceSubscriptionStopped
+
+DiagnosticSharingRequest
+DiagnosticSharingResponse
+DiagnosticSharingRevoked
+DiagnosticLogBatch
+DiagnosticLogAcknowledgment
+CriticalDiagnosticEvent
+
+ConfigurationRequest
+ConfigurationApprovalRequired
+ConfigurationResponse
+ConfigurationChanged
+ConfigurationRejected
+
+ManagementError
 ```
 
 Requirements:
 
 - Include session identifiers.
-- Include recording identifiers.
-- Include recording scope.
+- Include request identifiers.
 - Validate authenticated peer identity.
 - Validate sender role.
-- Validate authorization.
-- Validate payloads.
+- Validate authorization scope.
+- Validate protocol versions.
+- Validate payload size.
+- Validate field types.
+- Reject malformed messages.
+- Reject unauthorized requests.
 - Reject expired sessions.
-- Reject unauthorized recording requests.
-- Prevent duplicate recording initialization.
-- Deliver recording revocation promptly.
-- Preserve existing protocol compatibility handling.
+- Prevent duplicate processing.
+- Apply rate limits.
+- Preserve critical control-channel responsiveness.
 
-COM 1 must receive accurate recording status.
+## 31. Phase 9.9 — Security hardening
 
-If recording authorization or status cannot be verified, suspend the affected recording and stop supplying its recording-specific media consumer until the state is resolved.
+Perform a focused security review of all existing subsystems.
 
-## 36. Native IPC integration
+Review:
+
+- Device identity.
+- Pairing.
+- Trusted-device storage.
+- TLS authentication.
+- WebRTC encryption.
+- Signaling.
+- Session authorization.
+- Screen capture.
+- Audio capture.
+- Recording authorization.
+- Management requests.
+- Remote diagnostics.
+- Configuration changes.
+- Local filesystem access.
+- SQLite operations.
+- Native IPC.
+- Application updates.
+- Dependency security.
+
+Fix identified implementation vulnerabilities.
+
+Do not weaken security to improve performance or compatibility.
+
+## 32. Device identity and trusted-device security
+
+Requirements:
+
+- Preserve persistent cryptographic device identity.
+- Protect private keys using Windows-supported credential protection.
+- Verify trusted-device identity during reconnection.
+- Reject unexpected identity changes.
+- Require explicit approval for new trusted devices.
+- Support trusted-device revocation.
+- Disconnect revoked devices.
+- Clear associated session permissions.
+- Prevent automatic reconnection to revoked devices.
+- Prevent sensitive credentials from entering logs.
+- Do not expose private keys through frontend IPC.
+
+## 33. Pairing security
+
+Verify and strengthen:
+
+- Cryptographically secure pairing-code generation.
+- Six-digit pairing codes.
+- Five-minute code expiration.
+- Maximum five failed attempts per code.
+- Cross-connection rate limiting.
+- Single-use pairing codes.
+- Explicit COM 1 approval.
+- Pairing replay protection.
+- Authenticated peer identity binding.
+- Secure pairing-state cleanup.
+
+Do not implement custom cryptographic algorithms.
+
+Do not disable certificate verification.
+
+Do not accept arbitrary self-signed certificates without the established identity verification mechanism.
+
+## 34. Session authorization security
+
+Verify independent permissions for:
+
+- COM 1 screen sharing.
+- COM 1 audio sharing.
+- COM 2 application window sharing.
+- COM 1 screen recording.
+- COM 1 audio recording.
+- COM 2 window recording.
+- Remote diagnostic sharing.
+- Remote performance monitoring.
+- Approved device configuration.
+
+Requirements:
+
+- Default sensitive permissions to denied.
+- Scope permissions to the authenticated session.
+- Enforce permissions in native Rust services.
+- Do not rely solely on frontend state.
+- Support immediate revocation.
+- Clear session permissions after disconnection.
+- Do not restore active permissions after application restart.
+- Prevent permission escalation.
+- Reject unauthorized requests.
+
+Historical authorization metadata must never be treated as active consent.
+
+## 35. Native IPC security
+
+Review all Tauri commands and capabilities.
+
+Requirements:
+
+- Apply least-privilege permissions.
+- Validate command arguments.
+- Validate role restrictions.
+- Validate session identifiers.
+- Validate resource ownership.
+- Validate file paths.
+- Limit input sizes.
+- Return structured errors.
+- Sanitize error messages.
+- Prevent arbitrary shell execution.
+- Prevent unrestricted filesystem access.
+- Prevent unrestricted network operations.
+- Prevent unrestricted Windows API access.
+- Preserve a restrictive Content Security Policy.
+- Review unnecessary plugins and permissions.
+- Remove unused capabilities.
+
+Do not disable CSP or other application security controls to resolve implementation errors.
+
+## 36. Filesystem and recording security
+
+Requirements:
+
+- Restrict recording operations to managed recording directories.
+- Restrict log operations to managed diagnostic directories.
+- Validate export destinations.
+- Prevent path traversal.
+- Prevent unsafe symbolic-link and junction traversal.
+- Prevent accidental overwrites.
+- Prevent deletion of unrelated files.
+- Protect local recordings with appropriate Windows filesystem permissions.
+- Protect database files.
+- Preserve recording authorization boundaries.
+- Preserve recovery data until successful finalization.
+- Prevent unauthorized recording access through remote management commands.
+
+Do not claim encryption at rest unless it is implemented and verified.
+
+## 37. Dependency security
+
+Review existing frontend and Rust dependencies.
+
+Requirements:
+
+- Identify unused dependencies.
+- Identify known security advisories.
+- Identify outdated dependencies requiring security fixes.
+- Review dependency licenses.
+- Remove unnecessary dependencies where safe.
+- Apply compatible security updates.
+- Preserve lockfiles.
+- Avoid unnecessary major-version upgrades.
+- Run relevant tests after dependency changes.
+
+Use available package auditing tools.
+
+Document unresolved advisories and their actual relevance.
+
+Do not claim the application is vulnerability-free based only on automated scans.
+
+## 38. Windows network security
+
+Requirements:
+
+- Preserve LAN-only communication.
+- Restrict listeners to intended local interfaces where practical.
+- Use authenticated encrypted communication.
+- Review Windows firewall requirements.
+- Prefer narrowly scoped private-network firewall rules.
+- Require approval before changing firewall settings.
+- Do not disable Windows Firewall.
+- Do not disable antivirus.
+- Do not disable Smart App Control.
+- Do not automatically configure router port forwarding.
+- Do not use UPnP to expose services publicly.
+- Do not introduce external relay infrastructure.
+
+Provide actionable troubleshooting information when local network policies prevent communication.
+
+## 39. Phase 9.10 — Connection and media reliability
+
+Review and improve the existing recovery architecture.
+
+Handle:
+
+- Network adapter changes.
+- IP address changes.
+- Temporary network interruption.
+- Control-channel failure.
+- Media transport failure.
+- Graphics device loss.
+- Audio endpoint changes.
+- Recording interruptions.
+- Storage failures.
+- Application sleep and wake.
+- Windows session lock.
+- Viewer initialization failure.
+
+Requirements:
+
+- Preserve the existing 60-second reconnection timeout.
+- Revalidate authenticated peer identity.
+- Revalidate each affected authorization.
+- Recover healthy subsystems independently.
+- Avoid duplicate initialization.
+- Avoid infinite retry loops.
+- Preserve valid recording segments.
+- Preserve local diagnostic logs.
+- Display accurate recovery status.
+- Stop recovery after intentional disconnection.
+- Stop recovery after authorization revocation.
+
+## 40. Failure isolation
+
+Implement or verify subsystem failure isolation.
+
+| Failure                      | Expected behavior                            |
+| ---------------------------- | -------------------------------------------- |
+| COM 1 video capture fails    | Preserve healthy audio and COM 2 video       |
+| COM 2 window capture fails   | Preserve healthy COM 1 video and audio       |
+| Audio capture fails          | Preserve healthy video streams               |
+| Viewer fails                 | Preserve authorized recording where possible |
+| Recording fails              | Preserve healthy live streaming              |
+| Disk space becomes low       | Finalize affected recordings safely          |
+| Log synchronization fails    | Preserve local logs                          |
+| Performance collection fails | Display unavailable metrics                  |
+| Configuration request fails  | Preserve previous valid configuration        |
+| Update check fails           | Preserve normal application functionality    |
+| Authentication fails         | Reject the affected connection               |
+| Authorization revoked        | Stop the affected activity                   |
+| Control session terminates   | Stop affected media and finalize recordings  |
+
+Do not allow noncritical management failures to terminate the entire application unnecessarily.
+
+## 41. Phase 9.11 — Application performance optimization
+
+Optimize the existing implementation based on actual measurements.
+
+Focus areas:
+
+- Application startup.
+- Native process memory.
+- WebView2 process memory.
+- Frontend bundle size.
+- Role-based initialization.
+- React rendering.
+- Video capture.
+- GPU frame processing.
+- Video encoding.
+- Video decoding.
+- Audio processing.
+- WebRTC transport.
+- Recording.
+- SQLite queries.
+- Diagnostic logging.
+- Management traffic.
+- Resource cleanup.
+
+Preserve all existing functionality and security requirements.
+
+Do not remove essential features merely to reduce measured resource usage.
+
+## 42. COM 1 optimization
+
+COM 1 must remain lightweight.
+
+Requirements:
+
+- Load only COM 1-specific frontend modules.
+- Do not initialize COM 2 management pages.
+- Do not initialize the recording engine.
+- Do not initialize recording-library databases.
+- Initialize screen capture only when authorized.
+- Initialize audio capture only when authorized.
+- Initialize incoming video decoding only when required.
+- Avoid unnecessary preview rendering.
+- Avoid unnecessary WebView instances.
+- Avoid unnecessary performance polling.
+- Use bounded media queues.
+- Prefer hardware video encoding.
+- Prefer GPU-resident frame processing.
+- Release inactive media resources.
+- Keep diagnostic logging lightweight.
+
+Verify that COM 1 performs no recording-specific processing or file writing.
+
+## 43. COM 2 optimization
+
+Requirements:
+
+- Lazy-load management pages.
+- Initialize recording only when authorized.
+- Reuse encoded video for recording where compatible.
+- Avoid duplicate video decoders.
+- Avoid duplicate video encoders.
+- Avoid unnecessary audio transcoding.
+- Use asynchronous recording writes.
+- Use bounded recording queues.
+- Use paginated SQLite queries.
+- Use indexed log queries.
+- Avoid continuous storage scans.
+- Avoid unnecessary thumbnail generation.
+- Limit performance chart history.
+- Stop inactive dashboard subscriptions.
+- Avoid unnecessary React re-renders.
+
+Preserve simultaneous streaming and recording functionality.
+
+## 44. Frontend optimization
+
+Review:
+
+- Bundle composition.
+- Route-level code splitting.
+- Role-based lazy loading.
+- Material UI imports.
+- Icon imports.
+- Unused dependencies.
+- Zustand store subscriptions.
+- React component rendering.
+- Theme creation.
+- Event listener lifecycle.
+- Chart rendering.
+- Large recording lists.
+- Large diagnostic log lists.
+
+Requirements:
+
+- Avoid loading COM 2 management features on COM 1.
+- Avoid unnecessary shared-state updates.
+- Use memoization where measurement demonstrates benefit.
+- Use stable component keys.
+- Use pagination or virtualization for large lists.
+- Dispose subscriptions.
+- Remove unused code.
+- Preserve accessibility.
+- Preserve light and dark themes.
+
+Do not introduce premature or unnecessary optimization complexity.
+
+## 45. Native Rust optimization
+
+Review:
+
+- Task lifecycle.
+- Thread usage.
+- Async cancellation.
+- Frame allocations.
+- Audio buffer allocations.
+- Media queue sizes.
+- Lock contention.
+- Serialization.
+- File writing.
+- Database access.
+- Native handle ownership.
+- Graphics resource lifetime.
+
+Requirements:
+
+- Avoid unnecessary allocations.
+- Avoid unnecessary memory copies.
+- Avoid blocking async executor threads.
+- Use bounded channels.
+- Avoid unbounded task creation.
+- Avoid excessive serialization.
+- Reuse compatible buffers.
+- Release native handles.
+- Preserve structured error handling.
+- Preserve memory safety.
+- Avoid unnecessary unsafe code.
+
+Do not use forced working-set trimming or artificial memory manipulation to improve benchmark numbers.
+
+## 46. Media pipeline optimization
+
+Requirements:
+
+- Prefer hardware encoding where supported.
+- Prefer hardware decoding where supported.
+- Prefer GPU-resident frame processing.
+- Minimize GPU-to-CPU copies.
+- Reuse graphics textures.
+- Avoid duplicate capture pipelines.
+- Avoid duplicate video encoding.
+- Avoid duplicate playback.
+- Drop stale video frames.
+- Preserve valid audio timing.
+- Use bounded audio queues.
+- Reuse existing WebRTC congestion control.
+- Preserve recording compatibility.
+- Preserve authorized media consumers.
+- Avoid unnecessary stream renegotiation.
+
+Validate actual hardware acceleration rather than relying solely on capability detection.
+
+## 47. Performance engineering targets
+
+Preserve the existing project targets.
+
+| Metric                        | Target                                                          |
+| ----------------------------- | --------------------------------------------------------------- |
+| Startup time                  | ≤2 seconds                                                      |
+| Idle CPU usage                | ≤1%                                                             |
+| Native idle working set       | ≤50 MB                                                          |
+| Total idle application memory | ≤150 MB original target                                         |
+| Default video quality         | 1080p / 30 FPS                                                  |
+| LAN end-to-end media latency  | ≤150 ms                                                         |
+| Active application CPU        | ≤20% with hardware acceleration, subject to hardware capability |
+| Installer size                | ≤15 MB excluding external runtime                               |
+| Continuous operation          | 8 hours                                                         |
+| Log synchronization interval  | 30 seconds                                                      |
+| Reconnection timeout          | 60 seconds                                                      |
+| Minimum recording free space  | 2 GB                                                            |
+
+Requirements:
+
+- Treat these as engineering targets, not verified results.
+- Define measurement units and methodology.
+- Distinguish native memory from WebView2 memory.
+- Distinguish working set from private committed memory.
+- Distinguish application usage from aggregate device usage.
+- Measure COM 1 and COM 2 separately.
+- Document hardware-dependent limitations.
+- Do not silently revise existing targets.
+
+The original 150 MB total idle memory target remains unresolved unless actual measurements demonstrate compliance or the user explicitly approves a revised target.
+
+## 48. Targeted performance validation
+
+Phase 9 is the designated optimization phase.
+
+Perform focused measurements to identify and resolve actual bottlenecks.
+
+Measure representative scenarios:
+
+| Scenario                     | Measurements                       |
+| ---------------------------- | ---------------------------------- |
+| Application startup          | Time to usable interface           |
+| COM 1 idle                   | CPU and memory                     |
+| COM 2 idle                   | CPU and memory                     |
+| Connected without media      | Connection overhead                |
+| COM 1 screen streaming       | CPU, GPU, memory, FPS and bitrate  |
+| Bidirectional streaming      | Both device resource usage         |
+| Video and audio streaming    | Media resource usage               |
+| Streaming and recording      | CPU, GPU, memory and disk activity |
+| Performance dashboard active | Monitoring overhead                |
+| Log synchronization active   | Management overhead                |
+| Viewer closed                | Resource release                   |
+| Session disconnected         | Resource cleanup                   |
+
+Requirements:
+
+- Use comparable release configurations.
+- Record actual hardware and Windows versions.
+- Use representative authorized test media.
+- Measure before and after significant optimizations.
+- Investigate meaningful regressions.
+- Avoid unnecessary repeated benchmarking.
+- Avoid mandatory 30-second, 1-minute, 5-minute and 15-minute sampling schedules.
+- Avoid extended soak tests during intermediate implementation.
+- Defer comprehensive eight-hour endurance testing to Phase 10.
+
+Do not fabricate performance results.
+
+## 49. Memory optimization investigation
+
+Investigate the unresolved total-memory target.
+
+Measure separately:
+
+- Native DualConnect process working set.
+- Native private memory.
+- Associated WebView2 browser process.
+- Associated WebView2 renderer processes.
+- Associated WebView2 GPU process.
+- Associated WebView2 utility processes.
+- Aggregate application private memory.
+- Aggregate process-tree working set.
+
+Requirements:
+
+- Compare against the existing Phase 2 baseline where comparable.
+- Identify application-controlled memory allocations.
+- Identify runtime-related memory overhead.
+- Review unnecessary WebView instances.
+- Review route-level initialization.
+- Review inactive viewer resources.
+- Review event listener retention.
+- Review recording and media buffer sizes.
+- Review resource release after disconnect.
+
+If the original memory target cannot be achieved with the current architecture:
+
+- Document measured results.
+- Explain the technical limitation.
+- Document optimization attempts.
+- Propose realistic alternatives.
+- Explain architectural trade-offs.
+- Request explicit approval before revising the target or replacing the existing desktop framework.
+
+## 50. Phase 9.12 — Update management
+
+Implement or complete secure application update checking.
+
+Preferred implementation:
+
+- Tauri Updater.
+- GitHub Releases.
+- Signed update artifacts.
+
+Requirements:
+
+- Check for updates once per application launch.
+- Check only when internet access is available.
+- Use asynchronous update checking.
+- Do not block application startup.
+- Display current application version.
+- Display available update version.
+- Display update information.
+- Support manual update checking.
+- Require user approval before downloading or installing updates.
+- Do not restart during an active session.
+- Do not interrupt active recordings.
+- Verify update signatures.
+- Reject invalid update signatures.
+- Handle unavailable update servers.
+- Preserve normal offline LAN functionality.
+
+If signed update infrastructure is not configured, report the feature as unavailable rather than accepting unsigned updates.
+
+Do not publish a production release during Phase 9.
+
+## 51. About and application information
+
+Complete the existing About page.
+
+Display:
+
+- Application name.
+- Application version.
+- Build information.
+- Protocol version.
+- Windows compatibility.
+- MIT license.
+- GitHub repository link.
+- Update status.
+- Supported media capabilities.
+- Hardware acceleration availability.
+
+Use actual application metadata.
+
+Do not display fabricated version or build information.
+
+## 52. Native IPC integration
 
 Suggested commands:
 
 ```text
-get_recording_capabilities
-get_recording_status
-request_recording_authorization
-respond_recording_authorization
-revoke_recording_authorization
-stop_recording
-stop_all_recordings
-get_recording_sessions
-get_recording_details
-get_recording_files
-get_recording_storage_info
-select_recording_directory
-save_recording_preferences
-open_recording_file
-open_recording_folder
-export_recording
-delete_recording
-delete_recording_session
-get_recoverable_recordings
-retry_recording_recovery
+get_local_device_information
+get_remote_device_information
+get_device_health
+
+get_local_performance_snapshot
+start_performance_monitoring
+stop_performance_monitoring
+get_remote_performance_snapshot
+get_media_statistics
+
+get_diagnostic_logs
+get_remote_diagnostic_logs
+get_log_sync_status
+request_diagnostic_sharing
+revoke_diagnostic_sharing
+export_diagnostic_logs
+
+get_device_configuration
+request_device_configuration_change
+approve_device_configuration_change
+reject_device_configuration_change
+
+get_security_status
+get_trusted_devices
+forget_trusted_device
+
+check_for_updates
+get_update_status
 ```
 
 Suggested native events:
 
 ```text
-recording-authorization-requested
-recording-authorization-changed
-recording-started
-recording-status-changed
-recording-interrupted
-recording-resumed
-recording-finalizing
-recording-completed
-recording-failed
-recording-stopped
-recording-storage-warning
-recording-recovery-started
-recording-recovery-completed
-recording-recovery-failed
-recording-library-updated
+device-health-changed
+performance-monitoring-started
+performance-snapshot-updated
+remote-performance-updated
+performance-monitoring-stopped
+
+diagnostic-log-received
+log-sync-started
+log-sync-completed
+log-sync-failed
+critical-diagnostic-event
+
+configuration-requested
+configuration-approved
+configuration-rejected
+configuration-applied
+
+security-status-changed
+trusted-device-revoked
+
+update-check-started
+update-available
+update-check-completed
+update-check-failed
 ```
 
 Requirements:
 
 - Implement only necessary commands and events.
-- Validate all IPC inputs.
+- Reuse existing contracts where possible.
+- Validate all inputs.
 - Keep Rust authoritative.
-- Use structured errors.
 - Use event-driven updates.
-- Clean up frontend event subscriptions.
-- Preserve least-privilege Tauri capabilities.
-- Restrict filesystem operations.
-- Do not expose unrestricted file access.
-- Do not transfer raw recording data through JSON IPC.
+- Preserve least-privilege capabilities.
+- Dispose frontend subscriptions.
+- Avoid unnecessary polling.
+- Do not expose unrestricted native functionality.
 
-## 37. Mock service replacement
+## 53. Mock service replacement
 
-Replace relevant mock implementations.
+Replace remaining relevant mock services.
 
 ```text
-ConnectionService       → Existing Native Implementation
-ScreenCaptureService    → Existing Native Implementation
-WindowCaptureService    → Existing Native Implementation
-AudioCaptureService     → Existing Native Implementation
-BidirectionalMedia      → Existing Native Implementation
-WindowService           → Existing Native Implementation
-
+ConnectionService       → Actual Native Implementation
+ScreenCaptureService    → Actual Native Implementation
+WindowCaptureService    → Actual Native Implementation
+AudioCaptureService     → Actual Native Implementation
+BidirectionalMedia      → Actual Native Implementation
+WindowService           → Actual Native Implementation
 RecordingService        → Actual Native Implementation
-RecordingStorageService → Actual Local Storage
-RecordingLibraryService → Actual SQLite Metadata
-RecordingRecoveryService → Actual Recovery Implementation
+RecordingStorageService → Actual Native Implementation
+RecordingLibraryService → Actual Native Implementation
+RecordingRecoveryService→ Actual Native Implementation
 
-RemoteMetricsService    → Mock / Unavailable
-RemoteLogService        → Mock / Unavailable
+DeviceManagementService → Actual Native Implementation
+PerformanceService      → Actual Native Implementation
+RemoteMetricsService    → Actual Native Implementation
+DiagnosticLogService    → Actual Native Implementation
+RemoteLogService        → Actual Native Implementation
+ConfigurationService    → Actual Native Implementation
+SecurityService         → Actual Native Implementation
+UpdateService           → Actual Secure Implementation
 ```
 
 Preserve deterministic mocks for automated tests.
 
-Do not silently substitute simulated recordings when actual recording fails.
+Remove simulated production data.
 
-## 38. Recording notifications
+Unsupported or unimplemented functionality must be clearly marked unavailable.
 
-Implement in-app and Windows notifications for:
+## 54. COM 2 final dashboard integration
 
-- Recording authorization requested.
-- Recording started.
-- Recording stopped.
-- Recording interrupted.
-- Recording resumed.
-- Recording completed.
-- Recording failed.
-- Low storage.
-- Recording recovery started.
-- Recording recovery completed.
-- Recording recovery failed.
+Complete the centralized management dashboard.
 
-Requirements:
-
-- Avoid duplicate notifications.
-- Avoid notification flooding.
-- Preserve visible recording indicators.
-- Display actionable errors.
-- Do not include captured media content.
-- Do not expose sensitive credentials.
-
-Notifications must not replace persistent recording indicators.
-
-## 39. Resource management
-
-Release:
-
-- Recording consumers.
-- Encoded video buffers.
-- Audio transcoding resources.
-- MP4 multiplexers.
-- File handles.
-- Temporary segment writers.
-- Database transactions.
-- Recording queues.
-- Cancellation tokens.
-- Recovery tasks.
-- Storage-monitoring tasks.
-- Event subscriptions.
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ DualConnect — Management Console               Connected ●  │
+├──────────────┬───────────────────────────────────────────────┤
+│ Dashboard    │ COM 1 Device             COM 2 Device        │
+│ Connection   │ PRIMARY-PC               COMPANION-PC        │
+│ Media        │ Healthy                  Healthy             │
+│ Recordings   ├───────────────────────────────────────────────┤
+│ Performance  │ Incoming Screen          Outgoing Window     │
+│ Logs         │ [ Live Video ]           [ Live Preview ]    │
+│ Settings     ├───────────────────────────────────────────────┤
+│              │ Audio Status             Recording Status    │
+│              │ Active                   ● Recording         │
+│              ├───────────────────────────────────────────────┤
+│              │ Storage                  Connection Health   │
+│              │ 128 GB Available         Healthy             │
+│              ├───────────────────────────────────────────────┤
+│              │ Recent Diagnostics                           │
+│              │ Actual application events                    │
+└──────────────┴───────────────────────────────────────────────┘
+```
 
 Requirements:
 
-- Release recording resources after recording stops.
-- Release resources after authorization revocation.
-- Release resources after session disconnect.
-- Finalize recordings during graceful application exit.
-- Preserve healthy live media when only recording stops.
-- Avoid orphaned recording tasks.
-- Avoid unbounded media buffering.
-- Avoid unnecessary background storage monitoring.
-- Avoid duplicate video encoders.
-- Keep recording processing exclusive to COM 2.
+- Display actual device health.
+- Display actual connection state.
+- Display actual media state.
+- Display actual recording state.
+- Display actual storage information.
+- Display recent authorized diagnostic events.
+- Provide quick access to management pages.
+- Avoid continuous detailed performance collection on the dashboard.
+- Preserve lightweight rendering.
+- Preserve accessible controls.
 
-## 40. Security and privacy requirements
+## 55. Final settings integration
 
-Mandatory:
+Complete the existing Settings sections:
 
-- Authenticated device sessions.
-- Encrypted media transport.
-- Explicit recording authorization.
-- Session-specific recording consent.
-- Separate screen and audio recording permissions.
-- Visible recording indicators on both devices.
-- Accessible local recording stop controls.
-- Appropriate participant permission for third-party content.
-- Independent recording authorization revocation.
-- Local COM 2 storage.
-- Restricted filesystem operations.
-- No hidden recording.
-- No unauthorized recording.
-- No recording after authorization revocation.
-- No recording of protected content.
-- No microphone capture.
-- No meeting-platform restriction bypass.
-- No application concealment.
-- No cloud uploads.
-- No automatic recording-file transmission.
-- No captured media content in diagnostic logs.
+```text
+General
+Appearance
+Connection
+Display and Media
+Audio
+Recording and Storage
+Device Configuration
+Privacy and Security
+Notifications
+Keyboard Shortcuts
+Developer Diagnostics
+About
+```
 
-Protect recording files using appropriate Windows filesystem permissions.
+Requirements:
 
-Do not claim recordings are encrypted at rest unless encryption is actually implemented and verified.
+- Preserve manual Save and Cancel behavior.
+- Validate configuration values.
+- Persist approved preferences.
+- Support safe schema migrations.
+- Display pending configuration changes.
+- Preserve existing recordings and logs when resetting preferences.
+- Require confirmation before destructive actions.
+- Preserve local permission boundaries.
+- Display actual security and capability information.
+- Remove remaining simulated settings behavior.
 
-## 41. Error handling
-
-| Error                           | Expected behavior                                     |
-| ------------------------------- | ----------------------------------------------------- |
-| Recording authorization denied  | Do not initialize recording                           |
-| Recording source unavailable    | Wait for authorized stream or stop affected recording |
-| Storage directory invalid       | Request valid directory                               |
-| Storage permission denied       | Display actionable error                              |
-| Insufficient disk space         | Prevent recording or finalize safely                  |
-| Storage disconnected            | Stop affected recording and preserve recoverable data |
-| MP4 initialization failed       | Release recording resources                           |
-| Video format incompatible       | Use supported recording conversion or report error    |
-| Audio conversion failed         | Preserve valid video recording where possible         |
-| Recording queue overloaded      | Preserve valid segments and report interruption       |
-| Recording finalization failed   | Preserve recovery segments                            |
-| Database operation failed       | Preserve media files and report metadata error        |
-| Network interrupted             | Preserve completed segments                           |
-| Recording authorization revoked | Immediately stop affected recording                   |
-| Application crashed             | Attempt recovery on next COM 2 launch                 |
-| Recording file missing          | Mark file unavailable                                 |
-| Export failed                   | Preserve original recording                           |
-| Deletion failed                 | Preserve accurate metadata                            |
-
-Use structured errors and actionable messages.
-
-Do not expose sensitive information or captured content.
-
-## 42. Suggested project organization
+## 56. Suggested project organization
 
 Adapt the existing Cargo workspace.
 
 ```text
 crates/
-├── recording/
+├── core/
+├── connection/
 │   └── src/
-│       ├── coordinator/
+│       ├── protocol/
+│       ├── management/
+│       ├── configuration/
+│       └── recovery/
+├── diagnostics/
+│   └── src/
+│       ├── performance/
+│       ├── process_metrics/
+│       ├── system_metrics/
+│       ├── media_metrics/
+│       ├── logging/
+│       ├── synchronization/
+│       └── export/
+├── security/
+│   └── src/
+│       ├── identity/
 │       ├── authorization/
-│       ├── consumers/
-│       ├── muxing/
-│       ├── audio_conversion/
-│       ├── segments/
-│       ├── finalization/
-│       ├── recovery/
-│       └── lifecycle/
+│       ├── trust/
+│       ├── validation/
+│       └── credentials/
 ├── storage/
 │   └── src/
 │       ├── database/
 │       ├── migrations/
-│       ├── recording_repository/
-│       ├── filesystem/
-│       ├── disk_space/
-│       └── export/
-├── media/
-├── audio/
+│       ├── log_repository/
+│       └── preferences/
 ├── screen/
-├── connection/
-├── security/
-├── diagnostics/
-├── windows-native/
-└── core/
+├── audio/
+├── media/
+├── recording/
+└── windows-native/
 ```
 
 Frontend:
@@ -1452,18 +1894,25 @@ src/
 ├── features/
 │   ├── primary-client/
 │   ├── management-console/
+│   ├── connection/
+│   ├── media/
+│   ├── viewer/
 │   ├── recording/
-│   │   ├── RecordingDashboard.tsx
-│   │   ├── RecordingAuthorizationDialog.tsx
-│   │   ├── RecordingIndicator.tsx
-│   │   ├── RecordingLibrary.tsx
-│   │   ├── RecordingGrid.tsx
-│   │   ├── RecordingList.tsx
-│   │   ├── RecordingDetails.tsx
-│   │   ├── RecordingStorage.tsx
-│   │   ├── RecordingSettings.tsx
-│   │   └── RecordingRecovery.tsx
-│   └── settings/
+│   ├── performance/
+│   │   ├── PerformanceDashboard.tsx
+│   │   ├── DeviceMetricsCard.tsx
+│   │   ├── PerformanceCharts.tsx
+│   │   └── MediaStatistics.tsx
+│   ├── logs/
+│   │   ├── CentralizedLogs.tsx
+│   │   ├── LogFilters.tsx
+│   │   ├── LogDetails.tsx
+│   │   └── LogExport.tsx
+│   ├── settings/
+│   │   ├── DeviceConfiguration.tsx
+│   │   ├── SecuritySettings.tsx
+│   │   └── DiagnosticsSettings.tsx
+│   └── updates/
 ├── services/
 │   ├── contracts/
 │   ├── ipc/
@@ -1476,30 +1925,72 @@ Reuse existing files and naming conventions.
 
 Do not unnecessarily restructure the project.
 
-## 43. Lightweight implementation requirements
+## 57. Security and privacy requirements
 
-- Initialize recording only on COM 2.
-- Initialize recording only when authorized.
-- Reuse existing encoded media.
-- Avoid duplicate capture pipelines.
-- Avoid duplicate video encoding.
-- Avoid unnecessary video transcoding.
-- Use asynchronous disk writing.
-- Use bounded media queues.
-- Avoid loading entire recordings into memory.
-- Use paginated recording library queries.
+Mandatory:
+
+- Authenticated encrypted device communication.
+- Encrypted media transport.
+- Explicit local capture authorization.
+- Explicit recording authorization.
+- Approved diagnostic-sharing scope.
+- Approved remote configuration scope.
+- Visible sharing indicators.
+- Visible recording indicators.
+- Accessible local stop controls.
+- Independent permission revocation.
+- Restricted native IPC.
+- Restricted filesystem access.
+- Sanitized diagnostic logs.
+- Secure credential storage.
+- Signed application updates.
+- No hidden capture.
+- No hidden recording.
+- No application concealment.
+- No screen-sharing exclusion.
+- No meeting-platform detection bypass.
+- No remote keyboard control.
+- No remote mouse control.
+- No unrestricted remote administration.
+- No arbitrary command execution.
+- No unauthorized process inspection.
+- No cloud uploads.
+- No automatic external diagnostic reporting.
+
+COM 2 must never override COM 1 local permissions.
+
+## 58. Resource management
+
+Release:
+
+- Performance monitoring subscriptions.
+- Remote metric subscriptions.
+- Native performance counter handles.
+- Log synchronization tasks.
+- Log batch queues.
+- Configuration requests.
+- Database transactions.
+- Update-check tasks.
+- Event subscriptions.
+- Timers.
+- Canceled management operations.
+- Inactive media resources.
+
+Requirements:
+
+- Avoid orphaned tasks.
+- Avoid duplicate subscriptions.
+- Avoid unbounded management queues.
+- Avoid unbounded performance history.
 - Avoid unnecessary database polling.
-- Avoid unnecessary storage scans.
-- Avoid generating thumbnails continuously.
-- Preserve role-based lazy loading.
-- Keep COM 1 management functionality minimal.
-- Release inactive resources.
+- Avoid unnecessary log synchronization.
+- Stop management operations after disconnection.
+- Stop affected operations after permission revocation.
+- Release all resources during application exit.
 
-Do not perform extended performance benchmarking during Phase 8.
+## 59. Feature-first development validation
 
-## 44. Feature-first validation
-
-During development:
+During intermediate implementation:
 
 - Implement required features.
 - Run TypeScript validation.
@@ -1513,153 +2004,151 @@ During development:
 
 Do not perform:
 
-- Idle resource sampling.
-- Extended soak testing.
-- Repeated startup benchmarking.
-- Detailed CPU, RAM or GPU benchmarking.
-- Repeated memory stress testing.
 - Repeated installer generation.
-- Extensive intermediate documentation.
+- Mandatory idle sampling schedules.
+- Repeated full-system benchmarking after every feature.
+- Extended intermediate soak testing.
 - Unnecessary screenshot generation.
+- Extensive intermediate documentation.
 
-Defer comprehensive performance optimization to Phase 9.
+Perform targeted optimization measurements during the dedicated Phase 9 optimization step.
 
-Defer final release validation to Phase 10.
+Defer comprehensive production validation to Phase 10.
 
-## 45. Automated tests
+## 60. Automated tests
 
 Add relevant tests covering:
 
-- Recording authorization validation.
-- Automatic recording start conditions.
-- Unauthorized recording prevention.
-- Independent recording pipelines.
-- Duplicate recording prevention.
-- Recording state transitions.
-- Recording cancellation.
-- Audio recording permission.
-- Recording authorization revocation.
-- Media timestamp handling.
-- MP4 multiplexing.
-- Recording segment ordering.
-- Recording finalization.
-- Session directory creation.
-- Unique session identifiers.
-- SQLite migrations.
-- Recording metadata persistence.
-- Storage path validation.
-- Disk-space threshold handling.
-- Recovery metadata validation.
-- Interrupted recording recovery.
-- Recording library queries.
-- File existence validation.
-- Recording export.
-- Recording deletion.
-- Viewer and recording independence.
+- Device information collection.
+- Unsupported hardware metrics.
+- CPU metric calculations.
+- Performance subscription lifecycle.
+- Remote monitoring authorization.
+- Monitoring cancellation.
+- Stale metric handling.
+- Bounded metric history.
+- Diagnostic log sanitization.
+- Log rotation.
+- Log retention.
+- Log batch creation.
+- Log deduplication.
+- Log acknowledgment.
+- Log synchronization recovery.
+- Critical-error rate limiting.
+- Configuration validation.
+- Configuration approval.
+- Configuration rejection.
+- Configuration version conflicts.
+- Unauthorized management requests.
+- Session authorization enforcement.
+- Trusted-device revocation.
+- Invalid protocol messages.
+- Oversized payload rejection.
+- Filesystem path validation.
 - Resource cleanup.
+- Update signature verification.
+- Existing media and recording regression behavior.
 
 Preserve existing frontend and Rust tests.
 
-Use deterministic test media and temporary directories where appropriate.
+Use deterministic mocks and temporary directories where appropriate.
 
-## 46. Phase 8.12 — Actual functional validation
+## 61. Actual functional validation
 
 Use two authorized Windows computers connected to the same LAN where available.
 
-Use self-generated or otherwise authorized test media.
-
-### Scenario A — Automatic COM 1 recording
+### Scenario A — Remote performance monitoring
 
 1. Launch COM 1 and COM 2.
 2. Establish the authenticated connection.
-3. Authorize COM 1 screen sharing.
-4. Authorize COM 1 audio sharing.
-5. Approve separate recording permissions.
-6. Verify recording starts automatically on COM 2.
-7. Verify visible recording indicators on both devices.
-8. Verify actual recording duration.
-9. Stop recording from COM 1.
-10. Verify recording stops.
-11. Verify healthy live streaming remains operational.
-12. Verify `COM1_Screen.mp4` is finalized.
-13. Open the recording using the default Windows media player.
-14. Verify authorized video and audio playback.
+3. Approve diagnostic sharing.
+4. Open COM 2 Performance page.
+5. Verify actual COM 1 metrics.
+6. Verify actual COM 2 metrics.
+7. Start authorized video streaming.
+8. Verify media statistics.
+9. Start authorized audio streaming.
+10. Verify audio statistics.
+11. Start authorized recording.
+12. Verify recording statistics.
+13. Close the Performance page.
+14. Verify detailed monitoring stops.
 
-### Scenario B — Simultaneous recording
+### Scenario B — Centralized logs
 
-1. Start authorized COM 1 screen and audio sharing.
-2. Start authorized COM 2 application window sharing.
-3. Approve the required recording permissions.
-4. Verify both recording pipelines start independently.
-5. Verify separate recording durations.
-6. Verify separate recording file sizes.
-7. Stop COM 2 recording.
-8. Verify COM 1 recording continues.
-9. Disconnect the session.
-10. Verify both available MP4 files are finalized.
-11. Verify session metadata.
+1. Establish an authenticated session.
+2. Approve diagnostic log sharing.
+3. Generate normal application events on COM 1.
+4. Verify local log creation.
+5. Verify batch synchronization within the configured interval.
+6. Generate a controlled critical diagnostic event.
+7. Verify prioritized synchronization.
+8. Verify COM 2 combined log view.
+9. Verify filtering and search.
+10. Verify diagnostic export.
+11. Interrupt the network.
+12. Verify local logs remain available.
+13. Reconnect.
+14. Verify authorized synchronization resumes without duplicate entries.
 
-### Scenario C — Viewer independence
+### Scenario C — Device configuration
 
-1. Start authorized recording.
-2. Pause the COM 2 viewer.
-3. Verify recording continues.
-4. Mute local audio playback.
-5. Verify authorized audio recording continues.
-6. Close the viewer.
-7. Verify recording continues.
-8. Reopen the viewer.
-9. Verify live playback resumes.
-10. Stop recording.
-11. Verify finalized media.
+1. Open COM 2 Device Configuration.
+2. Retrieve actual COM 1 configuration.
+3. Request a supported video quality change.
+4. Verify authorization validation.
+5. Verify effective configuration.
+6. Request an unsupported value.
+7. Verify rejection.
+8. Request a change requiring fresh local authorization.
+9. Verify COM 1 approval dialog.
+10. Reject the request.
+11. Verify existing configuration remains unchanged.
 
-### Scenario D — Storage management
+### Scenario D — Security validation
 
-1. Select a temporary authorized recording directory.
-2. Start an authorized recording.
-3. Verify actual file creation.
-4. Verify storage information.
-5. Simulate insufficient storage using a controlled test.
-6. Verify safe recording finalization.
-7. Verify live media remains operational.
-8. Verify previous recordings are not deleted.
+- Verify unauthorized management requests are rejected.
+- Verify expired session requests are rejected.
+- Verify malformed messages are rejected.
+- Verify oversized payloads are rejected.
+- Verify revoked trusted devices cannot reconnect automatically.
+- Verify recording revocation stops recording.
+- Verify diagnostic-sharing revocation stops synchronization.
+- Verify monitoring revocation stops collection.
+- Verify sensitive values do not appear in logs.
+- Verify filesystem operations remain scoped.
 
-Do not deliberately exhaust the user's actual system drive.
+### Scenario E — Complete application workflow
 
-### Scenario E — Crash recovery
+1. Establish an authenticated connection.
+2. Start authorized COM 1 screen sharing.
+3. Start authorized COM 1 audio sharing.
+4. Start authorized COM 2 application window sharing.
+5. Open COM 1 fullscreen viewer.
+6. Approve recording.
+7. Verify both recording pipelines.
+8. Open COM 2 Performance page.
+9. Verify actual device and media statistics.
+10. Open centralized Logs page.
+11. Verify actual synchronized logs.
+12. Apply an approved quality configuration.
+13. Interrupt and restore the network.
+14. Verify authorized recovery.
+15. Stop recording.
+16. Verify finalized MP4 files.
+17. Disconnect.
+18. Verify media and management resource cleanup.
 
-1. Start a recording using authorized test media.
-2. Verify recoverable recording segments exist.
-3. Simulate an unexpected recording-process interruption in a controlled test environment.
-4. Relaunch COM 2.
-5. Verify incomplete recording detection.
-6. Verify automatic recovery attempt.
-7. Verify recovered MP4 playback where recovery succeeds.
-8. Verify accurate recovery metadata.
-9. Verify no new live recording starts without authorization.
+Do not claim physical two-device validation if only localhost testing was performed.
 
-### Scenario F — Recording library
-
-- Verify grid and list views.
-- Verify search and filtering.
-- Verify sorting.
-- Verify recording details.
-- Verify external playback.
-- Verify Open Folder.
-- Verify export.
-- Verify deletion confirmation.
-- Verify metadata consistency.
-- Verify missing-file handling.
-
-Do not claim tests were completed when the required environment was unavailable.
-
-## 47. Final quality checks
+## 62. Final quality checks
 
 Execute existing script equivalents:
 
 ```bash
 npm.cmd run typecheck
 npm.cmd run lint
+npm.cmd run format:check
 npm.cmd run test:run
 npm.cmd run build
 ```
@@ -1673,189 +2162,215 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Perform a basic native desktop run.
+Additionally:
 
-Validate actual generated MP4 files.
+- Run available dependency security checks.
+- Perform a basic native desktop run.
+- Verify actual centralized management functionality.
+- Verify existing media functionality.
+- Verify actual recording playback.
+- Verify resource cleanup.
+- Verify targeted performance measurements.
 
-Do not repeatedly generate installers.
+Record actual results and unresolved failures.
 
-Record actual test results and unresolved failures.
-
-## 48. Documentation
+## 63. Documentation
 
 Create or update only necessary documentation:
 
 ```text
 docs/
-├── PHASE_8_REPORT.md
-├── PHASE_9_READINESS.md
-├── RECORDING_ARCHITECTURE.md
-├── RECORDING_STORAGE.md
-├── RECORDING_RECOVERY.md
-├── DATABASE_SCHEMA.md
-├── MEDIA_PIPELINE.md
+├── PHASE_9_REPORT.md
+├── PHASE_9_PERFORMANCE_REPORT.md
+├── PHASE_9_SECURITY_REPORT.md
+├── PHASE_10_READINESS.md
+├── DEVICE_MANAGEMENT_ARCHITECTURE.md
+├── PERFORMANCE_MONITORING.md
+├── LOG_SYNCHRONIZATION.md
+├── DEVICE_CONFIGURATION.md
 ├── CONTROL_PROTOCOL.md
 ├── SECURITY_DESIGN.md
+├── DATABASE_SCHEMA.md
+├── UPDATE_ARCHITECTURE.md
 └── KNOWN_LIMITATIONS.md
 ```
 
 Document:
 
-- Recording architecture.
-- Automatic recording conditions.
-- Recording authorization.
-- COM 1 media recording.
-- COM 2 window recording.
-- Encoded media reuse.
-- MP4 generation.
-- Audio conversion.
-- Session storage.
-- SQLite schema.
-- Disk-space protection.
-- Recording interruption handling.
-- Crash recovery.
-- Recording library.
-- External playback.
+- Centralized management architecture.
+- Actual performance collection.
+- Remote monitoring.
+- Log synchronization.
+- Device configuration.
+- Security findings and fixes.
+- Connection reliability improvements.
+- Performance optimization results.
+- Remaining performance limitations.
+- Update implementation.
 - Actual functional test results.
-- Remaining limitations.
+- Phase 10 prerequisites.
 
-Target Phase 8 milestone version: `0.7.0`.
+Target Phase 9 milestone version: `0.8.0`.
 
 Preserve the existing project versioning strategy.
 
-## 49. Acceptance criteria
+## 64. Acceptance criteria
 
-- [ ] Existing Phase 7 functionality preserved.
-- [ ] Native recording foundation implemented.
-- [ ] Recording engine exclusive to COM 2.
-- [ ] Explicit session-specific recording authorization implemented.
-- [ ] Automatic recording after authorization implemented.
-- [ ] Independent recording initialization implemented.
-- [ ] Actual COM 1 screen recording implemented.
-- [ ] Authorized COM 1 audio recording implemented.
-- [ ] Actual COM 2 application window recording implemented.
-- [ ] Existing encoded media reused where compatible.
-- [ ] Valid MP4 generation implemented.
-- [ ] Audio and video synchronization preserved.
-- [ ] Separate session recording files implemented.
-- [ ] Per-session directory management implemented.
-- [ ] Session JSON metadata implemented.
-- [ ] SQLite recording metadata implemented.
-- [ ] Custom recording location implemented.
-- [ ] Minimum 2 GB storage protection implemented.
-- [ ] Recording storage information implemented.
-- [ ] Viewer and recording independence implemented.
-- [ ] Recording interruption handling implemented.
-- [ ] Recoverable recording segments implemented.
-- [ ] Automatic crash recovery implemented.
-- [ ] Safe recording finalization implemented.
-- [ ] Recording library grid view implemented.
-- [ ] Recording library list view implemented.
-- [ ] Recording search and filtering implemented.
-- [ ] External recording playback implemented.
-- [ ] Recording export implemented.
-- [ ] Recording deletion implemented.
-- [ ] Manual recording retention preserved.
-- [ ] Visible recording indicators implemented.
-- [ ] COM 1 recording revocation implemented.
-- [ ] COM 2 recording management implemented.
-- [ ] COM 1 lightweight architecture preserved.
-- [ ] No recording files generated on COM 1.
+### Centralized management
+
+- [ ] Existing Phase 8 functionality preserved.
+- [ ] Actual device information implemented.
+- [ ] Actual device health implemented.
+- [ ] Local performance monitoring implemented.
+- [ ] Authorized remote performance monitoring implemented.
+- [ ] Application-level metrics implemented.
+- [ ] Aggregate device metrics implemented.
+- [ ] Supported GPU metrics implemented.
+- [ ] On-demand monitoring implemented.
+- [ ] Actual media statistics implemented.
+- [ ] COM 2 Performance dashboard completed.
+
+### Centralized logging
+
+- [ ] Structured diagnostic logging implemented.
+- [ ] Local logs retained on both devices.
+- [ ] Daily log rotation implemented.
+- [ ] 30-day diagnostic retention implemented.
+- [ ] 30-second batch synchronization implemented.
+- [ ] Prioritized critical-error synchronization implemented.
+- [ ] Log deduplication implemented.
+- [ ] Synchronization recovery implemented.
+- [ ] Centralized Logs page completed.
+- [ ] Manual diagnostic export implemented.
+
+### Device configuration
+
+- [ ] Actual remote configuration retrieval implemented.
+- [ ] Approved configuration changes implemented.
+- [ ] Local authorization requirements enforced.
+- [ ] Configuration persistence implemented.
+- [ ] Configuration rejection handled.
+- [ ] Requested and effective configuration displayed.
+
+### Security and reliability
+
+- [ ] Device identity security reviewed.
+- [ ] Pairing security reviewed.
+- [ ] Trusted-device revocation validated.
+- [ ] Session authorization enforced natively.
+- [ ] Native IPC security reviewed.
+- [ ] Filesystem security reviewed.
+- [ ] Dependency security reviewed.
+- [ ] Sensitive log sanitization validated.
+- [ ] Failure isolation validated.
+- [ ] Authorized reconnection validated.
 - [ ] Resource cleanup validated.
+
+### Optimization and closure
+
+- [ ] COM 1 lightweight architecture preserved.
+- [ ] COM 2 management console completed.
+- [ ] Frontend optimization completed.
+- [ ] Native resource optimization completed.
+- [ ] Media pipeline optimization completed.
+- [ ] Targeted performance measurements completed.
+- [ ] Original performance targets evaluated.
+- [ ] Remaining performance limitations documented.
+- [ ] Secure update checking implemented or explicitly marked blocked.
+- [ ] Remaining production mock services replaced.
 - [ ] Existing tests preserved.
 - [ ] Relevant new tests passed.
-- [ ] Actual MP4 playback validated or explicitly marked pending.
 - [ ] Actual two-device validation completed or marked pending.
-- [ ] Phase 9 readiness assessed.
+- [ ] Phase 10 readiness assessed.
 
-## 50. Out of scope
+## 65. Out of scope
 
 Do not implement:
 
+- Cloud infrastructure.
 - Cloud recording storage.
-- Automatic recording uploads.
-- Remote recording-file synchronization.
-- Internal video player.
-- Video editing.
+- External monitoring servers.
+- Automatic diagnostic uploads.
+- Unrestricted remote administration.
+- Remote keyboard or mouse control.
+- Arbitrary remote command execution.
+- Hidden capture.
+- Hidden recording.
+- Application concealment.
+- Screen-sharing exclusion.
+- Meeting-platform restriction bypass.
 - AI transcription.
 - AI recording summaries.
-- Automatic recording deletion.
-- Microphone recording.
-- COM 2 system audio recording.
-- Hidden recording.
-- Unauthorized recording.
-- Application concealment.
-- Remote keyboard or mouse control.
-- Actual centralized remote log synchronization.
-- Actual remote performance collection.
-- Comprehensive application performance optimization.
-- Final production release.
+- Internal video editing.
+- Final public production release.
+- Comprehensive eight-hour endurance testing.
+- Final production installer distribution.
 
-Centralized management, security hardening and performance optimization belong to Phase 9.
+Final release validation and distribution belong to Phase 10.
 
-Final testing and production release belong to Phase 10.
-
-## 51. Final report
+## 66. Final report
 
 Provide a concise report containing:
 
 - Features completed.
 - Important files modified.
-- Dependencies added.
-- Recording architecture.
-- Automatic recording implementation.
-- Media pipeline reuse.
-- MP4 generation implementation.
-- Audio conversion implementation.
-- SQLite implementation.
-- Storage management.
-- Recording recovery implementation.
-- Recording library implementation.
-- Native commands and events added.
-- Actual frontend and Rust test results.
-- Actual MP4 playback results.
-- Actual two-device recording results.
-- Git commit information.
+- Dependencies added or removed.
+- Centralized management implementation.
+- Performance monitoring implementation.
+- Remote log synchronization implementation.
+- Device configuration implementation.
 - Security findings.
+- Security fixes.
+- Connection reliability improvements.
+- Performance optimization changes.
+- Before-and-after performance measurements.
+- Original target compliance.
+- Remaining performance limitations.
+- Update implementation status.
+- Actual frontend and Rust test results.
+- Actual two-device validation results.
+- Git commit information.
 - Remaining blockers.
 - Implementation decisions.
-- Phase 9 prerequisites.
+- Phase 10 prerequisites.
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 9
+READY FOR PHASE 10
 
 PARTIALLY READY — ACTION REQUIRED
 
 BLOCKED — PREREQUISITES REQUIRED
 ```
 
-Do not fabricate implementation or test results.
+Do not fabricate implementation, security or performance results.
 
-## 52. Final instructions
+## 67. Final instructions
 
 - Continue from the existing DualConnect repository.
-- Verify Phase 7 prerequisites.
-- Implement actual automatic recording after explicit authorization.
-- Record COM 1 screen and authorized audio on COM 2.
-- Record COM 2 outgoing application window on COM 2.
-- Generate separate MP4 files.
-- Maintain per-session recording organization.
-- Reuse existing encoded media wherever compatible.
-- Implement SQLite recording metadata.
-- Implement local storage management.
-- Preserve the minimum 2 GB free-space threshold.
-- Implement automatic recovery attempts.
-- Implement the actual recording library.
-- Support external Windows media playback.
-- Preserve recording independence from viewer playback.
-- Keep all recording processing and storage on COM 2.
+- Verify Phase 8 prerequisites.
+- Implement actual centralized device management.
+- Implement actual remote performance monitoring.
+- Collect detailed metrics only on demand.
+- Implement centralized diagnostic log synchronization.
+- Preserve the 30-second synchronization interval.
+- Preserve immediate critical-error delivery with rate limiting.
+- Preserve 30-day diagnostic log retention.
+- Implement approved device configuration.
+- Preserve local permission boundaries.
+- Complete security hardening.
+- Improve connection and media reliability.
+- Optimize COM 1 and COM 2 resource consumption.
+- Investigate unresolved performance targets.
+- Replace remaining relevant production mock services.
+- Complete secure update checking where prerequisites are available.
+- Preserve all existing media and recording functionality.
 - Keep COM 1 lightweight.
-- Preserve visible recording indicators and local authorization controls.
+- Keep advanced management functionality on COM 2.
 - Prioritize feature completion.
-- Avoid unnecessary benchmarking and documentation.
-- Complete all Phase 8 steps sequentially.
-- Stop before Phase 9.
+- Avoid unnecessary repetitive benchmarking.
+- Complete all Phase 9 steps sequentially.
+- Stop before Phase 10.
 
-**Start DualConnect Phase 8 development now.**
+**Start DualConnect Phase 9 development now.**

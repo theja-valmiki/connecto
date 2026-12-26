@@ -1,3 +1,4 @@
+use super::management::Packet;
 use super::{Deserialize, Fault, Result, Serialize};
 use dualconnect_security::identity::Peer;
 /// The owner alone can change the grant.
@@ -11,12 +12,21 @@ pub enum Permission {
     RecordAudio,
     Window,
     WindowRecord,
+    Metrics,
+    Logs,
+    Configuration,
 }
 impl Permission {
     pub(super) fn primary(self) -> bool {
         matches!(
             self,
-            Self::Screen | Self::Audio | Self::Record | Self::RecordAudio
+            Self::Screen
+                | Self::Audio
+                | Self::Record
+                | Self::RecordAudio
+                | Self::Metrics
+                | Self::Logs
+                | Self::Configuration
         )
     }
 }
@@ -45,8 +55,7 @@ pub(super) enum Body {
     Pong(u64),
     Request(Permission),
     Grant(Permission, bool, Option<u64>),
-    ConfigurationRequest(bool),
-    ConfigurationResponse(u64, bool),
+    Management(Packet),
     Disconnect,
     Error,
 }
@@ -70,10 +79,9 @@ impl Frame {
             Body::Audio(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
-            Body::Recording(..) | Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
+            Body::Recording(..) if primary => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
             Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
-            Body::ConfigurationResponse(_, _) if !primary => Err(Fault::Denied),
             _ => Ok(()),
         }
     }
@@ -83,6 +91,14 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    Cadence {
+        session: String,
+        seconds: u8,
+    },
+    Manage {
+        session: String,
+        packet: Packet,
+    },
     #[serde(skip)]
     Tap {
         session: String,
@@ -131,6 +147,13 @@ pub enum Action {
 #[serde(tag = "type", rename_all = "camelCase")]
 #[allow(missing_docs, reason = "State transition events")]
 pub enum Event {
+    Heartbeat {
+        link: String,
+    },
+    Management {
+        link: String,
+        packet: Packet,
+    },
     Recording {
         screen: bool,
         audio: bool,
