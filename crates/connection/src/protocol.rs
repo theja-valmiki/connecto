@@ -8,12 +8,16 @@ pub enum Permission {
     Screen,
     Audio,
     Record,
+    RecordAudio,
     Window,
     WindowRecord,
 }
 impl Permission {
     pub(super) fn primary(self) -> bool {
-        matches!(self, Self::Screen | Self::Audio | Self::Record)
+        matches!(
+            self,
+            Self::Screen | Self::Audio | Self::Record | Self::RecordAudio
+        )
     }
 }
 #[derive(Serialize, Deserialize)]
@@ -36,6 +40,7 @@ pub(super) enum Body {
     Audio(dualconnect_audio::protocol::Signal),
     Video(super::video::Signal),
     WindowVideo(super::video::Signal),
+    Recording(bool, bool, bool),
     Ping,
     Pong(u64),
     Request(Permission),
@@ -65,9 +70,9 @@ impl Frame {
             Body::Audio(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
+            Body::Recording(..) | Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
             Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
-            Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::ConfigurationResponse(_, _) if !primary => Err(Fault::Denied),
             _ => Ok(()),
         }
@@ -78,6 +83,19 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    #[serde(skip)]
+    Tap {
+        session: String,
+        source: u32,
+        sink: dualconnect_media::stream::Tap,
+    },
+    #[serde(skip)]
+    Recording {
+        session: String,
+        screen: bool,
+        audio: bool,
+        window: bool,
+    },
     Audio {
         session: String,
         command: dualconnect_audio::protocol::Command,
@@ -113,6 +131,11 @@ pub enum Action {
 #[serde(tag = "type", rename_all = "camelCase")]
 #[allow(missing_docs, reason = "State transition events")]
 pub enum Event {
+    Recording {
+        screen: bool,
+        audio: bool,
+        window: bool,
+    },
     Audio {
         session: String,
         signal: dualconnect_audio::protocol::Signal,

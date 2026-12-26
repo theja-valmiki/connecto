@@ -1,18 +1,21 @@
-# DualConnect — Phase 7: Windows Desktop Integration & Viewer Window Management
+# DualConnect — Phase 8: Automatic Recording, Storage Management & Crash Recovery
 
 ## 1. Objective
 
-- Act as a Senior Windows Native Application Engineer, Rust Developer, Tauri Developer and React TypeScript Developer.
+- Act as a Senior Rust Developer, Windows Media Engineer, WebRTC Engineer, Database Architect and React TypeScript Developer.
 - Continue development of the existing DualConnect application.
-- Implement Windows virtual desktop compatibility.
-- Implement professional native viewer window management.
-- Improve COM 1 fullscreen viewer accessibility.
-- Support multiple monitors.
-- Implement application-scoped keyboard shortcuts.
-- Preserve simultaneous bidirectional video streaming and COM 1 audio streaming.
+- Implement automatic recording on COM 2 after explicit session-specific recording authorization.
+- Record the incoming COM 1 screen and authorized audio.
+- Record the outgoing COM 2 application window.
+- Generate separate MP4 files for both streams.
+- Implement per-session recording management.
+- Implement local storage management.
+- Implement automatic recording recovery after unexpected interruptions.
+- Replace Phase 2 mock recording services with actual native implementations.
+- Keep all recording processing and storage on COM 2.
 - Preserve the lightweight COM 1 architecture.
 - Follow the feature-first development approach.
-- Do not implement Phase 8 or subsequent phases.
+- Do not implement Phase 9 or subsequent phases.
 
 ## 2. GitHub repository
 
@@ -23,14 +26,14 @@ Branch strategy:
 ```text
 main
 develop
-feature/phase-7-windows-integration
+feature/phase-8-recording-storage
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 6 implementation.
-- Continue from the verified Phase 6 integration commit.
+- Verify Phase 7 implementation.
+- Continue from the verified Phase 7 integration commit.
 - Preserve existing Git history and MIT license.
 - Preserve unrelated user changes.
 - Commit completed features separately.
@@ -44,12 +47,12 @@ Review the existing source code and available documentation:
 ```text
 docs/PROJECT_BLUEPRINT.md
 docs/ARCHITECTURE.md
-docs/PHASE_6_REPORT.md
-docs/PHASE_7_READINESS.md
-docs/BIDIRECTIONAL_MEDIA_ARCHITECTURE.md
-docs/AUDIO_CAPTURE_ARCHITECTURE.md
+docs/PHASE_7_REPORT.md
+docs/PHASE_8_READINESS.md
 docs/MEDIA_PIPELINE.md
 docs/WEBRTC_ARCHITECTURE.md
+docs/AUDIO_CAPTURE_ARCHITECTURE.md
+docs/BIDIRECTIONAL_MEDIA_ARCHITECTURE.md
 docs/SECURITY_DESIGN.md
 docs/KNOWN_LIMITATIONS.md
 ```
@@ -57,929 +60,1389 @@ docs/KNOWN_LIMITATIONS.md
 Verify:
 
 - Authenticated LAN connection.
-- COM 1 to COM 2 video streaming.
-- COM 2 to COM 1 application window streaming.
-- COM 1 to COM 2 audio streaming.
-- Existing fullscreen viewer.
-- Existing detached viewer.
-- Existing custom title bar.
-- Native window controls.
-- Existing keyboard shortcuts.
-- Role-based initialization.
-- Media lifecycle independence.
-- Network recovery.
-- Resource cleanup.
+- COM 1 screen streaming.
+- COM 1 audio streaming.
+- COM 2 application window streaming.
+- Bidirectional WebRTC media transport.
+- Existing video encoding.
+- Existing Opus audio encoding.
+- Audio and video synchronization.
+- Independent media lifecycle management.
+- Local media authorization.
+- Viewer lifecycle.
+- Windows desktop integration.
+- Existing recording UI and mock services.
+- Network interruption and recovery.
 
-Reuse existing implementations.
+Reuse completed implementations.
 
-Resolve essential prerequisites before proceeding.
+Resolve essential prerequisites before implementing actual recording.
 
 ## 4. Technology stack
 
 Preserve the existing stack.
 
-| Layer                         | Technology                          |
-| ----------------------------- | ----------------------------------- |
-| Desktop framework             | Tauri 2                             |
-| Frontend                      | React + TypeScript                  |
-| UI                            | Material UI                         |
-| State management              | Zustand                             |
-| Native backend                | Rust                                |
-| Windows integration           | windows-rs                          |
-| Native window management      | Tauri Window APIs                   |
-| Virtual desktop compatibility | Documented Windows APIs             |
-| Graphics integration          | Existing Direct3D 11 implementation |
-| Media transport               | Existing WebRTC implementation      |
-| Audio                         | Existing WASAPI implementation      |
+| Layer                 | Technology                                                       |
+| --------------------- | ---------------------------------------------------------------- |
+| Desktop framework     | Tauri 2                                                          |
+| Frontend              | React + TypeScript                                               |
+| UI                    | Material UI                                                      |
+| State management      | Zustand                                                          |
+| Native backend        | Rust                                                             |
+| Async runtime         | Tokio                                                            |
+| Windows APIs          | windows-rs                                                       |
+| Video codec           | H.264                                                            |
+| Recording audio codec | AAC                                                              |
+| Recording container   | MP4                                                              |
+| Media transport       | Existing WebRTC implementation                                   |
+| Media processing      | Windows Media Foundation or compatible maintained implementation |
+| Recording metadata    | SQLite                                                           |
+| Session metadata      | JSON                                                             |
+| Storage               | COM 2 local filesystem                                           |
+| Diagnostics           | Existing tracing infrastructure                                  |
 
-Prefer official Windows and Tauri APIs.
+Evaluate maintained libraries for MP4 multiplexing, fragmented MP4, audio transcoding and recovery.
 
-Do not introduce unnecessary dependencies, system services, kernel drivers or external processes.
+Review dependency licenses before introducing additional media libraries.
 
-## 5. Phase 7 development roadmap
+Do not introduce cloud storage, external recording servers or unnecessary Node.js processes.
 
-| Step | Feature                               |
-| ---- | ------------------------------------- |
-| 7.1  | Native window management foundation   |
-| 7.2  | Windows virtual desktop compatibility |
-| 7.3  | COM 1 viewer window management        |
-| 7.4  | Fullscreen and detached viewer        |
-| 7.5  | Multiple monitor support              |
-| 7.6  | Keyboard shortcuts                    |
-| 7.7  | Window preferences and restoration    |
-| 7.8  | Background media lifecycle            |
-| 7.9  | Windows notifications                 |
-| 7.10 | Sleep, wake and display recovery      |
-| 7.11 | Security and resource cleanup         |
-| 7.12 | Functional validation and closure     |
+## 5. Phase 8 development roadmap
+
+| Step | Feature                                   |
+| ---- | ----------------------------------------- |
+| 8.1  | Native recording foundation               |
+| 8.2  | Recording authorization                   |
+| 8.3  | Automatic recording coordinator           |
+| 8.4  | COM 1 incoming video and audio recording  |
+| 8.5  | COM 2 outgoing window recording           |
+| 8.6  | MP4 multiplexing and finalization         |
+| 8.7  | Session storage and SQLite metadata       |
+| 8.8  | Storage management and disk protection    |
+| 8.9  | Recording interruption and crash recovery |
+| 8.10 | Recording library and playback            |
+| 8.11 | UI integration and resource cleanup       |
+| 8.12 | Functional validation and closure         |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Windows desktop architecture
+## 6. Recording architecture
 
 ```text
-COM 1 — Windows Computer
-          |
-          ├── Windows Virtual Desktop 1
-          │       └── User Applications
-          |
-          ├── Windows Virtual Desktop 2
-          │       └── DualConnect Viewer
-          |
-          └── DualConnect Native Backend
-                  ├── Authenticated Connection
-                  ├── Outgoing Video
-                  ├── Outgoing Audio
-                  └── Incoming Video
-
-COM 2 — Windows Computer
-          |
-          └── DualConnect Management Console
-                  ├── Incoming COM 1 Video
-                  ├── Incoming COM 1 Audio
-                  ├── Outgoing Application Window
-                  └── Media Management
+COM 1
+  |
+  ├── Authorized Screen Capture
+  |           |
+  |       H.264 Encoder
+  |           |
+  └── Authorized Audio Capture
+              |
+          Opus Encoder
+              |
+       Encrypted WebRTC
+              |
+              v
+COM 2
+  |
+  ├── Incoming COM 1 Media
+  |           |
+  |           ├── Live Video Viewer
+  |           ├── Live Audio Playback
+  |           └── Authorized Recording Pipeline
+  |                       |
+  |                  COM1_Screen.mp4
+  |
+  └── Authorized COM 2 Window Capture
+              |
+          H.264 Encoder
+              |
+              ├── WebRTC Transmission to COM 1
+              └── Authorized Recording Pipeline
+                          |
+                     COM2_Window.mp4
 ```
-
-Virtual desktops are an optional user-controlled workspace arrangement.
 
 Requirements:
 
-- Preserve normal Windows virtual desktop behavior.
-- Allow users to organize DualConnect windows using Windows Task View.
-- Preserve authorized media sessions during ordinary desktop switching where supported.
-- Keep capture authorization and visible sharing controls accessible.
-- Do not treat virtual desktops as security or privacy boundaries.
-- Do not guarantee that windows on another desktop are excluded from screen sharing.
-- Do not implement application concealment or meeting-platform detection bypass.
+- All recording processing occurs on COM 2.
+- All recording files are stored on COM 2.
+- COM 1 does not initialize a recording engine.
+- COM 1 does not generate recording files.
+- Reuse existing encoded video streams where compatible.
+- Avoid duplicate screen capture.
+- Avoid duplicate video encoding.
+- Keep recording independent from viewer playback.
+- Maintain separate recording pipelines for both video directions.
+- Do not transmit recordings to external services.
 
-## 7. Phase 7.1 — Native window management foundation
+## 7. Phase 8.1 — Native recording foundation
 
-Implement a centralized native window management service.
+Implement the recording infrastructure inside the existing recording crate.
 
-Responsibilities:
+Requirements:
 
-- Main window management.
-- Viewer window management.
-- Window creation.
-- Window focus.
-- Window visibility state.
-- Window resizing.
-- Fullscreen transitions.
-- Window placement.
-- Monitor selection.
-- Window restoration.
-- Window lifecycle cleanup.
+- Initialize recording modules only on COM 2.
+- Initialize recording only when required.
+- Support independent recording pipelines.
+- Support asynchronous file writing.
+- Support bounded media queues.
+- Support cancellation.
+- Support recording finalization.
+- Support interrupted recording recovery.
+- Preserve media timestamps.
+- Implement structured recording errors.
+- Avoid blocking the UI thread.
+- Avoid transferring raw video or audio through JSON IPC.
 
-Suggested window types:
+Suggested recording states:
 
 ```typescript
-type WindowType = "main" | "viewer" | "detached-viewer";
+type RecordingStatus =
+  | "unavailable"
+  | "not-authorized"
+  | "waiting-for-stream"
+  | "initializing"
+  | "recording"
+  | "interrupted"
+  | "recovering"
+  | "finalizing"
+  | "completed"
+  | "stopped"
+  | "failed";
 ```
 
-Suggested window state:
+Rust must remain authoritative for actual recording state.
+
+## 8. Phase 8.2 — Recording authorization
+
+Recording authorization must remain independent from screen-sharing and audio-sharing authorization.
+
+Supported permissions:
+
+- Record COM 1 screen on COM 2.
+- Include authorized COM 1 audio in the recording.
+- Record COM 2 outgoing application window.
+
+Requirements:
+
+- Require explicit session-specific recording consent.
+- Default recording authorization to denied.
+- Clearly identify the recording destination as COM 2.
+- Explain that recording files remain on COM 2.
+- Allow COM 1 to approve or reject recording of its shared content.
+- Require local COM 2 authorization for recording its outgoing window.
+- Display visible recording indicators on both devices.
+- Keep Stop Recording accessible.
+- Support independent authorization revocation.
+- Do not persist recording consent across sessions or restarts.
+- Do not treat trusted-device status as recording consent.
+- Do not treat media-sharing consent as recording consent.
+- Do not allow COM 2 to override COM 1 recording permissions.
+
+For meetings, conversations and third-party content, require appropriate participant permission and compliance with applicable organizational policies.
+
+## 9. Recording authorization dialog
+
+Suggested COM 1 dialog:
+
+```text
+Allow Session Recording?
+
+Connected device: COMPANION-PC
+
+COM 2 is requesting permission to save authorized
+shared content locally.
+
+[ ] Allow recording of my shared screen
+[ ] Allow recording of my shared audio
+
+Recording files will be stored on COM 2.
+You can stop recording at any time.
+
+[ Deny ]                  [ Allow Selected ]
+```
+
+Requirements:
+
+- Permissions unchecked by default.
+- Display the authenticated requesting device.
+- Explain what will be recorded.
+- Explain where recordings will be stored.
+- Support separate screen and audio decisions.
+- Allow rejection without disconnecting the session.
+- Do not start recording until authorization is valid.
+
+## 10. Phase 8.3 — Automatic recording coordinator
+
+Implement automatic recording after valid authorization.
+
+Recording start conditions:
+
+```text
+Authenticated Session
+          +
+Explicit Recording Authorization
+          +
+Authorized Media Stream Available
+          +
+Storage Validation Successful
+          =
+Automatic Recording Start
+```
+
+Requirements:
+
+- Automatically start each authorized recording pipeline independently.
+- Do not require repeated manual Start Recording actions after session consent.
+- Start COM 1 recording when its authorized video becomes available.
+- Include COM 1 audio only when separate audio-recording authorization is valid.
+- Start COM 2 window recording when its authorized outgoing stream becomes available.
+- Do not wait for both streams before starting either recording.
+- Prevent duplicate recording initialization.
+- Prevent duplicate files for the same recording pipeline.
+- Display actual recording status.
+- Allow recording to be stopped independently.
+- Require fresh authorization after explicit recording revocation.
+
+Persist the automatic-recording preference, but never persist session consent.
+
+## 11. Independent recording states
+
+Maintain separate recording states.
 
 ```typescript
-interface WindowState {
-  windowId: string;
-  type: WindowType;
-  visible: boolean;
-  focused: boolean;
-  minimized: boolean;
-  maximized: boolean;
-  fullscreen: boolean;
-  monitorId: string | null;
+interface SessionRecordingState {
+  sessionId: string;
+  com1Recording: {
+    status: RecordingStatus;
+    videoAuthorized: boolean;
+    audioAuthorized: boolean;
+    durationMs: number;
+    bytesWritten: number;
+  };
+  com2Recording: {
+    status: RecordingStatus;
+    videoAuthorized: boolean;
+    durationMs: number;
+    bytesWritten: number;
+  };
 }
 ```
 
 Requirements:
 
-- Reuse existing Tauri window APIs.
-- Prevent duplicate viewer windows.
-- Maintain unique window identifiers.
-- Keep native window state authoritative.
-- Handle window creation failures.
-- Release window-specific resources after closure.
-- Do not initialize additional WebView windows during normal startup.
+- COM 1 recording can start independently.
+- COM 2 recording can start independently.
+- COM 1 audio can be added only when authorized.
+- One recording failure must not terminate the other.
+- Recording failure must not terminate healthy live media streams.
+- Stopping recording must not automatically stop screen sharing.
+- Stopping screen sharing must stop recording of that source.
+- Disconnecting the session must finalize both active recordings.
 
-## 8. Phase 7.2 — Windows virtual desktop compatibility
+## 12. Phase 8.4 — COM 1 incoming media recording
 
-Implement compatibility with standard Windows virtual desktops.
+Implement recording of incoming authorized COM 1 media on COM 2.
 
-Supported user workflows:
+Preferred pipeline:
 
-- Open Windows Task View.
-- Create a virtual desktop.
-- Move DualConnect to another virtual desktop.
-- Move the detached viewer to another virtual desktop.
-- Switch between virtual desktops.
-- Return to the DualConnect main window.
-- Close a virtual desktop.
-
-Standard Windows shortcuts:
-
-| Shortcut           | Action                        |
-| ------------------ | ----------------------------- |
-| Win + Tab          | Open Task View                |
-| Win + Ctrl + D     | Create virtual desktop        |
-| Win + Ctrl + Left  | Switch to previous desktop    |
-| Win + Ctrl + Right | Switch to next desktop        |
-| Win + Ctrl + F4    | Close current virtual desktop |
-
-Requirements:
-
-- Support normal user-initiated desktop switching.
-- Preserve application stability when switching desktops.
-- Preserve valid authorized connections.
-- Preserve authorized media streams where supported.
-- Handle viewer visibility changes.
-- Handle windows moving between desktops.
-- Avoid unnecessary rendering when the viewer is not visible.
-- Provide instructions for standard Windows Task View operations.
-
-Use documented Windows virtual desktop APIs only where supported.
-
-Do not use undocumented COM interfaces, DLL injection or simulated system input to force desktop switching.
-
-Do not automatically create or switch virtual desktops.
-
-If a required virtual desktop operation is unavailable through supported APIs, retain the standard Windows user workflow and document the limitation.
-
-## 9. Virtual desktop capability detection
-
-Implement capability detection where supported.
-
-Suggested model:
-
-```typescript
-interface DesktopCapabilities {
-  virtualDesktopSupported: boolean;
-  currentDesktopDetectionSupported: boolean;
-  windowDesktopIdentificationSupported: boolean;
-  windowPlacementSupported: boolean;
-}
+```text
+Incoming WebRTC Video
+          |
+          v
+Depacketized Encoded Video
+          |
+          v
+H.264 Recording Track
+          |
+          ├───────────────┐
+          |               |
+Incoming WebRTC Audio     |
+          |               |
+      Opus Decode         |
+          |               |
+       AAC Encode         |
+          |               |
+          v               v
+          MP4 Multiplexer
+                 |
+          COM1_Screen.mp4
 ```
 
 Requirements:
 
-- Detect available documented Windows capabilities.
-- Handle unsupported Windows versions.
-- Handle unavailable native APIs.
-- Display accurate capability information.
-- Do not fabricate desktop identifiers.
-- Do not depend on undocumented Windows implementation details.
-- Preserve application functionality when virtual desktop detection is unavailable.
+- Reuse incoming encoded H.264 video where compatible.
+- Avoid decoding and re-encoding video unnecessarily.
+- Preserve video presentation timestamps.
+- Preserve authorized audio timestamps.
+- Convert Opus to AAC where necessary for MP4 compatibility.
+- Maintain audio and video synchronization.
+- Support video-only recording when audio is unavailable or unauthorized.
+- Handle audio starting after video recording starts.
+- Handle audio stopping before video recording stops.
+- Handle video keyframes.
+- Handle packet loss.
+- Handle media interruptions.
+- Preserve valid recording segments.
 
-Virtual desktop integration must remain optional.
+Do not capture COM 2's global system audio as a substitute for incoming COM 1 audio.
 
-## 10. Phase 7.3 — COM 1 viewer window management
+## 13. Phase 8.5 — COM 2 outgoing window recording
 
-Preserve the minimal COM 1 interface.
+Implement recording of the authorized outgoing COM 2 application window.
+
+Preferred pipeline:
 
 ```text
-┌─────────────────────────────────────────────────────┐
-│ DualConnect     COM 1       Connected               │
-├─────────────────────────────────────────────────────┤
-│                                                     │
-│              Connected to COM 2                     │
-│                                                     │
-│  Screen Sharing           Active                    │
-│  Audio Sharing            Active                    │
-│  Incoming Window          Available                 │
-│                                                     │
-│             [ Open COM 2 Viewer ]                   │
-│                                                     │
-│             [ Viewer Settings ]                     │
-│             [ Stop All Sharing ]                   │
-│                  [ Disconnect ]                    │
-│                                                     │
-└─────────────────────────────────────────────────────┘
+Existing COM 2 Window Capture
+              |
+        Existing Encoder
+              |
+              ├── WebRTC Transmission
+              |
+              └── Recording Multiplexer
+                          |
+                   COM2_Window.mp4
+```
+
+Requirements:
+
+- Reuse the existing authorized capture pipeline.
+- Reuse the existing encoded video where compatible.
+- Avoid creating a second capture session.
+- Avoid creating a second encoder unnecessarily.
+- Record only the selected authorized application window.
+- Preserve source aspect ratio.
+- Preserve timestamps.
+- Handle window resizing.
+- Handle source closure.
+- Handle stream interruptions.
+- Support independent recording finalization.
+
+Do not capture the entire COM 2 desktop.
+
+Do not add COM 2 audio or microphone capture.
+
+## 14. Default recording configuration
+
+| Setting                 | Default                       |
+| ----------------------- | ----------------------------- |
+| Container               | MP4                           |
+| Video codec             | H.264                         |
+| Audio codec             | AAC                           |
+| Audio sample rate       | 48 kHz where supported        |
+| Audio bitrate           | 128 kbps initial target       |
+| Video resolution        | Effective stream resolution   |
+| Frame rate              | Effective stream frame rate   |
+| Quality profile         | Balanced                      |
+| Recording mode          | Automatic after authorization |
+| Segmentation            | Per session                   |
+| Recording location      | COM 2                         |
+| Retention               | Until manually deleted        |
+| Playback                | External Windows media player |
+| Minimum free disk space | 2 GB                          |
+
+Do not unnecessarily upscale or re-encode incoming video.
+
+Treat codec settings as compatible engineering defaults rather than verified hardware capabilities.
+
+## 15. Phase 8.6 — MP4 multiplexing
+
+Implement standards-compatible MP4 file generation.
+
+Requirements:
+
+- Generate valid H.264 video tracks.
+- Generate compatible AAC audio tracks where authorized.
+- Preserve presentation and decoding timestamps.
+- Handle codec initialization data.
+- Handle keyframe boundaries.
+- Handle video resolution changes.
+- Handle audio format changes.
+- Maintain audio and video synchronization.
+- Support recording interruption boundaries.
+- Finalize valid playable files.
+- Handle incomplete file writes.
+- Avoid loading entire recordings into memory.
+
+Prefer fragmented MP4 or recoverable internal recording segments during active recording.
+
+Produce finalized MP4 files for normal external playback.
+
+If format changes require segment boundaries or controlled transcoding, document and implement the compatible approach.
+
+Do not concatenate incompatible MP4 files blindly.
+
+## 16. Per-session recording segmentation
+
+The final recording output must contain separate files for each session.
+
+```text
+Documents/
+└── DualConnect/
+    └── Recordings/
+        └── YYYY-MM-DD/
+            └── Session_0001/
+                ├── COM1_Screen.mp4
+                ├── COM2_Window.mp4
+                └── session.json
+```
+
+Requirements:
+
+- Create a unique session directory.
+- Prevent directory-name collisions.
+- Create recording files only for authorized available streams.
+- Do not create empty placeholder MP4 files.
+- Keep separate final files for both video directions.
+- Support internal recoverable segments during recording.
+- Preserve interruption information.
+- Finalize available recordings independently.
+- Clean up temporary segments only after successful finalization.
+- Preserve recoverable data when finalization fails.
+
+Use unique session identifiers internally rather than relying solely on sequential folder names.
+
+## 17. Internal recovery storage
+
+Suggested temporary structure:
+
+```text
+Session_0001/
+├── .recovery/
+│   ├── manifest.json
+│   ├── com1/
+│   │   ├── segment_000001
+│   │   └── segment_000002
+│   └── com2/
+│       ├── segment_000001
+│       └── segment_000002
+├── COM1_Screen.mp4
+├── COM2_Window.mp4
+└── session.json
+```
+
+Adapt file extensions and segment structure to the selected recording implementation.
+
+Requirements:
+
+- Use recoverable media fragments.
+- Persist recovery metadata safely.
+- Maintain segment ordering.
+- Preserve timestamps.
+- Track completed segments.
+- Track incomplete segments.
+- Use atomic metadata updates where practical.
+- Prevent accidental overwrites.
+- Do not delete the only recoverable recording data.
+- Remove temporary files only after successful validation and finalization.
+
+Internal recovery segments are not separate user-facing recordings.
+
+## 18. Phase 8.7 — SQLite recording metadata
+
+Implement local recording metadata storage on COM 2 using SQLite.
+
+Suggested tables:
+
+```text
+recording_sessions
+recording_files
+recording_segments
+recording_interruptions
+recording_authorizations
+```
+
+### recording_sessions
+
+- Session ID.
+- COM 1 device ID.
+- COM 2 device ID.
+- Device display names.
+- Session start time.
+- Session end time.
+- Recording status.
+- Session directory.
+- Total recording size.
+- Recovery status.
+
+### recording_files
+
+- Recording ID.
+- Session ID.
+- Stream direction.
+- File path.
+- File size.
+- Duration.
+- Video codec.
+- Audio codec where applicable.
+- Resolution.
+- Frame rate.
+- Recording status.
+- Creation timestamp.
+- Finalization timestamp.
+
+### recording_segments
+
+- Segment ID.
+- Recording ID.
+- Sequence number.
+- Segment path.
+- Start timestamp.
+- End timestamp.
+- Completion status.
+
+### recording_interruptions
+
+- Interruption ID.
+- Recording ID.
+- Start timestamp.
+- End timestamp.
+- Interruption reason.
+
+### recording_authorizations
+
+- Session ID.
+- Authorized recording scope.
+- Authorizing device.
+- Authorization timestamp.
+- Revocation timestamp where applicable.
+
+Authorization records are historical audit metadata only.
+
+Never restore active recording permission from these records.
+
+Requirements:
+
+- Use versioned database migrations.
+- Use parameterized queries.
+- Use transactions.
+- Maintain referential integrity.
+- Handle database initialization failures.
+- Handle corrupted metadata safely.
+- Avoid storing raw media in SQLite.
+- Avoid storing pairing credentials.
+- Keep SQLite recording initialization exclusive to COM 2.
+
+## 19. Session metadata
+
+Generate a `session.json` file for each recording session.
+
+Suggested structure:
+
+```json
+{
+  "schemaVersion": 1,
+  "sessionId": "unique-session-id",
+  "startedAt": "ISO-8601",
+  "endedAt": "ISO-8601",
+  "devices": {
+    "com1": {
+      "deviceId": "device-id",
+      "deviceName": "PRIMARY-PC"
+    },
+    "com2": {
+      "deviceId": "device-id",
+      "deviceName": "COMPANION-PC"
+    }
+  },
+  "recordings": [
+    {
+      "direction": "COM1_TO_COM2",
+      "fileName": "COM1_Screen.mp4",
+      "durationMs": 0,
+      "sizeBytes": 0,
+      "videoCodec": "H264",
+      "audioCodec": "AAC",
+      "status": "completed"
+    },
+    {
+      "direction": "COM2_TO_COM1",
+      "fileName": "COM2_Window.mp4",
+      "durationMs": 0,
+      "sizeBytes": 0,
+      "videoCodec": "H264",
+      "audioCodec": null,
+      "status": "completed"
+    }
+  ],
+  "interruptions": [],
+  "recoveryStatus": "not-required"
+}
+```
+
+Populate metadata using actual recording results.
+
+Do not create metadata entries for nonexistent files.
+
+Do not include credentials, pairing codes or captured content.
+
+## 20. Phase 8.8 — Storage location management
+
+Default recording location:
+
+```text
+Documents/DualConnect/Recordings
+```
+
+Resolve the actual Windows Documents known-folder location instead of hardcoding a username or drive.
+
+Requirements:
+
+- Support the default recording directory.
+- Support a custom recording directory.
+- Use a native folder picker.
+- Validate directory existence.
+- Validate write permissions.
+- Validate available disk space.
+- Handle unavailable drives.
+- Handle disconnected external storage.
+- Handle invalid paths.
+- Display the current recording location.
+- Persist the approved storage location.
+
+Storage location changes apply to the next recording session.
+
+Do not move an active recording automatically.
+
+Do not enable cloud-synchronized storage automatically.
+
+## 21. Disk space protection
+
+Minimum free disk space: 2 GB.
+
+Requirements:
+
+- Check available disk space before recording starts.
+- Check disk space during active recording at a reasonable interval.
+- Prevent new recording initialization when insufficient space is available.
+- Reserve enough space for safe finalization.
+- Account for temporary recovery segments.
+- Account for both simultaneous recording pipelines.
+- Display low-storage warnings.
+- Stop and finalize affected recordings safely before storage is exhausted.
+- Preserve healthy live streaming when recording stops.
+- Do not automatically delete previous recordings.
+- Do not automatically delete unrelated files.
+
+Treat 2 GB as a minimum safety threshold, not a guarantee that every recording can be finalized.
+
+## 22. Storage usage information
+
+Display actual storage information on COM 2.
+
+- Total drive capacity.
+- Available disk space.
+- Recording storage usage.
+- Current session size.
+- COM 1 recording size.
+- COM 2 recording size.
+- Estimated remaining recording time.
+
+Calculate estimated recording time using available storage and actual or configured aggregate recording bitrate.
+
+Example:
+
+| Recording configuration | Approximate size per hour |
+| ----------------------- | ------------------------: |
+| One video at 3 Mbps     |                   1.35 GB |
+| Audio at 128 kbps       |                   57.6 MB |
+| Two videos plus audio   |                   2.76 GB |
+
+These are approximate decimal storage estimates excluding container overhead, temporary files and bitrate variation.
+
+Do not display estimates as guaranteed final file sizes.
+
+## 23. Recording and viewer independence
+
+Recording must remain independent from viewer playback.
+
+| Action                      | Expected behavior                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| Pause COM 2 viewer          | Authorized recording continues                                                    |
+| Mute COM 2 playback         | Authorized audio recording continues                                              |
+| Close COM 2 viewer          | Authorized recording continues                                                    |
+| Minimize COM 2              | Authorized recording continues                                                    |
+| Close COM 1 incoming viewer | Authorized COM 2 recording continues where its outgoing stream remains authorized |
+| Stop COM 1 screen sharing   | Stop recording COM 1 video                                                        |
+| Stop COM 1 audio sharing    | Stop recording COM 1 audio                                                        |
+| Stop COM 2 window sharing   | Stop recording COM 2 window                                                       |
+| Revoke recording permission | Stop affected recording                                                           |
+| Disconnect                  | Finalize active recordings                                                        |
+| Exit application            | Finalize active recordings                                                        |
+
+Requirements:
+
+- Maintain recording as an independent authorized media consumer.
+- Do not stop media delivery solely because the viewer closes when an authorized recording consumer remains.
+- Preserve visible recording indicators.
+- Keep local recording stop controls accessible.
+- Never continue recording after authorization revocation.
+
+## 24. Phase 8.9 — Recording interruption handling
+
+Handle:
+
+- Temporary network interruption.
+- Media transport interruption.
+- Encoder failure.
+- Capture source closure.
+- Audio endpoint disconnection.
+- Graphics device loss.
+- Computer sleep.
+- Windows session lock.
+- Storage interruption.
+- Unexpected application termination.
+
+Requirements:
+
+- Preserve completed recording segments.
+- Mark interruption timestamps.
+- Finalize the current recoverable segment where possible.
+- Display interrupted recording status.
+- Preserve valid recording metadata.
+- Attempt recovery after authorized media resumes.
+- Preserve the existing 60-second reconnection policy.
+- Revalidate recording and media authorization.
+- Resume only authorized recording.
+- Require fresh authorization when necessary.
+- Do not record content during unauthorized periods.
+- Do not fabricate missing video or audio.
+- Document gaps in session metadata.
+
+## 25. Automatic crash recovery
+
+Implement automatic recovery attempts on COM 2 application startup.
+
+Recovery workflow:
+
+```text
+COM 2 Application Launch
+           |
+           v
+Detect Incomplete Recording Sessions
+           |
+           v
+Validate Recovery Metadata
+           |
+           v
+Inspect Available Media Segments
+           |
+           v
+Recover Valid Recording Data
+           |
+           v
+Finalize Playable MP4 Where Possible
+           |
+           v
+Update SQLite and Session Metadata
+           |
+           v
+Display Recovery Result
+```
+
+Requirements:
+
+- Detect unfinished recording sessions.
+- Detect incomplete recording files.
+- Detect recoverable media segments.
+- Validate segment ordering and compatibility.
+- Recover valid available media.
+- Attempt finalization automatically.
+- Preserve original recoverable data until success is verified.
+- Mark partially recovered recordings accurately.
+- Report unrecoverable recording failures.
+- Avoid overwriting completed recordings.
+- Avoid repeated recovery loops.
+- Support retry where appropriate.
+
+Crash recovery must recover previously authorized recorded data only.
+
+Do not restart live capture or recording automatically after application restart.
+
+Fresh session authorization is required for new recording activity.
+
+## 26. Recording finalization
+
+Implement safe recording finalization.
+
+Triggers:
+
+- User stops recording.
+- Recording authorization revoked.
+- Media authorization revoked.
+- Shared source closes.
+- Session disconnects.
+- Application exits.
+- Disk-space threshold reached.
+- Unrecoverable media error.
+
+Requirements:
+
+- Stop accepting new media samples.
+- Drain valid queued samples.
+- Finalize remaining valid fragments.
+- Finalize MP4 metadata.
+- Validate resulting file structure.
+- Update recording duration.
+- Update recording size.
+- Update SQLite metadata.
+- Update `session.json`.
+- Mark recording completed or partially recovered.
+- Release recording resources.
+- Preserve recoverable segments if finalization fails.
+
+Do not present a recording as completed before successful finalization.
+
+## 27. Phase 8.10 — Recording library
+
+Implement the actual recording library on COM 2.
+
+Supported views:
+
+- Grid view.
+- List view.
+
+Display:
+
+- Session date.
+- Session start time.
+- Connected device names.
+- Available recording files.
+- Recording duration.
+- Recording size.
+- Recording status.
+- Recovery status.
+- Video resolution where available.
+- Audio availability.
+
+Suggested interface:
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ Recordings                       Search      Grid | List │
+├──────────────────────────────────────────────────────────┤
+│ Session 0001                                             │
+│ 26 December 2026                                         │
+│                                                          │
+│ COM1_Screen.mp4     01:24:18     1.95 GB                 │
+│ COM2_Window.mp4     01:20:45     1.72 GB                 │
+│                                                          │
+│ [ Play ] [ Details ] [ Open Folder ] [ Delete ]         │
+├──────────────────────────────────────────────────────────┤
+│ Session 0002                                             │
+│ 26 December 2026                                         │
+│                                                          │
+│ COM1_Screen.mp4     00:45:12     1.02 GB                 │
+│ Status: Partially Recovered                              │
+│                                                          │
+│ [ Play ] [ Details ] [ Open Folder ] [ Delete ]         │
+└──────────────────────────────────────────────────────────┘
+```
+
+Use actual recording metadata.
+
+Do not display mock recordings as real files.
+
+## 28. Recording library operations
+
+Implement:
+
+- Search recordings.
+- Filter by date.
+- Filter by device.
+- Filter by recording status.
+- Filter by stream direction.
+- Sort by date.
+- Sort by duration.
+- Sort by file size.
+- View recording details.
+- Rename session display label.
+- Open recording folder.
+- Play recording.
+- Export selected recording.
+- Delete recording.
+- Delete session.
+
+Requirements:
+
+- Validate file existence.
+- Handle missing recording files.
+- Handle externally modified files.
+- Prevent operations on active recording files.
+- Prevent accidental deletion.
+- Require confirmation before deletion.
+- Restrict filesystem operations to managed recording files and explicitly selected export destinations.
+- Update metadata after successful file operations.
+- Preserve remaining recordings when deleting one file.
+
+## 29. External recording playback
+
+Use the default Windows media player.
+
+Requirements:
+
+- Open finalized MP4 files using supported operating-system APIs.
+- Validate file existence.
+- Validate recording status.
+- Allow playback of valid recovered files.
+- Display actionable errors when playback fails.
+- Handle unavailable default media players.
+- Do not implement an internal video player.
+- Do not launch arbitrary executable files.
+- Do not use unrestricted shell commands.
+
+Playback must work locally without requiring an internet connection.
+
+## 30. Recording export
+
+Implement local recording export.
+
+Requirements:
+
+- Allow the user to select a finalized recording.
+- Allow the user to select an export destination.
+- Copy the selected MP4 file.
+- Support exporting both session recordings.
+- Support exporting session metadata where requested.
+- Validate destination write permissions.
+- Validate available disk space.
+- Display export progress for large files.
+- Support cancellation where practical.
+- Prevent accidental overwrites.
+- Preserve the original recording.
+
+Do not upload recordings to external services.
+
+Do not automatically share recordings with other devices.
+
+## 31. Recording deletion and retention
+
+Retention policy: Keep recordings until manually deleted.
+
+Requirements:
+
+- No automatic recording deletion.
+- No automatic deletion based on recording age.
+- No automatic deletion when storage becomes low.
+- Require confirmation before deletion.
+- Display selected recording names.
+- Display total selected storage size.
+- Prevent deletion of active recordings.
+- Handle deletion failures safely.
+- Update SQLite metadata after successful deletion.
+- Remove empty session directories only when safe.
+- Do not delete unrelated files.
+- Do not follow unsafe filesystem links outside the managed recording scope.
+
+Diagnostic log retention remains separate from recording retention.
+
+## 32. Phase 8.11 — COM 1 interface integration
+
+Preserve the lightweight COM 1 interface.
+
+```text
+┌──────────────────────────────────────────────────────┐
+│ DualConnect      COM 1       Connected              │
+├──────────────────────────────────────────────────────┤
+│                                                      │
+│                Connected to COM 2                    │
+│                                                      │
+│ Screen Sharing       Active             [ Stop ]    │
+│ Audio Sharing        Active             [ Stop ]    │
+│ Recording on COM 2   ● REC  00:42:18                 │
+│ Incoming Window      Available                       │
+│                                                      │
+│              [ Stop My Recording ]                   │
+│              [ Open COM 2 Viewer ]                   │
+│              [ Stop All Sharing ]                    │
+│                   [ Disconnect ]                     │
+│                                                      │
+└──────────────────────────────────────────────────────┘
 ```
 
 Implement:
 
-- Open COM 2 Viewer.
-- Focus existing viewer.
-- Close viewer.
-- Fullscreen viewer.
-- Restore viewer.
-- Viewer monitor selection.
-- Viewer availability status.
-- Viewer error handling.
+- Recording authorization dialog.
+- Actual recording status received from COM 2.
+- Visible recording indicator.
+- Recording duration.
+- Stop My Recording.
+- Recording authorization revocation.
+- Recording interruption status.
+- Recording failure status.
 
 Requirements:
 
-- Open the viewer only after explicit user action.
-- Reuse an existing viewer instance where possible.
-- Prevent duplicate windows.
-- Preserve outgoing COM 1 screen and audio sharing.
-- Keep local stop-sharing controls accessible.
-- Do not add a management sidebar.
-- Do not initialize recording functionality.
+- Do not add a recording library on COM 1.
+- Do not add advanced recording settings on COM 1.
+- Do not initialize a recording database on COM 1.
+- Do not initialize a recording engine on COM 1.
+- Do not generate recording files on COM 1.
+- Keep local recording revocation accessible.
+- Do not allow COM 2 to override local recording revocation.
 
-## 11. Phase 7.4 — Fullscreen viewer
+## 33. COM 2 dashboard integration
 
-Improve the existing fullscreen viewer.
+Replace mock recording information with actual recording information.
 
-Requirements:
+Display:
 
-- Default COM 1 viewer mode: fullscreen.
-- Preserve actual incoming video.
-- Preserve source aspect ratio.
-- Support fit-to-window mode.
-- Support actual-size mode.
-- Support zoom.
-- Support local playback pause and resume.
-- Support fullscreen exit.
-- Support viewer closure.
-- Support dynamic monitor dimensions.
-- Support DPI scaling.
-- Preserve accessible sharing indicators.
-- Preserve keyboard accessibility.
+- Session recording status.
+- COM 1 recording status.
+- COM 2 recording status.
+- Recording duration.
+- Current file size.
+- Available storage.
+- Recording authorization status.
+- Recording interruption status.
+- Recording recovery status.
+- Stop Recording action.
+- Open Recording Library action.
 
-When entering fullscreen:
-
-- Save previous window bounds.
-- Save previous window state.
-- Enter native fullscreen mode.
-- Display the viewer toolbar.
-
-When exiting fullscreen:
-
-- Restore previous window bounds.
-- Restore previous maximized state where appropriate.
-- Restore the previous viewer layout.
-- Preserve the active authenticated session.
-
-Do not implement exclusive fullscreen mechanisms that interfere with other applications.
-
-## 12. Detached viewer
-
-Implement reliable detached viewer lifecycle management.
-
-Requirements:
-
-- Create detached viewer only on demand.
-- Use a unique viewer window identifier.
-- Focus the existing detached viewer if already open.
-- Preserve the incoming media session.
-- Support resizing.
-- Support maximizing.
-- Support minimizing.
-- Support fullscreen.
-- Support moving between monitors.
-- Support normal Windows Task View operations.
-- Support returning to the embedded viewer.
-- Release detached window resources when closed.
-
-Avoid duplicate WebRTC receivers and decoders.
-
-If moving playback between WebView instances requires receiver renegotiation, implement a controlled handoff using the existing authenticated media architecture.
-
-Do not create a second active receiver unnecessarily.
-
-## 13. Viewer toolbar
-
-Preserve and improve the existing viewer toolbar.
-
-Controls:
-
-- Fit to window.
-- Actual size.
-- Zoom in.
-- Zoom out.
-- Reset zoom.
-- Pause.
-- Resume.
-- Fullscreen.
-- Exit fullscreen.
-- Select monitor.
-- Return to main window.
-- Close viewer.
-
-Requirements:
-
-- Auto-hide after inactivity.
-- Reappear on pointer movement.
-- Reappear during keyboard interaction.
-- Remain visible while a control has keyboard focus.
-- Preserve accessible labels.
-- Preserve essential sharing indicators.
-- Support light and dark themes.
-- Do not forward keyboard or mouse input to the remote computer.
-
-## 14. Phase 7.5 — Multiple monitor support
-
-Implement actual monitor enumeration using supported Tauri or Windows APIs.
-
-Suggested monitor model:
-
-```typescript
-interface MonitorInfo {
-  id: string;
-  name: string;
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-  scaleFactor: number;
-  isPrimary: boolean;
-}
-```
-
-Requirements:
-
-- Detect available monitors.
-- Identify the primary monitor.
-- Display monitor dimensions.
-- Display monitor scaling information.
-- Handle negative monitor coordinates.
-- Support different monitor arrangements.
-- Support different resolutions.
-- Support different DPI settings.
-- Detect disconnected monitors.
-- Detect newly connected monitors.
-- Handle display configuration changes.
-
-Do not confuse physical monitors with Windows virtual desktops.
-
-## 15. Viewer monitor selection
-
-Implement monitor selection in viewer settings.
-
-Example:
+Suggested dashboard:
 
 ```text
-Viewer Display
-
-(●) Primary Display — 1920 × 1080
-( ) Secondary Display — 2560 × 1440
-
-[ Apply ]
+┌──────────────────────────────────────────────────────────┐
+│ Recording Session                                        │
+├───────────────────────────┬──────────────────────────────┤
+│ COM 1 Screen + Audio      │ COM 2 Application Window    │
+│ ● Recording               │ ● Recording                  │
+│ Duration: 00:42:18        │ Duration: 00:40:05           │
+│ Size: 980 MB              │ Size: 920 MB                 │
+│ [ Stop Recording ]        │ [ Stop Recording ]          │
+├───────────────────────────┴──────────────────────────────┤
+│ Total Size: 1.90 GB                                      │
+│ Available Storage: 128 GB                                │
+│                                                          │
+│ [ Stop All Recording ]       [ Recording Library ]      │
+└──────────────────────────────────────────────────────────┘
 ```
 
-Requirements:
+Use actual recording state and file statistics.
 
-- Allow the user to select an available monitor.
-- Move the viewer to the selected monitor.
-- Support fullscreen on the selected monitor.
-- Preserve the selected monitor preference where practical.
-- Restore the viewer to an available monitor if the preferred monitor is disconnected.
-- Prevent windows from becoming inaccessible outside visible screen boundaries.
-- Preserve the current media session.
-- Do not automatically move unrelated application windows.
+## 34. Recording settings
 
-## 16. DPI and window scaling
+Implement actual COM 2 recording settings.
 
-Support standard Windows DPI configurations.
+Settings:
 
-Expected configurations:
+- Automatic recording after authorization.
+- Default recording directory.
+- Custom recording directory.
+- Recording format.
+- Recording quality information.
+- Minimum free disk space.
+- Automatic crash recovery.
+- Recording retention information.
+- External playback information.
 
-- 100%.
-- 125%.
-- 150%.
-- 175%.
-- 200%.
-
-Requirements:
-
-- Use logical pixels for UI dimensions.
-- Handle physical pixel dimensions correctly.
-- Preserve correct viewer aspect ratio.
-- Handle moving between monitors with different scaling.
-- Prevent toolbar clipping.
-- Prevent incorrect fullscreen bounds.
-- Preserve minimum window dimensions.
-- Preserve readable text and controls.
-
-Do not modify Windows global DPI settings.
-
-## 17. Phase 7.6 — Keyboard shortcuts
-
-Preserve application-scoped shortcuts.
-
-| Shortcut         | Action                         |
-| ---------------- | ------------------------------ |
-| F11              | Toggle fullscreen              |
-| Esc              | Exit fullscreen                |
-| Ctrl + Plus      | Zoom in                        |
-| Ctrl + Minus     | Zoom out                       |
-| Ctrl + 0         | Reset zoom                     |
-| Ctrl + Shift + V | Open or focus viewer           |
-| Space            | Pause or resume local playback |
-| Alt + F4         | Standard window close          |
-
-Requirements:
-
-- Shortcuts operate only in the appropriate focused application context.
-- Avoid unnecessary global keyboard hooks.
-- Prevent duplicate shortcut registration.
-- Do not intercept text input unexpectedly.
-- Preserve Windows system shortcuts.
-- Display shortcuts in Settings.
-- Support keyboard accessibility.
-- Dispose shortcut listeners when no longer required.
-
-Do not implement keystroke logging.
-
-Do not intercept shortcuts belonging to other applications.
-
-Do not simulate keyboard input to control other applications or remote computers.
-
-## 18. Keyboard shortcuts settings
-
-Implement or complete the existing Keyboard Shortcuts settings page.
-
-Display categories:
-
-- Viewer.
-- Window management.
-- Playback.
-- Standard Windows virtual desktop shortcuts.
-
-Requirements:
-
-- Display fixed application shortcuts.
-- Display standard Windows shortcuts as informational guidance.
-- Explain application-scoped behavior.
-- Do not override Windows system shortcuts.
-- Do not introduce configurable global hotkeys during this phase.
-
-## 19. Phase 7.7 — Window preferences
-
-Extend the existing versioned preferences system.
-
-Suggested configuration:
+Approved defaults:
 
 ```json
 {
-  "window": {
-    "rememberWindowBounds": true,
-    "mainWindow": {
-      "width": 1100,
-      "height": 720,
-      "x": null,
-      "y": null,
-      "maximized": false
-    },
-    "viewer": {
-      "defaultMode": "fullscreen",
-      "preferredMonitorId": null,
-      "rememberPosition": true,
-      "autoHideToolbar": true
-    }
+  "recording": {
+    "enabled": true,
+    "mode": "automatic-after-authorization",
+    "format": "mp4",
+    "separateStreams": true,
+    "segmentation": "per-session",
+    "storagePath": null,
+    "minimumFreeSpaceGB": 2,
+    "automaticRecovery": true,
+    "retention": "manual-delete",
+    "playback": "external"
   }
 }
 ```
 
-Adapt this schema to the existing preferences implementation.
+Adapt the existing preference schema.
 
 Requirements:
 
-- Persist approved window preferences.
-- Validate stored dimensions.
-- Validate stored coordinates.
-- Handle unavailable monitors.
-- Handle invalid window bounds.
+- Preserve Save and Cancel behavior.
+- Validate settings before saving.
 - Preserve existing preferences.
 - Use safe schema migrations.
-- Avoid writing preferences continuously during resizing.
-- Save stable window bounds after appropriate window events.
-- Do not persist active session state.
-- Do not persist media authorization.
+- Apply storage changes to the next session.
+- Never persist active recording consent.
+- Do not allow automatic recording settings to bypass authorization.
 
-## 20. Window restoration
+## 35. Recording control protocol
 
-When launching DualConnect:
+Extend the existing authenticated control protocol.
 
-- Restore valid main-window dimensions.
-- Restore valid main-window position.
-- Restore maximized state where appropriate.
-- Validate the selected monitor.
-- Ensure the main window is accessible.
-- Use default dimensions when stored bounds are invalid.
-
-Default dimensions:
-
-| Setting        | Value                      |
-| -------------- | -------------------------- |
-| Main window    | 1100 × 720                 |
-| Minimum window | 800 × 500                  |
-| COM 1 viewer   | Fullscreen on user request |
-| COM 2 viewer   | Embedded                   |
-
-Do not automatically reopen active media sessions or fullscreen viewers after application restart.
-
-## 21. Phase 7.8 — Background media lifecycle
-
-Separate window visibility from media authorization and connection state.
-
-| Window action          | Expected behavior                                 |
-| ---------------------- | ------------------------------------------------- |
-| Minimize main window   | Preserve valid authorized session                 |
-| Switch virtual desktop | Preserve session where supported                  |
-| Close incoming viewer  | Release unnecessary viewer resources              |
-| Reopen viewer          | Revalidate session and resume authorized playback |
-| Stop sharing           | Stop affected capture                             |
-| Revoke authorization   | Stop affected transmission                        |
-| Disconnect             | Stop all media                                    |
-| Exit application       | Release all resources                             |
-
-Requirements:
-
-- Do not automatically revoke unrelated permissions when changing window state.
-- Avoid unnecessary video rendering when the viewer is not visible.
-- Preserve authorized outgoing media independently from incoming playback.
-- Suspend unnecessary media delivery when no authorized consumer remains.
-- Display accurate stream status.
-- Preserve accessible local stop controls.
-- Do not continue capture after authorization is revoked.
-
-Prepare the lifecycle for future authorized recording consumers.
-
-Do not implement recording during Phase 7.
-
-## 22. Main window close behavior
-
-When closing the main window without an active session:
-
-- Close the application normally.
-- Persist valid window preferences.
-- Release application resources.
-
-When closing during an active session:
-
-Display a confirmation dialog:
+Suggested message categories:
 
 ```text
-End Active Session?
-
-Closing DualConnect will disconnect the devices
-and stop active screen and audio sharing.
-
-[ Cancel ] [ Disconnect and Exit ]
+RecordingAuthorizationRequest
+RecordingAuthorizationResponse
+RecordingAuthorizationRevoked
+RecordingStarted
+RecordingStatusChanged
+RecordingInterrupted
+RecordingResumed
+RecordingStopped
+RecordingFinalizing
+RecordingCompleted
+RecordingFailed
+RecordingStopRequest
+RecordingStorageWarning
 ```
 
 Requirements:
 
-- Require confirmation.
-- Stop active media tracks.
-- Clear session authorization.
-- Disconnect the authenticated session.
-- Close detached viewers.
-- Dispose native tasks.
-- Persist approved preferences.
-- Exit cleanly.
+- Include session identifiers.
+- Include recording identifiers.
+- Include recording scope.
+- Validate authenticated peer identity.
+- Validate sender role.
+- Validate authorization.
+- Validate payloads.
+- Reject expired sessions.
+- Reject unauthorized recording requests.
+- Prevent duplicate recording initialization.
+- Deliver recording revocation promptly.
+- Preserve existing protocol compatibility handling.
 
-Do not silently minimize to the system tray instead of exiting.
+COM 1 must receive accurate recording status.
 
-Do not continue capture after the application has been closed.
+If recording authorization or status cannot be verified, suspend the affected recording and stop supplying its recording-specific media consumer until the state is resolved.
 
-## 23. Phase 7.9 — Windows native notifications
-
-Integrate or complete Windows native notifications.
-
-Supported events:
-
-- Device connected.
-- Device disconnected.
-- Connection interrupted.
-- Connection restored.
-- Screen sharing started.
-- Screen sharing stopped.
-- Audio sharing started.
-- Audio sharing stopped.
-- Incoming stream available.
-- Shared source unavailable.
-- Viewer initialization failed.
-- Monitor disconnected.
-
-Requirements:
-
-- Use supported Tauri notification capabilities.
-- Respect Windows notification preferences.
-- Avoid duplicate notifications.
-- Avoid notification flooding.
-- Preserve existing in-app notifications.
-- Display actionable error messages.
-- Do not include captured screen or audio content.
-- Do not expose pairing secrets or credentials.
-
-Windows notifications must supplement, not replace, visible in-app sharing indicators.
-
-## 24. Phase 7.10 — Sleep and wake recovery
-
-Handle Windows power-state changes using supported APIs where available.
-
-Scenarios:
-
-- Computer enters sleep.
-- Computer resumes from sleep.
-- Computer enters hibernation.
-- Network adapter becomes unavailable.
-- Network adapter becomes available.
-- Display configuration changes.
-- Graphics device becomes unavailable.
-
-Requirements:
-
-- Suspend capture and transmission when session validity cannot be established.
-- Preserve the existing 60-second reconnection policy.
-- Verify authenticated peer identity after recovery.
-- Revalidate media authorization.
-- Reinitialize graphics resources when necessary.
-- Reinitialize audio resources when necessary.
-- Resume only authorized media.
-- Request fresh authorization when required.
-- Avoid duplicate media initialization.
-- Handle failed recovery gracefully.
-
-Do not prevent Windows sleep or modify system power policies.
-
-## 25. Windows session lock handling
-
-Handle Windows session lock and unlock safely.
-
-Requirements:
-
-- Suspend affected capture when the local session is locked.
-- Do not capture the Windows lock screen.
-- Do not capture login or credential interfaces.
-- Do not attempt to access secure desktops.
-- Display interrupted status to the connected device.
-- Revalidate session and source authorization after unlocking.
-- Require fresh authorization when necessary.
-- Respect Windows security boundaries.
-
-Do not bypass UAC, secure desktop or protected-content restrictions.
-
-## 26. Display recovery
-
-Handle:
-
-- Monitor disconnected.
-- Monitor reconnected.
-- Resolution changed.
-- Display scaling changed.
-- Display orientation changed.
-- Primary monitor changed.
-- Graphics device lost.
-
-Requirements:
-
-- Refresh monitor information.
-- Validate existing viewer placement.
-- Restore inaccessible viewer windows to an available monitor.
-- Recalculate fullscreen bounds.
-- Preserve authorized media where possible.
-- Stop affected capture when the selected source is unavailable.
-- Require fresh authorization before capturing a different source.
-
-Never silently switch capture to another display.
-
-## 27. COM 2 management console integration
-
-Extend the existing Settings and Media pages.
-
-Display:
-
-- Local monitor information.
-- Incoming viewer state.
-- Embedded or detached viewer mode.
-- Fullscreen status.
-- Viewer placement preferences.
-- Connected device window capabilities where available through approved protocol messages.
-- Windows compatibility information.
-
-Requirements:
-
-- Keep advanced management functionality on COM 2.
-- Preserve COM 1 local window control.
-- Do not remotely move COM 1 application windows.
-- Do not remotely switch COM 1 virtual desktops.
-- Do not remotely control COM 1 keyboard or mouse.
-- Do not allow remote settings to override local permissions.
-
-## 28. Native IPC integration
-
-Reuse existing native window commands where possible.
+## 36. Native IPC integration
 
 Suggested commands:
 
 ```text
-get_window_state
-get_available_monitors
-get_current_monitor
-get_desktop_capabilities
-open_incoming_viewer
-focus_incoming_viewer
-close_incoming_viewer
-set_viewer_fullscreen
-set_viewer_monitor
-restore_viewer_window
-get_window_preferences
-save_window_preferences
+get_recording_capabilities
+get_recording_status
+request_recording_authorization
+respond_recording_authorization
+revoke_recording_authorization
+stop_recording
+stop_all_recordings
+get_recording_sessions
+get_recording_details
+get_recording_files
+get_recording_storage_info
+select_recording_directory
+save_recording_preferences
+open_recording_file
+open_recording_folder
+export_recording
+delete_recording
+delete_recording_session
+get_recoverable_recordings
+retry_recording_recovery
 ```
 
 Suggested native events:
 
 ```text
-window-created
-window-closed
-window-focused
-window-minimized
-window-restored
-window-fullscreen-changed
-window-monitor-changed
-monitor-configuration-changed
-viewer-available
-viewer-closed
-system-suspended
-system-resumed
-session-locked
-session-unlocked
+recording-authorization-requested
+recording-authorization-changed
+recording-started
+recording-status-changed
+recording-interrupted
+recording-resumed
+recording-finalizing
+recording-completed
+recording-failed
+recording-stopped
+recording-storage-warning
+recording-recovery-started
+recording-recovery-completed
+recording-recovery-failed
+recording-library-updated
 ```
 
 Requirements:
 
 - Implement only necessary commands and events.
 - Validate all IPC inputs.
-- Keep native window state authoritative.
-- Preserve least-privilege Tauri capabilities.
+- Keep Rust authoritative.
+- Use structured errors.
 - Use event-driven updates.
 - Clean up frontend event subscriptions.
-- Avoid high-frequency polling.
-- Do not expose unrestricted operating-system window manipulation.
-- Restrict window operations to DualConnect-owned windows.
+- Preserve least-privilege Tauri capabilities.
+- Restrict filesystem operations.
+- Do not expose unrestricted file access.
+- Do not transfer raw recording data through JSON IPC.
 
-Adapt names to existing service contracts.
+## 37. Mock service replacement
 
-## 29. Service architecture
-
-Reuse or extend existing typed services.
+Replace relevant mock implementations.
 
 ```text
-WindowService
-ViewerService
-MonitorService
-DesktopCapabilityService
-WindowPreferencesService
-NotificationService
-SystemLifecycleService
+ConnectionService       → Existing Native Implementation
+ScreenCaptureService    → Existing Native Implementation
+WindowCaptureService    → Existing Native Implementation
+AudioCaptureService     → Existing Native Implementation
+BidirectionalMedia      → Existing Native Implementation
+WindowService           → Existing Native Implementation
+
+RecordingService        → Actual Native Implementation
+RecordingStorageService → Actual Local Storage
+RecordingLibraryService → Actual SQLite Metadata
+RecordingRecoveryService → Actual Recovery Implementation
+
+RemoteMetricsService    → Mock / Unavailable
+RemoteLogService        → Mock / Unavailable
 ```
+
+Preserve deterministic mocks for automated tests.
+
+Do not silently substitute simulated recordings when actual recording fails.
+
+## 38. Recording notifications
+
+Implement in-app and Windows notifications for:
+
+- Recording authorization requested.
+- Recording started.
+- Recording stopped.
+- Recording interrupted.
+- Recording resumed.
+- Recording completed.
+- Recording failed.
+- Low storage.
+- Recording recovery started.
+- Recording recovery completed.
+- Recording recovery failed.
 
 Requirements:
 
-- Separate UI components from native window operations.
-- Use strongly typed contracts.
-- Use structured errors.
-- Preserve deterministic mocks for automated tests.
-- Support cancellation where required.
-- Maintain a single authoritative window-state source.
-- Avoid duplicate service implementations.
+- Avoid duplicate notifications.
+- Avoid notification flooding.
+- Preserve visible recording indicators.
+- Display actionable errors.
+- Do not include captured media content.
+- Do not expose sensitive credentials.
 
-## 30. Phase 7.11 — Resource management
+Notifications must not replace persistent recording indicators.
+
+## 39. Resource management
 
 Release:
 
-- Detached viewer windows.
-- Viewer-specific WebView resources.
-- Native window references.
-- Monitor event subscriptions.
-- Window event subscriptions.
-- Keyboard shortcut listeners.
-- Notification listeners.
-- System lifecycle listeners.
-- Timers.
-- Canceled native tasks.
-- Inactive playback resources.
+- Recording consumers.
+- Encoded video buffers.
+- Audio transcoding resources.
+- MP4 multiplexers.
+- File handles.
+- Temporary segment writers.
+- Database transactions.
+- Recording queues.
+- Cancellation tokens.
+- Recovery tasks.
+- Storage-monitoring tasks.
+- Event subscriptions.
 
 Requirements:
 
-- Avoid orphaned viewer windows.
-- Avoid duplicate WebView instances.
-- Avoid duplicate media receivers.
-- Avoid duplicate event registrations.
-- Avoid unnecessary background polling.
-- Preserve healthy media when only a viewer closes.
-- Release all resources when the application exits.
-- Keep recording modules uninitialized.
+- Release recording resources after recording stops.
+- Release resources after authorization revocation.
+- Release resources after session disconnect.
+- Finalize recordings during graceful application exit.
+- Preserve healthy live media when only recording stops.
+- Avoid orphaned recording tasks.
+- Avoid unbounded media buffering.
+- Avoid unnecessary background storage monitoring.
+- Avoid duplicate video encoders.
+- Keep recording processing exclusive to COM 2.
 
-## 31. Security and privacy requirements
+## 40. Security and privacy requirements
 
 Mandatory:
 
 - Authenticated device sessions.
 - Encrypted media transport.
-- Explicit local capture authorization.
-- Visible screen-sharing indicators.
-- Visible audio-sharing indicators.
-- Accessible local stop controls.
-- Normal Windows virtual desktop behavior.
-- Standard operating-system window management.
-- Respect Windows capture restrictions.
-- Respect Windows secure desktop boundaries.
-- No hidden capture.
+- Explicit recording authorization.
+- Session-specific recording consent.
+- Separate screen and audio recording permissions.
+- Visible recording indicators on both devices.
+- Accessible local recording stop controls.
+- Appropriate participant permission for third-party content.
+- Independent recording authorization revocation.
+- Local COM 2 storage.
+- Restricted filesystem operations.
+- No hidden recording.
+- No unauthorized recording.
+- No recording after authorization revocation.
+- No recording of protected content.
+- No microphone capture.
+- No meeting-platform restriction bypass.
 - No application concealment.
-- No screen-sharing exclusion.
-- No bypass of Teams, Zoom or other meeting-platform restrictions.
-- No process injection.
-- No undocumented system hooks.
-- No keystroke logging.
-- No remote keyboard control.
-- No remote mouse control.
-- No unauthorized background capture.
-- No capture of login or credential interfaces.
+- No cloud uploads.
+- No automatic recording-file transmission.
+- No captured media content in diagnostic logs.
 
-Virtual desktops must not be presented as a mechanism for hiding application activity from other participants.
+Protect recording files using appropriate Windows filesystem permissions.
 
-## 32. Error handling
+Do not claim recordings are encrypted at rest unless encryption is actually implemented and verified.
 
-| Error                           | Expected behavior                       |
-| ------------------------------- | --------------------------------------- |
-| Virtual desktop API unavailable | Use standard Windows Task View workflow |
-| Viewer creation failed          | Display error and preserve session      |
-| Viewer already exists           | Focus existing viewer                   |
-| Selected monitor unavailable    | Offer available monitor selection       |
-| Monitor disconnected            | Restore viewer to accessible monitor    |
-| Invalid saved window bounds     | Restore safe default bounds             |
-| Fullscreen transition failed    | Restore previous window state           |
-| Shortcut registration failed    | Preserve normal application controls    |
-| Notifications unavailable       | Use in-app notifications                |
-| Graphics device lost            | Attempt safe media recovery             |
-| Computer suspended              | Suspend affected media                  |
-| Session locked                  | Suspend affected capture                |
-| Reconnection failed             | Release affected resources              |
-| Authorization revoked           | Stop affected transmission              |
+## 41. Error handling
+
+| Error                           | Expected behavior                                     |
+| ------------------------------- | ----------------------------------------------------- |
+| Recording authorization denied  | Do not initialize recording                           |
+| Recording source unavailable    | Wait for authorized stream or stop affected recording |
+| Storage directory invalid       | Request valid directory                               |
+| Storage permission denied       | Display actionable error                              |
+| Insufficient disk space         | Prevent recording or finalize safely                  |
+| Storage disconnected            | Stop affected recording and preserve recoverable data |
+| MP4 initialization failed       | Release recording resources                           |
+| Video format incompatible       | Use supported recording conversion or report error    |
+| Audio conversion failed         | Preserve valid video recording where possible         |
+| Recording queue overloaded      | Preserve valid segments and report interruption       |
+| Recording finalization failed   | Preserve recovery segments                            |
+| Database operation failed       | Preserve media files and report metadata error        |
+| Network interrupted             | Preserve completed segments                           |
+| Recording authorization revoked | Immediately stop affected recording                   |
+| Application crashed             | Attempt recovery on next COM 2 launch                 |
+| Recording file missing          | Mark file unavailable                                 |
+| Export failed                   | Preserve original recording                           |
+| Deletion failed                 | Preserve accurate metadata                            |
 
 Use structured errors and actionable messages.
 
-Do not expose sensitive information in logs.
+Do not expose sensitive information or captured content.
 
-## 33. Suggested project organization
+## 42. Suggested project organization
 
 Adapt the existing Cargo workspace.
 
 ```text
 crates/
-├── windows-native/
+├── recording/
 │   └── src/
-│       ├── window/
-│       ├── monitors/
-│       ├── desktop/
-│       ├── dpi/
-│       ├── power/
-│       └── session/
-├── core/
-├── connection/
-├── screen/
-├── audio/
-├── media/
+│       ├── coordinator/
+│       ├── authorization/
+│       ├── consumers/
+│       ├── muxing/
+│       ├── audio_conversion/
+│       ├── segments/
+│       ├── finalization/
+│       ├── recovery/
+│       └── lifecycle/
 ├── storage/
+│   └── src/
+│       ├── database/
+│       ├── migrations/
+│       ├── recording_repository/
+│       ├── filesystem/
+│       ├── disk_space/
+│       └── export/
+├── media/
+├── audio/
+├── screen/
+├── connection/
 ├── security/
-└── diagnostics/
+├── diagnostics/
+├── windows-native/
+└── core/
 ```
 
 Frontend:
@@ -989,15 +1452,18 @@ src/
 ├── features/
 │   ├── primary-client/
 │   ├── management-console/
-│   ├── viewer/
-│   │   ├── ViewerWindow.tsx
-│   │   ├── ViewerToolbar.tsx
-│   │   ├── ViewerSettings.tsx
-│   │   └── MonitorSelector.tsx
-│   ├── settings/
-│   │   ├── WindowSettings.tsx
-│   │   └── KeyboardShortcuts.tsx
-│   └── notifications/
+│   ├── recording/
+│   │   ├── RecordingDashboard.tsx
+│   │   ├── RecordingAuthorizationDialog.tsx
+│   │   ├── RecordingIndicator.tsx
+│   │   ├── RecordingLibrary.tsx
+│   │   ├── RecordingGrid.tsx
+│   │   ├── RecordingList.tsx
+│   │   ├── RecordingDetails.tsx
+│   │   ├── RecordingStorage.tsx
+│   │   ├── RecordingSettings.tsx
+│   │   └── RecordingRecovery.tsx
+│   └── settings/
 ├── services/
 │   ├── contracts/
 │   ├── ipc/
@@ -1010,26 +1476,28 @@ Reuse existing files and naming conventions.
 
 Do not unnecessarily restructure the project.
 
-## 34. Lightweight implementation requirements
+## 43. Lightweight implementation requirements
 
-- Initialize additional windows only when requested.
-- Reuse existing media pipelines.
-- Avoid duplicate video decoding.
-- Avoid duplicate audio playback.
-- Avoid unnecessary WebView instances.
-- Avoid unnecessary background rendering.
-- Use event-driven window updates.
-- Use event-driven monitor updates.
-- Avoid continuous desktop enumeration.
-- Avoid unnecessary global keyboard hooks.
-- Avoid unnecessary background services.
+- Initialize recording only on COM 2.
+- Initialize recording only when authorized.
+- Reuse existing encoded media.
+- Avoid duplicate capture pipelines.
+- Avoid duplicate video encoding.
+- Avoid unnecessary video transcoding.
+- Use asynchronous disk writing.
+- Use bounded media queues.
+- Avoid loading entire recordings into memory.
+- Use paginated recording library queries.
+- Avoid unnecessary database polling.
+- Avoid unnecessary storage scans.
+- Avoid generating thumbnails continuously.
 - Preserve role-based lazy loading.
 - Keep COM 1 management functionality minimal.
 - Release inactive resources.
 
-Do not perform extended performance benchmarking during Phase 7.
+Do not perform extended performance benchmarking during Phase 8.
 
-## 35. Feature-first validation
+## 44. Feature-first validation
 
 During development:
 
@@ -1058,109 +1526,134 @@ Defer comprehensive performance optimization to Phase 9.
 
 Defer final release validation to Phase 10.
 
-## 36. Automated tests
+## 45. Automated tests
 
 Add relevant tests covering:
 
-- Viewer window creation.
-- Duplicate viewer prevention.
-- Viewer focus.
-- Viewer closure.
-- Fullscreen state transitions.
-- Window bounds validation.
-- Window preference persistence.
-- Invalid monitor selection.
-- Monitor disconnection handling.
-- Safe window restoration.
-- Keyboard shortcut behavior.
-- Event subscription cleanup.
-- Viewer and media lifecycle independence.
-- Application exit confirmation.
-- System lifecycle state transitions.
-- Authorization revocation.
+- Recording authorization validation.
+- Automatic recording start conditions.
+- Unauthorized recording prevention.
+- Independent recording pipelines.
+- Duplicate recording prevention.
+- Recording state transitions.
+- Recording cancellation.
+- Audio recording permission.
+- Recording authorization revocation.
+- Media timestamp handling.
+- MP4 multiplexing.
+- Recording segment ordering.
+- Recording finalization.
+- Session directory creation.
+- Unique session identifiers.
+- SQLite migrations.
+- Recording metadata persistence.
+- Storage path validation.
+- Disk-space threshold handling.
+- Recovery metadata validation.
+- Interrupted recording recovery.
+- Recording library queries.
+- File existence validation.
+- Recording export.
+- Recording deletion.
+- Viewer and recording independence.
 - Resource cleanup.
 
 Preserve existing frontend and Rust tests.
 
-Use deterministic mocks where actual Windows hardware or APIs are unavailable.
+Use deterministic test media and temporary directories where appropriate.
 
-## 37. Phase 7.12 — Actual functional validation
+## 46. Phase 8.12 — Actual functional validation
 
-Use two authorized Windows computers where available.
+Use two authorized Windows computers connected to the same LAN where available.
 
-### Scenario A — COM 1 viewer
+Use self-generated or otherwise authorized test media.
 
-1. Establish an authenticated session.
+### Scenario A — Automatic COM 1 recording
+
+1. Launch COM 1 and COM 2.
+2. Establish the authenticated connection.
+3. Authorize COM 1 screen sharing.
+4. Authorize COM 1 audio sharing.
+5. Approve separate recording permissions.
+6. Verify recording starts automatically on COM 2.
+7. Verify visible recording indicators on both devices.
+8. Verify actual recording duration.
+9. Stop recording from COM 1.
+10. Verify recording stops.
+11. Verify healthy live streaming remains operational.
+12. Verify `COM1_Screen.mp4` is finalized.
+13. Open the recording using the default Windows media player.
+14. Verify authorized video and audio playback.
+
+### Scenario B — Simultaneous recording
+
+1. Start authorized COM 1 screen and audio sharing.
 2. Start authorized COM 2 application window sharing.
-3. Open COM 2 Viewer on COM 1.
-4. Verify actual fullscreen playback.
-5. Exit fullscreen.
-6. Detach the viewer.
-7. Resize the viewer.
-8. Minimize and restore the viewer.
-9. Close the viewer.
-10. Verify the authenticated session remains available.
-11. Reopen the viewer.
-12. Verify authorized playback resumes.
+3. Approve the required recording permissions.
+4. Verify both recording pipelines start independently.
+5. Verify separate recording durations.
+6. Verify separate recording file sizes.
+7. Stop COM 2 recording.
+8. Verify COM 1 recording continues.
+9. Disconnect the session.
+10. Verify both available MP4 files are finalized.
+11. Verify session metadata.
 
-### Scenario B — Windows virtual desktops
+### Scenario C — Viewer independence
 
-1. Open DualConnect.
-2. Open Windows Task View.
-3. Create a virtual desktop using Windows controls.
-4. Move the viewer to the selected virtual desktop.
-5. Switch between desktops using standard Windows shortcuts.
-6. Verify application stability.
-7. Verify valid authorized media behavior.
-8. Return to the main window.
-9. Close the viewer.
-10. Verify resource cleanup.
+1. Start authorized recording.
+2. Pause the COM 2 viewer.
+3. Verify recording continues.
+4. Mute local audio playback.
+5. Verify authorized audio recording continues.
+6. Close the viewer.
+7. Verify recording continues.
+8. Reopen the viewer.
+9. Verify live playback resumes.
+10. Stop recording.
+11. Verify finalized media.
 
-Document actual Windows behavior.
+### Scenario D — Storage management
 
-Do not claim virtual desktops provide capture exclusion.
+1. Select a temporary authorized recording directory.
+2. Start an authorized recording.
+3. Verify actual file creation.
+4. Verify storage information.
+5. Simulate insufficient storage using a controlled test.
+6. Verify safe recording finalization.
+7. Verify live media remains operational.
+8. Verify previous recordings are not deleted.
 
-### Scenario C — Multiple monitors
+Do not deliberately exhaust the user's actual system drive.
 
-1. Connect an additional monitor.
-2. Verify monitor enumeration.
-3. Select the secondary monitor.
-4. Open fullscreen viewer on the selected monitor.
-5. Exit fullscreen.
-6. Move the viewer between monitors.
-7. Verify scaling and window placement.
-8. Disconnect the selected monitor.
-9. Verify safe viewer restoration.
+### Scenario E — Crash recovery
 
-Mark this scenario pending if multiple monitors are unavailable.
+1. Start a recording using authorized test media.
+2. Verify recoverable recording segments exist.
+3. Simulate an unexpected recording-process interruption in a controlled test environment.
+4. Relaunch COM 2.
+5. Verify incomplete recording detection.
+6. Verify automatic recovery attempt.
+7. Verify recovered MP4 playback where recovery succeeds.
+8. Verify accurate recovery metadata.
+9. Verify no new live recording starts without authorization.
 
-### Scenario D — Media independence
+### Scenario F — Recording library
 
-1. Start authorized COM 1 screen sharing.
-2. Start authorized COM 1 audio sharing.
-3. Start authorized COM 2 application window sharing.
-4. Open COM 1 viewer.
-5. Minimize or close the viewer.
-6. Verify outgoing COM 1 media remains operational where authorized.
-7. Reopen the viewer.
-8. Verify incoming playback.
-9. Stop one media stream.
-10. Verify unrelated authorized streams remain operational.
-
-### Scenario E — Recovery
-
-- Lock and unlock Windows.
-- Verify safe capture suspension.
-- Test sleep and wake where approved.
-- Verify authenticated reconnection.
-- Verify authorization revalidation.
-- Test monitor disconnection.
-- Test application exit during active streaming.
-- Verify resource cleanup.
+- Verify grid and list views.
+- Verify search and filtering.
+- Verify sorting.
+- Verify recording details.
+- Verify external playback.
+- Verify Open Folder.
+- Verify export.
+- Verify deletion confirmation.
+- Verify metadata consistency.
+- Verify missing-file handling.
 
 Do not claim tests were completed when the required environment was unavailable.
 
-## 38. Final quality checks
+## 47. Final quality checks
 
 Execute existing script equivalents:
 
@@ -1182,124 +1675,156 @@ cargo test --workspace
 
 Perform a basic native desktop run.
 
+Validate actual generated MP4 files.
+
 Do not repeatedly generate installers.
 
 Record actual test results and unresolved failures.
 
-## 39. Documentation
+## 48. Documentation
 
 Create or update only necessary documentation:
 
 ```text
 docs/
-├── PHASE_7_REPORT.md
-├── PHASE_8_READINESS.md
-├── WINDOWS_INTEGRATION.md
-├── WINDOW_MANAGEMENT.md
-├── VIRTUAL_DESKTOP_COMPATIBILITY.md
+├── PHASE_8_REPORT.md
+├── PHASE_9_READINESS.md
+├── RECORDING_ARCHITECTURE.md
+├── RECORDING_STORAGE.md
+├── RECORDING_RECOVERY.md
+├── DATABASE_SCHEMA.md
+├── MEDIA_PIPELINE.md
+├── CONTROL_PROTOCOL.md
 ├── SECURITY_DESIGN.md
 └── KNOWN_LIMITATIONS.md
 ```
 
 Document:
 
-- Native window architecture.
-- Virtual desktop compatibility.
-- Supported Windows APIs.
-- Viewer window management.
-- Fullscreen behavior.
-- Multiple monitor support.
-- Keyboard shortcuts.
-- Window preferences.
-- Media lifecycle behavior.
-- Windows notifications.
-- Sleep and wake recovery.
-- Windows session lock handling.
+- Recording architecture.
+- Automatic recording conditions.
+- Recording authorization.
+- COM 1 media recording.
+- COM 2 window recording.
+- Encoded media reuse.
+- MP4 generation.
+- Audio conversion.
+- Session storage.
+- SQLite schema.
+- Disk-space protection.
+- Recording interruption handling.
+- Crash recovery.
+- Recording library.
+- External playback.
 - Actual functional test results.
 - Remaining limitations.
 
-Target Phase 7 milestone version: `0.6.0`.
+Target Phase 8 milestone version: `0.7.0`.
 
 Preserve the existing project versioning strategy.
 
-## 40. Acceptance criteria
+## 49. Acceptance criteria
 
-- [ ] Existing Phase 6 functionality preserved.
-- [ ] Centralized native window management implemented.
-- [ ] Windows virtual desktop compatibility implemented.
-- [ ] Standard Windows desktop switching supported.
-- [ ] COM 1 fullscreen viewer improved.
-- [ ] Detached viewer lifecycle implemented.
-- [ ] Duplicate viewer prevention implemented.
-- [ ] Viewer focus management implemented.
-- [ ] Multiple monitor enumeration implemented.
-- [ ] Viewer monitor selection implemented.
-- [ ] DPI-aware window management implemented.
-- [ ] Window preference persistence implemented.
-- [ ] Safe window restoration implemented.
-- [ ] Application-scoped keyboard shortcuts implemented.
-- [ ] Viewer and media lifecycle independence preserved.
-- [ ] Windows native notifications integrated.
-- [ ] Sleep and wake recovery implemented where supported.
-- [ ] Windows session lock handling implemented.
-- [ ] Display disconnection recovery implemented.
-- [ ] Active-session exit confirmation implemented.
-- [ ] Visible sharing indicators preserved.
-- [ ] Local stop controls preserved.
-- [ ] Resource cleanup validated.
+- [ ] Existing Phase 7 functionality preserved.
+- [ ] Native recording foundation implemented.
+- [ ] Recording engine exclusive to COM 2.
+- [ ] Explicit session-specific recording authorization implemented.
+- [ ] Automatic recording after authorization implemented.
+- [ ] Independent recording initialization implemented.
+- [ ] Actual COM 1 screen recording implemented.
+- [ ] Authorized COM 1 audio recording implemented.
+- [ ] Actual COM 2 application window recording implemented.
+- [ ] Existing encoded media reused where compatible.
+- [ ] Valid MP4 generation implemented.
+- [ ] Audio and video synchronization preserved.
+- [ ] Separate session recording files implemented.
+- [ ] Per-session directory management implemented.
+- [ ] Session JSON metadata implemented.
+- [ ] SQLite recording metadata implemented.
+- [ ] Custom recording location implemented.
+- [ ] Minimum 2 GB storage protection implemented.
+- [ ] Recording storage information implemented.
+- [ ] Viewer and recording independence implemented.
+- [ ] Recording interruption handling implemented.
+- [ ] Recoverable recording segments implemented.
+- [ ] Automatic crash recovery implemented.
+- [ ] Safe recording finalization implemented.
+- [ ] Recording library grid view implemented.
+- [ ] Recording library list view implemented.
+- [ ] Recording search and filtering implemented.
+- [ ] External recording playback implemented.
+- [ ] Recording export implemented.
+- [ ] Recording deletion implemented.
+- [ ] Manual recording retention preserved.
+- [ ] Visible recording indicators implemented.
+- [ ] COM 1 recording revocation implemented.
+- [ ] COM 2 recording management implemented.
 - [ ] COM 1 lightweight architecture preserved.
+- [ ] No recording files generated on COM 1.
+- [ ] Resource cleanup validated.
 - [ ] Existing tests preserved.
 - [ ] Relevant new tests passed.
-- [ ] Actual functional validation completed or marked pending.
-- [ ] No recording engine initialized.
-- [ ] Phase 8 readiness assessed.
+- [ ] Actual MP4 playback validated or explicitly marked pending.
+- [ ] Actual two-device validation completed or marked pending.
+- [ ] Phase 9 readiness assessed.
 
-## 41. Out of scope
+## 50. Out of scope
 
 Do not implement:
 
-- Automatic recording.
-- MP4 generation.
-- Recording storage engine.
-- Recording crash recovery.
-- Actual centralized log synchronization.
-- Actual remote performance collection.
-- Remote keyboard or mouse control.
-- Remote virtual desktop switching.
-- Hidden application overlays.
+- Cloud recording storage.
+- Automatic recording uploads.
+- Remote recording-file synchronization.
+- Internal video player.
+- Video editing.
+- AI transcription.
+- AI recording summaries.
+- Automatic recording deletion.
+- Microphone recording.
+- COM 2 system audio recording.
+- Hidden recording.
+- Unauthorized recording.
 - Application concealment.
-- Screen-sharing exclusion.
-- Meeting-platform detection bypass.
-- Undocumented Windows desktop manipulation.
-- Kernel drivers.
-- System-wide input interception.
+- Remote keyboard or mouse control.
+- Actual centralized remote log synchronization.
+- Actual remote performance collection.
+- Comprehensive application performance optimization.
+- Final production release.
 
-## 42. Final report
+Centralized management, security hardening and performance optimization belong to Phase 9.
+
+Final testing and production release belong to Phase 10.
+
+## 51. Final report
 
 Provide a concise report containing:
 
 - Features completed.
 - Important files modified.
 - Dependencies added.
-- Windows APIs used.
-- Virtual desktop compatibility.
-- Viewer window implementation.
-- Multiple monitor support.
-- Keyboard shortcut implementation.
-- Window preferences.
-- System lifecycle handling.
+- Recording architecture.
+- Automatic recording implementation.
+- Media pipeline reuse.
+- MP4 generation implementation.
+- Audio conversion implementation.
+- SQLite implementation.
+- Storage management.
+- Recording recovery implementation.
+- Recording library implementation.
 - Native commands and events added.
 - Actual frontend and Rust test results.
-- Actual Windows functional test results.
+- Actual MP4 playback results.
+- Actual two-device recording results.
 - Git commit information.
+- Security findings.
 - Remaining blockers.
 - Implementation decisions.
-- Phase 8 prerequisites.
+- Phase 9 prerequisites.
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 8
+READY FOR PHASE 9
 
 PARTIALLY READY — ACTION REQUIRED
 
@@ -1308,22 +1833,29 @@ BLOCKED — PREREQUISITES REQUIRED
 
 Do not fabricate implementation or test results.
 
-## 43. Final instructions
+## 52. Final instructions
 
 - Continue from the existing DualConnect repository.
-- Verify Phase 6 prerequisites.
-- Implement professional Windows desktop integration.
-- Support standard Windows virtual desktop workflows.
-- Improve COM 1 fullscreen and detached viewer management.
-- Implement multiple monitor support.
-- Preserve existing keyboard shortcuts.
-- Preserve authorized bidirectional video and audio streaming.
-- Maintain independent window and media lifecycles.
+- Verify Phase 7 prerequisites.
+- Implement actual automatic recording after explicit authorization.
+- Record COM 1 screen and authorized audio on COM 2.
+- Record COM 2 outgoing application window on COM 2.
+- Generate separate MP4 files.
+- Maintain per-session recording organization.
+- Reuse existing encoded media wherever compatible.
+- Implement SQLite recording metadata.
+- Implement local storage management.
+- Preserve the minimum 2 GB free-space threshold.
+- Implement automatic recovery attempts.
+- Implement the actual recording library.
+- Support external Windows media playback.
+- Preserve recording independence from viewer playback.
+- Keep all recording processing and storage on COM 2.
 - Keep COM 1 lightweight.
-- Keep advanced management functionality on COM 2.
+- Preserve visible recording indicators and local authorization controls.
 - Prioritize feature completion.
 - Avoid unnecessary benchmarking and documentation.
-- Complete all Phase 7 steps sequentially.
-- Stop before Phase 8.
+- Complete all Phase 8 steps sequentially.
+- Stop before Phase 9.
 
-**Start DualConnect Phase 7 development now.**
+**Start DualConnect Phase 8 development now.**

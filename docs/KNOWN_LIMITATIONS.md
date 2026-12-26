@@ -45,3 +45,7 @@ Process capture depends on Windows build and activation support. An application 
 ## Windows integration
 
 Desktop membership depends on documented COM support and window events. A lock or suspend ends the active session. Windows may suppress native notifications. Physical-device validation is tracked in [Phase 8 readiness](PHASE_8_READINESS.md).
+
+## Phase 8 recording
+
+The earlier simulation notes describe older milestones. The 0.7.0 library reads native recording metadata. Browser H.264 and AAC availability depends on WebView2. Changes in format or interruption can create separate parts. An incomplete tail, including data still inside the codec at abrupt revocation, may be lost. A partial without a complete fragment cannot be played. Cloud directory detection covers common names and OneDrive environment paths, not every third-party sync tool. Verify the selected output folder. See [validation](PHASE_8_REPORT.md).

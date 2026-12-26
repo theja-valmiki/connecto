@@ -21,6 +21,9 @@ fn desktop_notice(window: tauri::WebviewWindow, kind: String) -> Result<(), &'st
         "audioOff" => "Audio sharing stopped",
         "incoming" => "Incoming video available",
         "display" => "Check viewer or display settings",
+        "recording" => "Recording on COM 2",
+        "recordEnded" => "Recording stopped. Check the library for details.",
+        "recordFailure" => "Check the recording library for an interruption.",
         "source" => "Shared source unavailable",
         _ => return Err("Unknown event"),
     };
@@ -75,6 +78,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             desktop_notice,
+            commands::recording::begin_recording,
+            commands::recording::end_recording,
+            commands::recording::recording_chunk,
+            commands::recording::recording_library,
             commands::lan::lan_command,
             commands::lan::window_preview,
             commands::storage::recording_space,

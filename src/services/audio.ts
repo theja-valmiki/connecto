@@ -33,6 +33,8 @@ const initial = () => ({
   authorized: false,
   status: "Disabled",
   error: "",
+  track: null as MediaStreamTrack | null,
+  recordOnly: false,
   listening: false,
   level: null as number | null,
   effective: "",
@@ -80,9 +82,23 @@ export function resetAudio() {
   set(initial());
 }
 export function stopListening(error = "") {
+  if (
+    !error &&
+    get().track &&
+    get().listening &&
+    session().allowed.recordAudio &&
+    session().allowed.record &&
+    player
+  ) {
+    player.muted = true;
+    set({ listening: false, recordOnly: true, status: "Recording audio" });
+    return;
+  }
   if (pc && get().authorized) signal({ kind: "suspend", source: get().source });
   release();
   set({
+    track: null,
+    recordOnly: false,
     listening: false,
     status: error ? "Interrupted" : "Available",
     level: null,
@@ -143,7 +159,7 @@ export function setProfile(profile: Profile) {
 export function playback(volume: number, muted: boolean) {
   if (player) {
     player.volume = volume / 100;
-    player.muted = muted;
+    player.muted = get().recordOnly || muted;
   }
   set({ muted });
   try {
@@ -194,15 +210,20 @@ function measure(current: RTCPeerConnection) {
     }
   }, 400);
 }
-export async function listenAudio() {
+export async function listenAudio(recordOnly = false) {
   const { authorized, source, index } = get();
+  if (pc && get().recordOnly && !recordOnly && player) {
+    player.muted = get().muted;
+    set({ recordOnly: false, listening: true });
+    return;
+  }
   if (!authorized || index >= 0 || pc) return;
   let current: RTCPeerConnection | undefined;
   try {
     const receiver = new RTCPeerConnection({ iceServers: [], bundlePolicy: "max-bundle" });
     current = receiver;
     pc = receiver;
-    set({ status: "Negotiating Opus", listening: true, error: "" });
+    set({ status: "Negotiating Opus", listening: !recordOnly, recordOnly: recordOnly, error: "" });
     ticket = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     deadline = window.setTimeout(() => failed(receiver), 20000);
     receiver.onconnectionstatechange = () => {
@@ -214,9 +235,10 @@ export async function listenAudio() {
       alignPlayout(rtp);
       const el = new Audio();
       player = el;
-      el.muted = get().muted;
+      el.muted = recordOnly || get().muted;
       el.volume = useOptions.getState().volume / 100;
       el.srcObject = new MediaStream([track]);
+      set({ track });
       el.onerror = () => failed(receiver);
       el.onplaying = () => {
         if (pc === receiver) {

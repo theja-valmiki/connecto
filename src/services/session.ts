@@ -13,6 +13,7 @@ const empty = () => ({
   audio: false,
   window: false,
   record: false,
+  recordAudio: false,
   windowRecord: false,
 });
 export type Discovery = "Available" | "Unavailable" | "Failure";

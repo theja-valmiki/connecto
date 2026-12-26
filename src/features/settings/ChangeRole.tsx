@@ -39,7 +39,7 @@ export function ChangeRole({ role }: { role: Role }) {
           {target === "COM2"
             ? "management console and sidebar"
             : "lightweight client without a sidebar"}
-          . Any simulated session ends and recording is finalized. Your name, appearance and files
+          . The current session ends and recording is finalized. Your name, appearance and files
           will stay unchanged.
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}

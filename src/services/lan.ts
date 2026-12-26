@@ -11,6 +11,7 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
   | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
   | { type: "approval"; peer: Peer; request: string }
   | { type: "connected"; peer: Peer; id: string; started: number; trusted: boolean }
@@ -23,7 +24,7 @@ const messages: Record<string, string> = {
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
   Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect 0.5.0.",
+  Version: "Both computers must use DualConnect 0.7.0.",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
   Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
@@ -46,6 +47,7 @@ const idle = () => ({
   remaining: 0,
   advertised: false,
   trusted: false,
+  recording: { screen: false, audio: false, window: false },
   requested: [] as Source[],
   devices: [] as Candidate[],
 });
@@ -63,6 +65,9 @@ export async function devices() {
 }
 export function receive(e: Event) {
   switch (e.type) {
+    case "recording":
+      set({ recording: { screen: e.screen, audio: e.audio, window: e.window } });
+      break;
     case "failed":
       session().disconnect();
       set({ ...idle(), error: messages[e.error] });

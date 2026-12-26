@@ -1,3 +1,4 @@
+import { RecordingControls } from "@components/RecordingControls";
 import { AudioPlayback } from "@components/AudioControls";
 import { Link } from "react-router-dom";
 import { Button, Stack, Switch, FormControlLabel, Typography } from "@mui/material";
@@ -48,13 +49,13 @@ export function ViewerPage() {
         <Stack spacing={2}>
           <SectionHeader>Outgoing application window</SectionHeader>
           <WindowShare />
+          <RecordingControls />
           <QualityPanel outgoing />
           <Typography>
             Combined video target · {((video.rate + outgoing.rate) / 1e6).toFixed(2)} Mbps
           </Typography>
           <Typography variant="caption">
-            Recording unavailable. Keep the incoming viewer outside the shared source to avoid a
-            repeating picture.
+            Keep the incoming viewer outside the shared source to avoid a repeating picture.
           </Typography>
         </Stack>
       </AppCard>

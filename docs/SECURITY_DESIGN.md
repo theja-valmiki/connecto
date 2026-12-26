@@ -52,3 +52,7 @@ Only COM 1 can select and authorize a source. Pairing, saved trust, video and re
 ## Windows session boundaries
 
 Local Windows lock, sleep or session detachment cancels LAN jobs. Recovery requires a fresh session and explicit sharing permission. The detached viewer can request local stops and cannot authorize capture. Notifications accept fixed event categories only.
+
+## Phase 8 recording
+
+Only COM 2 main-window commands may open the SQLite catalog or accept binary MP4 data. The recording gate checks role, session, source, independent scope and current token. Losing authorization invalidates queue admission. Grants are ephemeral. The recording library retains historical metadata and plain local media. Select a trusted local directory with appropriate Windows file permissions. No external servers are required. Obtain all necessary participant and organizational approvals before sharing or recording.

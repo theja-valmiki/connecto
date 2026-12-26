@@ -1,3 +1,4 @@
+import { RecordingControls } from "@components/RecordingControls";
 import { AudioSource } from "@components/AudioControls";
 import { audioCommand, useAudio } from "@services/audio";
 import { useEffect, useState } from "react";
@@ -246,7 +247,7 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
               Manage window sharing
             </Button>
           )}
-          <Typography variant="caption">Recording unavailable</Typography>
+          {!primary && <RecordingControls />}
           {!s.trusted && (
             <Button onClick={() => control("remember")}>Remember this device locally</Button>
           )}

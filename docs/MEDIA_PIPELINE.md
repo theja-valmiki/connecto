@@ -13,3 +13,7 @@ Both directions use the existing D3D11 and H.264 path. COM 2 requests a keyframe
 ## Phase 6 audio
 
 WASAPI render or process loopback feeds libopus in 20 ms frames. Performance requests mono at 48 kbps, Balanced stereo at 96 kbps and High stereo at 128 kbps. The encoder updates in place and considers transport feedback. The companion displays encoder targets and samples WebRTC inbound audioLevel while visible.
+
+## Phase 8 recording
+
+COM 2 can hold a local encoder consumer without a remote window viewer. Incoming WebRTC tracks remain in the main receiver while recording. The detached viewer can mirror those frames locally. See [Recording architecture](RECORDING_ARCHITECTURE.md).

@@ -1,3 +1,4 @@
+import { library } from "@services/recordings";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { desktop, native, persist } from "@services/windows";
@@ -38,6 +39,11 @@ export function Lifecycle() {
       ),
     );
     const subscriptions = [
+      library.subscribe((s, p) => {
+        if (s.notice && s.notice !== p.notice) notify("recordFailure");
+        else if (s.screen !== p.screen || s.window !== p.window)
+          notify(s.screen || s.window ? "recording" : "recordEnded");
+      }),
       useSession.subscribe((s, p) => {
         if (s.phase === p.phase) return;
         if (s.phase === "connected") notify(p.phase === "reconnecting" ? "restored" : "connected");
@@ -88,7 +94,7 @@ export function Lifecycle() {
   }, []);
   return (
     <>
-      {role && update && String(version) !== "0.6.0" && !notice && (
+      {role && update && String(version) !== "0.7.0" && !notice && (
         <Alert
           sx={{ maxWidth: 330 }}
           severity="info"
@@ -107,8 +113,10 @@ export function Lifecycle() {
         <DialogActions>
           <Button onClick={() => ask(false)}>Cancel</Button>
           <Button
-            onClick={() => {
+            onClick={async () => {
               persist();
+              if (role === "COM2" && native)
+                await import("@services/coordinator").then((m) => m.finishRecordings());
               session().disconnect();
               void getCurrentWindow().destroy();
             }}
