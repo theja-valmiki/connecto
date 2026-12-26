@@ -71,21 +71,21 @@ Resolve essential prerequisites before implementing actual streaming.
 
 Preserve the existing stack.
 
-| Layer | Technology |
-|---|---|
-| Desktop application | Tauri 2 |
-| Frontend | React + TypeScript |
-| UI | Material UI |
-| State management | Zustand |
-| Native backend | Rust |
-| Async runtime | Tokio |
-| Windows APIs | windows-rs |
-| Screen capture | Windows Graphics Capture |
-| Graphics processing | Direct3D 11 |
-| Video encoding | Windows Media Foundation |
-| Preferred codec | H.264 |
-| Media transport | WebRTC |
-| Encryption | DTLS-SRTP |
+| Layer                 | Technology                               |
+| --------------------- | ---------------------------------------- |
+| Desktop application   | Tauri 2                                  |
+| Frontend              | React + TypeScript                       |
+| UI                    | Material UI                              |
+| State management      | Zustand                                  |
+| Native backend        | Rust                                     |
+| Async runtime         | Tokio                                    |
+| Windows APIs          | windows-rs                               |
+| Screen capture        | Windows Graphics Capture                 |
+| Graphics processing   | Direct3D 11                              |
+| Video encoding        | Windows Media Foundation                 |
+| Preferred codec       | H.264                                    |
+| Media transport       | WebRTC                                   |
+| Encryption            | DTLS-SRTP                                |
 | Control communication | Existing authenticated Phase 3 transport |
 
 Evaluate maintained and compatible Rust libraries before adding dependencies.
@@ -96,20 +96,20 @@ Do not introduce Electron, external streaming servers, cloud services or unneces
 
 ## 5. Phase 4 development roadmap
 
-| Step | Feature |
-|---|---|
-| 4.1 | Native media foundation |
-| 4.2 | Display and window source selection |
-| 4.3 | Windows Graphics Capture |
-| 4.4 | GPU frame processing |
-| 4.5 | Video encoding |
-| 4.6 | WebRTC media transport |
-| 4.7 | COM 2 video playback |
-| 4.8 | Stream quality management |
-| 4.9 | Stream lifecycle and recovery |
-| 4.10 | Existing UI integration |
-| 4.11 | Security and resource cleanup |
-| 4.12 | Functional validation and closure |
+| Step | Feature                             |
+| ---- | ----------------------------------- |
+| 4.1  | Native media foundation             |
+| 4.2  | Display and window source selection |
+| 4.3  | Windows Graphics Capture            |
+| 4.4  | GPU frame processing                |
+| 4.5  | Video encoding                      |
+| 4.6  | WebRTC media transport              |
+| 4.7  | COM 2 video playback                |
+| 4.8  | Stream quality management           |
+| 4.9  | Stream lifecycle and recovery       |
+| 4.10 | Existing UI integration             |
+| 4.11 | Security and resource cleanup       |
+| 4.12 | Functional validation and closure   |
 
 Implement all steps sequentially.
 
@@ -363,24 +363,24 @@ Review dependency licenses before adding encoder libraries.
 
 Use the approved default profile:
 
-| Setting | Default |
-|---|---|
-| Resolution | 1920 × 1080 |
-| Frame rate | 30 FPS |
-| Codec | H.264 |
-| Encoding | Hardware preferred |
-| Quality profile | Balanced |
-| Adaptive quality | Enabled |
-| Audio | Disabled during Phase 4 |
-| Recording | Disabled during Phase 4 |
+| Setting          | Default                 |
+| ---------------- | ----------------------- |
+| Resolution       | 1920 × 1080             |
+| Frame rate       | 30 FPS                  |
+| Codec            | H.264                   |
+| Encoding         | Hardware preferred      |
+| Quality profile  | Balanced                |
+| Adaptive quality | Enabled                 |
+| Audio            | Disabled during Phase 4 |
+| Recording        | Disabled during Phase 4 |
 
 Suggested starting bitrate profiles:
 
-| Profile | Resolution | FPS | Initial bitrate |
-|---|---|---:|---:|
-| Performance | 720p | 30 | 1.5 Mbps |
-| Balanced | 1080p | 30 | 3 Mbps |
-| High quality | 1080p | 60 | 6 Mbps |
+| Profile      | Resolution | FPS | Initial bitrate |
+| ------------ | ---------- | --: | --------------: |
+| Performance  | 720p       |  30 |        1.5 Mbps |
+| Balanced     | 1080p      |  30 |          3 Mbps |
+| High quality | 1080p      |  60 |          6 Mbps |
 
 Treat bitrate values as initial engineering defaults.
 
@@ -893,22 +893,22 @@ COM 2 must never override COM 1 local permissions.
 
 Implement actionable errors.
 
-| Error | Expected behavior |
-|---|---|
-| Capture API unavailable | Display compatibility error |
-| Source selection canceled | Return to disconnected media state |
-| Authorization denied | Do not initialize capture |
-| Source closed | Stop affected stream |
-| Graphics device lost | Attempt safe recovery |
-| Hardware encoder unavailable | Use supported fallback |
-| Encoder initialization failed | Display error and release resources |
-| WebRTC negotiation failed | Retry or stop safely |
-| Unsupported codec | Display compatibility error |
-| Network interrupted | Suspend stream and attempt authorized recovery |
-| Decoder failed | Display viewer error |
-| Quality unsupported | Reject request or use approved supported configuration |
-| Session disconnected | Stop capture and release media resources |
-| Authorization revoked | Immediately stop affected capture |
+| Error                         | Expected behavior                                      |
+| ----------------------------- | ------------------------------------------------------ |
+| Capture API unavailable       | Display compatibility error                            |
+| Source selection canceled     | Return to disconnected media state                     |
+| Authorization denied          | Do not initialize capture                              |
+| Source closed                 | Stop affected stream                                   |
+| Graphics device lost          | Attempt safe recovery                                  |
+| Hardware encoder unavailable  | Use supported fallback                                 |
+| Encoder initialization failed | Display error and release resources                    |
+| WebRTC negotiation failed     | Retry or stop safely                                   |
+| Unsupported codec             | Display compatibility error                            |
+| Network interrupted           | Suspend stream and attempt authorized recovery         |
+| Decoder failed                | Display viewer error                                   |
+| Quality unsupported           | Reject request or use approved supported configuration |
+| Session disconnected          | Stop capture and release media resources               |
+| Authorization revoked         | Immediately stop affected capture                      |
 
 Never expose sensitive credentials or captured content in error messages.
 
@@ -984,13 +984,13 @@ Do not unnecessarily restructure the project.
 
 Existing project targets:
 
-| Metric | Target |
-|---|---|
-| Default video quality | 1080p / 30 FPS |
-| LAN latency | ≤150 ms |
+| Metric                 | Target                                                          |
+| ---------------------- | --------------------------------------------------------------- |
+| Default video quality  | 1080p / 30 FPS                                                  |
+| LAN latency            | ≤150 ms                                                         |
 | Active application CPU | ≤20% with hardware acceleration, subject to hardware capability |
-| Startup | ≤2 seconds |
-| Idle CPU | ≤1% |
+| Startup                | ≤2 seconds                                                      |
+| Idle CPU               | ≤1%                                                             |
 
 Treat these as engineering targets, not verified results.
 

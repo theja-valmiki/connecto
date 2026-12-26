@@ -7,3 +7,7 @@ Inside TLS both endpoints exchange Hello with protocol version, application vers
 Control frames include version, session, seq and body. Each direction starts at one. Reject mismatched session IDs, duplicates, gaps, bad version, malformed payloads and unauthorized roles. Ping is answered by Pong with its sequence. Request names an authorization owned by the other side. Grant conveys the owner's decision, including revocation and an optional request sequence. Only COM 1 controls screen, audio and screen recording. Only COM 2 controls its application window and window recording. The local queue holds 16 actions. Outgoing writes have a five-second deadline.
 
 Configuration messages are reserved. No remote configuration is applied. Disconnect is intentional. Error represents an unsupported operation. No media payload, remote input, log replication or remote performance payload is supported.
+
+## Phase 4 screen sharing
+
+The main window sends lan_command control actions of type video with a session ID and pick, start, stop or viewer command. The lan-state events picked, captureError and video carry session-scoped updates. TLS video signals are ready, offer, answer, live, quality, suspend and stopped. Source generations scope authorization and offer tickets correlate answers. SDP is limited to 12,000 bytes. Frame data never travels through these events.

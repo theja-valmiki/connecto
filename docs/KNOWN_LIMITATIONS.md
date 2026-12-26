@@ -29,3 +29,7 @@ No real pairing, synchronization, streaming, recording, remote control or update
 ## Phase 3 · 0.3.0
 
 Physical two-device multicast, adapter changes, sleep and wake, firewall prompts, and trusted reconnection across real Wi-Fi loss remain pending. Current trust supports one counterpart per profile. Remember on each device. A changed identity requires local verification and explicit removal. Matching application versions are required. No production security assessment, media transport or remote control is included. The Phase 2 memory and startup findings remain open.
+
+## Phase 4 screen sharing
+
+Two-device playback, actual hardware selection, driver fallback, DPI and resize behavior, detached transitions and sleep or adapter changes require Windows device validation. A stalled native transform may delay worker exit. UDP filtering or unavailable H.264 Main support can prevent playback. Audio, outgoing companion video and recording remain outside this phase.
