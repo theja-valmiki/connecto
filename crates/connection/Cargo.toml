@@ -23,3 +23,4 @@ if-addrs = "0.14"
 zeroize = "1"
 sha2 = "0.10"
 dualconnect-media.workspace = true
+dualconnect-audio.workspace = true

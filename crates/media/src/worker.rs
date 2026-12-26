@@ -7,7 +7,7 @@ use crate::{
 };
 use dualconnect_screen::{
     capture::{Capture, Stop},
-    source::Source,
+    source::{Choice, Source},
 };
 use std::{
     net::IpAddr,
@@ -31,6 +31,7 @@ impl Worker {
     /// # Errors
     /// A worker thread could not be allocated.
     pub fn pick(
+        window: bool,
         local: IpAddr,
         peer: IpAddr,
         notify: impl Fn(Report) -> bool + Send + 'static,
@@ -43,7 +44,7 @@ impl Worker {
             .stack_size(4 * 1024 * 1024)
             .spawn(move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    serve(&rx, &cancel, local, peer, &notify)
+                    serve(&rx, &cancel, window, local, peer, &notify)
                 }));
                 if let Err(e) = result.unwrap_or(Err(Failure::Encoder))
                     && !cancel.stopped()
@@ -60,26 +61,83 @@ impl Worker {
         self.tx.try_send(work).is_ok()
     }
 }
+fn selection(
+    window: bool,
+    rx: &Receiver<Work>,
+    notify: &impl Fn(Report) -> bool,
+) -> Result<Source, Failure> {
+    let source = if window {
+        let choices = Choice::list();
+        if !notify(Report::Choices(choices.iter().map(Choice::label).collect())) {
+            return Err(Failure::Cancelled);
+        }
+        let Ok(Work::Select(index)) = rx.recv() else {
+            return Err(Failure::Cancelled);
+        };
+        choices
+            .into_iter()
+            .nth(index)
+            .ok_or(Failure::SourceClosed)?
+            .bind()
+            .map_err(|_| Failure::Unsupported)?
+            .ok_or(Failure::SourceClosed)?
+    } else {
+        Source::pick()
+            .map_err(|_| Failure::Unsupported)?
+            .ok_or(Failure::Cancelled)?
+    };
+    Ok(source)
+}
 fn serve(
     rx: &Receiver<Work>,
     stop: &Stop,
+    window: bool,
     local: IpAddr,
     peer: IpAddr,
     notify: &impl Fn(Report) -> bool,
 ) -> Result<(), Failure> {
-    let source = Source::pick()
-        .map_err(|_| Failure::Unsupported)?
-        .ok_or(Failure::Cancelled)?;
+    let source = selection(window, rx, notify)?;
     if stop.stopped() || !notify(Report::Selected(source.label())) {
         return Ok(());
     }
-    let mut active = None;
+    let mut tap = None;
+    let mut active: Option<Video> = None;
+    let mut minimized = false;
+    let mut checked = Instant::now();
     while !stop.stopped() {
-        if source.closed() {
-            return Err(Failure::SourceClosed);
+        if checked.elapsed() >= Duration::from_millis(200) {
+            checked = Instant::now();
+            if source.closed() {
+                return Err(Failure::SourceClosed);
+            }
+            let paused = source.minimized();
+            if paused != minimized {
+                minimized = paused;
+                if !notify(Report::Minimized(paused)) {
+                    return Ok(());
+                }
+            }
         }
         match rx.try_recv() {
-            Ok(Work::Suspend) => active = None,
+            Ok(Work::Record(sink, q)) if window => {
+                tap = Some(sink);
+                if let Some(v) = &mut active {
+                    v.restart();
+                } else {
+                    active = Some(Video::new(0, None, q));
+                }
+            }
+            Ok(Work::Record(..) | Work::Select(_)) => return Err(Failure::Cancelled),
+            Ok(Work::Preview(reply)) => {
+                if let Some(v) = &mut active {
+                    v.preview = Some(reply);
+                }
+            }
+            Ok(Work::Suspend) => {
+                if let Some(v) = &mut active {
+                    v.rtc = None;
+                }
+            }
             Ok(Work::Offer {
                 ticket,
                 sdp,
@@ -90,7 +148,7 @@ fn serve(
                 if !notify(Report::Answer(ticket, answer)) {
                     return Ok(());
                 }
-                active = Some(Video::new(rtc, quality));
+                active = Some(Video::new(ticket, Some(rtc), quality));
             }
             Ok(Work::Quality(q)) => {
                 if let Some(v) = &mut active {
@@ -100,8 +158,22 @@ fn serve(
             Err(TryRecvError::Disconnected) => break,
             Err(TryRecvError::Empty) => {}
         }
+        if tap.is_none() && active.as_ref().is_some_and(|v| v.rtc.is_none()) {
+            active = None;
+        }
         if let Some(v) = &mut active {
-            v.step(&source, stop, notify)?;
+            // WebView2 may close DTLS before its TLS suspend signal arrives.
+            // Release this receiver's capture and encoder, retaining local consent.
+            match v.step(&source, stop, minimized, notify, &mut tap) {
+                Err(Failure::Interrupted | Failure::Negotiation) => {
+                    let ticket = v.ticket;
+                    v.rtc = None;
+                    if !notify(Report::Suspended(ticket)) {
+                        return Ok(());
+                    }
+                }
+                result => result?,
+            }
             thread::sleep(Duration::from_millis(3));
         } else {
             thread::sleep(Duration::from_millis(60));
@@ -111,7 +183,8 @@ fn serve(
 }
 
 struct Video {
-    rtc: Sender,
+    ticket: u32,
+    rtc: Option<Sender>,
     encoder: Encoder,
     capture: Option<Capture>,
     q: Quality,
@@ -120,11 +193,13 @@ struct Video {
     last_frame: Instant,
     last_packet: Instant,
     reported: bool,
+    preview: Option<Box<dyn FnOnce(Vec<u8>) + Send>>,
 }
 impl Video {
-    fn new(rtc: Sender, q: Quality) -> Self {
+    fn new(ticket: u32, rtc: Option<Sender>, q: Quality) -> Self {
         let now = Instant::now();
         Self {
+            ticket,
             rtc,
             encoder: Encoder::default(),
             capture: None,
@@ -134,6 +209,7 @@ impl Video {
             last_frame: now,
             last_packet: now,
             reported: false,
+            preview: None,
         }
     }
     fn configure(&mut self, q: Quality) {
@@ -150,9 +226,19 @@ impl Video {
         &mut self,
         source: &Source,
         stop: &Stop,
+        minimized: bool,
         notify: &impl Fn(Report) -> bool,
+        tap: &mut Option<crate::stream::Tap>,
     ) -> Result<(), Failure> {
-        if !self.rtc.poll()? {
+        if let Some(rtc) = &mut self.rtc
+            && !rtc.poll()?
+        {
+            return Ok(());
+        }
+        if minimized {
+            if self.capture.take().is_some() {
+                self.restart();
+            }
             return Ok(());
         }
         if self.capture.is_none() {
@@ -160,13 +246,16 @@ impl Video {
             self.last_frame = Instant::now();
             self.last_packet = self.last_frame;
         }
-        if self.rtc.keyframe && self.updated.elapsed() > Duration::from_secs(1) {
-            self.rtc.keyframe = false;
+        if let Some(rtc) = &mut self.rtc
+            && rtc.keyframe
+            && self.updated.elapsed() > Duration::from_secs(1)
+        {
+            rtc.keyframe = false;
             self.restart();
         }
         if self.q.adaptive
             && self.updated.elapsed() > Duration::from_secs(4)
-            && let Some(estimate) = self.rtc.estimate
+            && let Some(estimate) = self.rtc.as_ref().and_then(|r| r.estimate)
         {
             let next = super::stream::adapt(self.rate, self.q.bitrate(), estimate);
             if next != self.rate {
@@ -198,12 +287,40 @@ impl Video {
             if stop.stopped() {
                 return Ok(());
             }
-            self.rtc.write(sample.timestamp, sample.data)?;
+            if sample.is_keyframe
+                && sample.data.len() <= 4 * 1024 * 1024
+                && let Some(reply) = self.preview.take()
+            {
+                reply(sample.data.clone());
+            }
+            if let Some(sink) = tap.as_mut()
+                && let Some((c, _)) = stats
+                && !sink(
+                    u64::try_from(sample.timestamp.as_micros()).unwrap_or(u64::MAX),
+                    c.width,
+                    c.height,
+                    sample.is_keyframe,
+                    &sample.data,
+                )
+            {
+                *tap = None;
+            }
+            if let Some(rtc) = &mut self.rtc {
+                rtc.write(sample.timestamp, sample.data)?;
+            }
             self.last_packet = Instant::now();
-            if !self.reported
+            if self.rtc.is_some()
+                && !self.reported
                 && let Some((c, hw)) = stats
             {
-                if !notify(Report::Live(c.width, c.height, c.fps, c.bitrate, hw)) {
+                if !notify(Report::Live(
+                    self.ticket,
+                    c.width,
+                    c.height,
+                    c.fps,
+                    c.bitrate,
+                    hw,
+                )) {
                     return Err(Failure::Interrupted);
                 }
                 self.reported = true;

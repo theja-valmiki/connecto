@@ -67,8 +67,16 @@ pub enum Failure {
     Interrupted,
     Busy,
 }
+/// Local, nonblocking encoded window consumer. False releases this attachment.
+pub type Tap = Box<dyn FnMut(u64, u32, u32, bool, &[u8]) -> bool + Send>;
 /// Messages accepted by the source worker.
 pub enum Work {
+    /// Attach only to the selected window.
+    Record(Tap, Quality),
+    /// Return at most one already encoded keyframe for an authorized local preview.
+    Preview(Box<dyn FnOnce(Vec<u8>) + Send>),
+    /// Index in the session-local choice snapshot.
+    Select(usize),
     /// Start or replace a single receive-only peer connection.
     Offer {
         /// Receiver correlation ID.
@@ -87,9 +95,12 @@ pub enum Work {
 #[derive(Debug)]
 #[allow(missing_docs, reason = "Internal event fields")]
 pub enum Report {
+    Choices(Vec<String>),
+    Minimized(bool),
     Selected(String),
     Answer(u32, String),
-    Live(u32, u32, u32, u32, bool),
+    Suspended(u32),
+    Live(u32, u32, u32, u32, u32, bool),
     Failed(Failure),
 }
 #[cfg(test)]

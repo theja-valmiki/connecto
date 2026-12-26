@@ -33,3 +33,19 @@ Physical two-device multicast, adapter changes, sleep and wake, firewall prompts
 ## Phase 4 screen sharing
 
 Two-device playback, actual hardware selection, driver fallback, DPI and resize behavior, detached transitions and sleep or adapter changes require Windows device validation. A stalled native transform may delay worker exit. UDP filtering or unavailable H.264 Main support can prevent playback. Audio, outgoing companion video and recording remain outside this phase.
+
+## Phase 5 application windows
+
+COM 2 preview refreshes on encoded keyframes during delivery. It requires WebCodecs and may lag the remote picture. The local list is limited to 128 windows and omits untitled or inaccessible applications. If the title changes before selection, refresh the list. Windows may suppress protected frames. Two-machine simultaneous bandwidth and hardware performance remain unverified.
+
+## Phase 6 audio
+
+Process capture depends on Windows build and activation support. An application may render through an unrelated broker outside the selected process tree. Protected or inactive content can produce silence. Output selection depends on WebView2 permissions. Independent jitter buffers can introduce residual A/V skew.
+
+## Windows integration
+
+Desktop membership depends on documented COM support and window events. A lock or suspend ends the active session. Windows may suppress native notifications. Physical-device validation is tracked in [Phase 8 readiness](PHASE_8_READINESS.md).
+
+## Phase 8 recording
+
+The earlier simulation notes describe older milestones. The 0.7.0 library reads native recording metadata. Browser H.264 and AAC availability depends on WebView2. Changes in format or interruption can create separate parts. An incomplete tail, including data still inside the codec at abrupt revocation, may be lost. A partial without a complete fragment cannot be played. Cloud directory detection covers common names and OneDrive environment paths, not every third-party sync tool. Verify the selected output folder. See [validation](PHASE_8_REPORT.md).

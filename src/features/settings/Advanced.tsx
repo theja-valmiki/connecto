@@ -1,3 +1,4 @@
+import { desktop, id } from "@services/windows";
 import { useState } from "react";
 import {
   Stack,
@@ -15,6 +16,7 @@ import { type Options } from "@services/options";
 import { useSession } from "@services/session";
 import { profilePatch, type profiles } from "@services/media";
 export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) {
+  const windows = desktop();
   const live = useSession((s) => s.phase === "connected");
   const [status, respond] = useState("Idle");
   function field(k: keyof Options, label: string, choices?: string[]) {
@@ -87,10 +89,10 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
           <summary>Recording and Storage</summary>
           <Stack spacing={2}>
             <Storage {...o} change={(path) => set({ ...o, path })} />
-            {field("minimum", "Minimum free GiB (1–10000)")}
+            {field("minimum", "Minimum free GiB (2–10000)")}
             {field("automatic", "Automatically record authorized streams")}New sessions use the
-            saved folder. Separate simulated MP4s per session. External playback for local files.
-            Manual retention.
+            saved folder. Separate MP4s per session. External playback for local files. Manual
+            retention.
           </Stack>
         </details>
       </AppCard>
@@ -134,8 +136,40 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
       </AppCard>
       <AppCard>
         <details>
-          <summary>Keyboard Shortcuts</summary>Ctrl + Shift + V opens the authorized viewer. Escape
-          exits fullscreen.
+          <summary>Keyboard Shortcuts</summary>
+          <p>
+            With DualConnect focused, Ctrl + Shift + V opens or focuses an authorized viewer. F11
+            toggles fullscreen. Esc exits fullscreen. Alt + F4 closes the window.
+          </p>
+          <p>
+            In the viewer, Space pauses or resumes playback. Ctrl + Plus and Ctrl + Minus zoom. Ctrl
+            + 0 resets the view.
+          </p>
+          <p>
+            Windows controls virtual desktops. Press Win + Tab and right-click a window to move it
+            to another desktop. Win + Ctrl + D creates a desktop. Win + Ctrl + Left or Right
+            switches desktops. Win + Ctrl + F4 closes the desktop.
+          </p>
+        </details>
+      </AppCard>
+      <AppCard>
+        <details>
+          <summary>Windows and displays</summary>
+          <p>
+            {windows.onDesktop === null
+              ? "Desktop detection unavailable. Use Task View."
+              : windows.onDesktop
+                ? "On current desktop"
+                : "On another desktop"}{" "}
+            · {windows.viewer ? "Detached viewer" : "Main window"} ·{" "}
+            {windows.full ? "Fullscreen" : "Windowed"}
+          </p>
+          {windows.screens.map((m) => (
+            <p key={id(m)}>
+              {id(m)} {windows.primary === id(m) ? "Primary" : ""} {m.size.width} × {m.size.height}{" "}
+              · {Math.round(m.scaleFactor * 100)}%
+            </p>
+          ))}
         </details>
       </AppCard>
     </Stack>

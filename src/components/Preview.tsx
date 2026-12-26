@@ -2,13 +2,13 @@ import { Stack, Typography } from "@mui/material";
 import Screen from "@mui/icons-material/DesktopWindowsOutlined";
 import { VideoSurface } from "./VideoSurface";
 import { useVideo } from "@services/video";
-export function Preview({ incoming = true }: { incoming?: boolean }) {
+export function Preview() {
   const available = useVideo((s) => s.authorized);
-  if (incoming && available) return <VideoSurface preview />;
+  if (available) return <VideoSurface preview />;
   return (
     <Stack
       sx={{
-        minHeight: incoming ? 208 : 144,
+        minHeight: 208,
         flex: 1,
         p: 2,
         borderRadius: 1,
@@ -20,9 +20,7 @@ export function Preview({ incoming = true }: { incoming?: boolean }) {
       }}
     >
       <Screen color="disabled" sx={{ fontSize: 36 }} />
-      <Typography variant="subtitle2">
-        {incoming ? "COM 1 · Waiting for local screen approval" : "Outgoing window unavailable"}
-      </Typography>
+      <Typography variant="subtitle2">COM 1 · Waiting for local screen approval</Typography>
     </Stack>
   );
 }

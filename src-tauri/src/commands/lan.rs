@@ -1,13 +1,16 @@
 //! Native LAN command boundary. Only the main window can start jobs.
+use super::recording::Gate;
 use dualconnect_connection::{self as lan, Action, Event, Fault};
 use dualconnect_core::DeviceRole;
 use serde::Deserialize;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager, WebviewWindow};
 use tokio::{sync::mpsc, task::JoinHandle};
 
 #[derive(Default)]
 struct Jobs {
+    capture: Option<Arc<Mutex<Gate>>>,
+    restricted: u8,
     scan: Option<JoinHandle<()>>,
     task: Option<JoinHandle<()>>,
     tx: Option<mpsc::Sender<Action>>,
@@ -20,6 +23,11 @@ impl Jobs {
         if let Some(t) = self.task.take() {
             t.abort();
         }
+        if let Some(g) = self.capture.take()
+            && let Ok(mut state) = g.lock()
+        {
+            *state = Gate::default();
+        }
         self.tx = None;
     }
 }
@@ -27,6 +35,29 @@ impl Jobs {
 #[derive(Default)]
 pub struct Network(Mutex<Jobs>);
 impl Network {
+    pub(super) fn recording(
+        &self,
+    ) -> Result<(Arc<Mutex<Gate>>, mpsc::Sender<Action>), &'static str> {
+        let jobs = self.0.lock().map_err(|_| "Busy")?;
+        Ok((
+            jobs.capture.clone().ok_or("Disconnected")?,
+            jobs.tx.clone().ok_or("Disconnected")?,
+        ))
+    }
+    #[cfg(windows)]
+    pub(crate) fn restrict(&self, flag: u8, blocked: bool) -> bool {
+        let Ok(mut jobs) = self.0.lock() else {
+            return false;
+        };
+        if !blocked {
+            jobs.restricted &= !flag;
+            return false;
+        }
+        jobs.restricted |= flag;
+        let active = jobs.task.is_some() || jobs.scan.is_some();
+        jobs.cancel();
+        active
+    }
     pub(crate) fn stop(&self) {
         if let Ok(mut j) = self.0.lock() {
             j.cancel();
@@ -60,13 +91,26 @@ pub enum Request {
 }
 fn start(window: WebviewWindow, j: &mut Jobs, cfg: lan::Config) {
     let (tx, rx) = mpsc::channel(16);
-    j.tx = Some(tx);
+    let capture = (!cfg.primary).then(|| Arc::new(Mutex::new(Gate::default())));
+    j.capture.clone_from(&capture);
+    let observer = capture.clone();
+    j.tx = Some(tx.clone());
     j.task = Some(tokio::spawn(async move {
         let view = window.clone();
         let result = Box::pin(lan::run(cfg, rx, move |event| {
+            if let Some(shared) = &observer
+                && let Ok(mut state) = shared.lock()
+            {
+                state.observe(&event, &tx);
+            }
             let _ = view.emit_to("main", "lan-state", event);
         }))
         .await;
+        if let Some(shared) = capture
+            && let Ok(mut state) = shared.lock()
+        {
+            *state = Gate::default();
+        }
         let event = result.map_or_else(|error| Event::Failed { error }, |()| Event::Disconnected);
         let _ = window.emit_to("main", "lan-state", event);
     }));
@@ -90,6 +134,9 @@ pub async fn lan_command(
     let profile = window.app_handle().config().identifier.clone();
     let net = window.state::<Network>();
     let mut jobs = net.0.lock().map_err(|_| Fault::Busy)?;
+    if jobs.restricted != 0 && !matches!(request, Request::Cancel | Request::StopBrowse) {
+        return Err(Fault::Denied);
+    }
     let busy = jobs.task.as_ref().is_some_and(|t| !t.is_finished());
     match request {
         Request::Devices => {
@@ -172,4 +219,37 @@ pub async fn lan_command(
         _ => return Err(Fault::Denied),
     }
     Ok(serde_json::Value::Null)
+}
+
+/// Request one compressed H.264 keyframe without starting capture or retaining frames.
+/// # Errors
+/// Denied for detached windows, stale sessions and inactive sources.
+#[tauri::command]
+pub async fn window_preview(
+    window: WebviewWindow,
+    session: String,
+    source: u32,
+) -> Result<tauri::ipc::Response, Fault> {
+    if window.label() != "main" {
+        return Err(Fault::Denied);
+    }
+    let (reply, rx) = tokio::sync::oneshot::channel();
+    {
+        let net = window.state::<Network>();
+        let jobs = net.0.lock().map_err(|_| Fault::Busy)?;
+        jobs.tx
+            .as_ref()
+            .ok_or(Fault::Disconnected)?
+            .try_send(Action::Preview {
+                session,
+                source,
+                reply,
+            })
+            .map_err(|_| Fault::Busy)?;
+    }
+    let bytes = tokio::time::timeout(std::time::Duration::from_secs(5), rx)
+        .await
+        .map_err(|_| Fault::Timeout)?
+        .map_err(|_| Fault::Denied)?;
+    Ok(tauri::ipc::Response::new(bytes))
 }

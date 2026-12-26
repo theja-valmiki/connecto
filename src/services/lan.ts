@@ -1,3 +1,4 @@
+import { audioEvent, resetAudio, type AudioEvent } from "./audio";
 import { videoEvent, type VideoEvent, resetVideo } from "./video";
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
@@ -10,6 +11,7 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
   | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
   | { type: "approval"; peer: Peer; request: string }
   | { type: "connected"; peer: Peer; id: string; started: number; trusted: boolean }
@@ -22,7 +24,7 @@ const messages: Record<string, string> = {
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
   Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect 0.4.0.",
+  Version: "Both computers must use DualConnect 0.7.0.",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
   Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
@@ -45,6 +47,7 @@ const idle = () => ({
   remaining: 0,
   advertised: false,
   trusted: false,
+  recording: { screen: false, audio: false, window: false },
   requested: [] as Source[],
   devices: [] as Candidate[],
 });
@@ -62,6 +65,9 @@ export async function devices() {
 }
 export function receive(e: Event) {
   switch (e.type) {
+    case "recording":
+      set({ recording: { screen: e.screen, audio: e.audio, window: e.window } });
+      break;
     case "failed":
       session().disconnect();
       set({ ...idle(), error: messages[e.error] });
@@ -124,13 +130,20 @@ export function receive(e: Event) {
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
   const off = [
-    listen<Event | VideoEvent>("lan-state", ({ payload }) =>
-      "session" in payload ? videoEvent(payload) : receive(payload),
+    listen<Event | VideoEvent | AudioEvent>("lan-state", ({ payload }) =>
+      !("session" in payload)
+        ? receive(payload)
+        : payload.type === "audio" ||
+            payload.type === "audioSources" ||
+            payload.type === "audioError"
+          ? audioEvent(payload)
+          : videoEvent(payload),
     ),
     listen<Candidate[]>("lan-devices", (e) => set({ devices: e.payload })),
   ];
   return () => {
     resetVideo();
+    resetAudio();
     for (const p of off) void p.then((fn) => fn());
     set({ ...idle(), pin: null, local: "" });
   };

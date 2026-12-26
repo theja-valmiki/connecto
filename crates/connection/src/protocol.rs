@@ -8,12 +8,16 @@ pub enum Permission {
     Screen,
     Audio,
     Record,
+    RecordAudio,
     Window,
     WindowRecord,
 }
 impl Permission {
     pub(super) fn primary(self) -> bool {
-        matches!(self, Self::Screen | Self::Audio | Self::Record)
+        matches!(
+            self,
+            Self::Screen | Self::Audio | Self::Record | Self::RecordAudio
+        )
     }
 }
 #[derive(Serialize, Deserialize)]
@@ -33,7 +37,10 @@ pub(super) enum Decision {
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub(super) enum Body {
+    Audio(dualconnect_audio::protocol::Signal),
     Video(super::video::Signal),
+    WindowVideo(super::video::Signal),
+    Recording(bool, bool, bool),
     Ping,
     Pong(u64),
     Request(Permission),
@@ -60,10 +67,12 @@ impl Frame {
             return Err(Fault::Protocol);
         }
         match self.body {
+            Body::Audio(ref s) if !s.valid(primary) => Err(Fault::Denied),
+            Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
+            Body::Recording(..) | Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
             Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
-            Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::ConfigurationResponse(_, _) if !primary => Err(Fault::Denied),
             _ => Ok(()),
         }
@@ -74,6 +83,29 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    #[serde(skip)]
+    Tap {
+        session: String,
+        source: u32,
+        sink: dualconnect_media::stream::Tap,
+    },
+    #[serde(skip)]
+    Recording {
+        session: String,
+        screen: bool,
+        audio: bool,
+        window: bool,
+    },
+    Audio {
+        session: String,
+        command: dualconnect_audio::protocol::Command,
+    },
+    #[serde(skip)]
+    Preview {
+        session: String,
+        source: u32,
+        reply: tokio::sync::oneshot::Sender<Vec<u8>>,
+    },
     Video {
         session: String,
         command: super::video::Command,
@@ -99,9 +131,33 @@ pub enum Action {
 #[serde(tag = "type", rename_all = "camelCase")]
 #[allow(missing_docs, reason = "State transition events")]
 pub enum Event {
+    Recording {
+        screen: bool,
+        audio: bool,
+        window: bool,
+    },
+    Audio {
+        session: String,
+        signal: dualconnect_audio::protocol::Signal,
+    },
+    AudioError {
+        session: String,
+        error: dualconnect_audio::Error,
+    },
+    AudioSources {
+        session: String,
+        source: u32,
+        sources: dualconnect_audio::Sources,
+    },
     Video {
         session: String,
+        outgoing: bool,
         signal: super::video::Signal,
+    },
+    Choices {
+        session: String,
+        source: u32,
+        labels: Vec<String>,
     },
     Picked {
         session: String,
@@ -161,4 +217,23 @@ fn validate_envelope() {
     f.version = 2;
     assert_eq!(f.validate("one", 1, false), Err(Fault::Version));
     assert!(serde_json::from_str::<Body>(r#"{"Request":"keyboard"}"#).is_err());
+}
+
+#[test]
+fn video_direction_is_authenticated() {
+    use super::video::Signal;
+    let mut frame = Frame {
+        version: 1,
+        session: "pair".into(),
+        seq: 3,
+        body: Body::WindowVideo(Signal::Ready { source: 1 }),
+    };
+    assert_eq!(frame.validate("pair", 3, true), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, false).is_ok());
+    frame.body = Body::WindowVideo(Signal::Suspend { source: 1 });
+    assert_eq!(frame.validate("pair", 3, false), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, true).is_ok());
+    frame.body = Body::Video(Signal::Ready { source: 1 });
+    assert_eq!(frame.validate("pair", 3, false), Err(Fault::Denied));
+    assert!(frame.validate("pair", 3, true).is_ok());
 }

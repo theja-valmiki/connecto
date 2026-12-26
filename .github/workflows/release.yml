@@ -5,6 +5,15 @@ on:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a public-facing release from main using the app version"
+        type: boolean
+        default: false
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -13,12 +22,45 @@ jobs:
   build-windows-installers:
     name: Build Windows x64 Installers (NSIS & MSI)
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.version.outputs.commit }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release version and source
+        id: version
+        shell: pwsh
+        env:
+          PUBLISH: ${{ github.ref_type == 'tag' || inputs.publish }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches.Groups[1].Value
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $tauri -or $version -ne $cargo) {
+            throw "Expected a matching X.Y.Z version in package.json, tauri.conf.json and Cargo.toml"
+          }
+          $tag = "v$version"
+          $commit = git rev-parse HEAD
+          if ($env:PUBLISH -eq 'true') {
+            if ($env:GITHUB_REF -cne 'refs/heads/main' -and $env:GITHUB_REF -cne "refs/tags/$tag") {
+              throw "Publish from main or the matching version tag"
+            }
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE) { throw "Release commit must be on main" }
+            if ((git tag --list $tag) -and (git rev-list -1 $tag) -ne $commit) {
+              throw "This version tag already points to another commit"
+            }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
 
       - name: Setup Node.js LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: "npm"
@@ -29,15 +71,17 @@ jobs:
           targets: x86_64-pc-windows-msvc
 
       - name: Cache Cargo registry and target
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+            target/release
+            target/x86_64-pc-windows-msvc/release/deps
+            target/x86_64-pc-windows-msvc/release/build
+          key: ${{ runner.os }}-cargo-release-v2-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-release-
+            ${{ runner.os }}-cargo-release-v2-
 
       - name: Install npm dependencies
         run: npm ci
@@ -45,10 +89,60 @@ jobs:
       - name: Build Windows production installers
         run: npm run tauri build -- --target x86_64-pc-windows-msvc
 
+      - name: Stage both installers and checksums
+        shell: pwsh
+        run: |
+          $bundle = 'target/x86_64-pc-windows-msvc/release/bundle'
+          New-Item -ItemType Directory -Path release-assets | Out-Null
+          foreach ($pattern in 'nsis/*.exe', 'msi/*.msi') {
+            $files = @(Get-ChildItem "$bundle/$pattern" -File)
+            if ($files.Count -ne 1 -or $files[0].Length -eq 0) { throw "Expected one nonempty $pattern" }
+            Copy-Item -LiteralPath $files[0].FullName -Destination "release-assets/DualConnect-Windows-x64$($files[0].Extension)"
+          }
+          Get-ChildItem release-assets -File | Get-FileHash -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
           name: dualconnect-windows-x64-installers
-          path: |
-            target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
-            target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+          path: release-assets/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish verified installers to GitHub Releases
+    if: github.ref_type == 'tag' || inputs.publish
+    needs: build-windows-installers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-windows-${{ needs.build-windows-installers.outputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dualconnect-windows-x64-installers
+          path: assets
+
+      - name: Verify checksums and publish
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build-windows-installers.outputs.tag }}
+          COMMIT: ${{ needs.build-windows-installers.outputs.commit }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Inspect the existing release before retrying."
+            exit 1
+          fi
+          gh release create "$TAG" --target "$COMMIT" --draft --title "DualConnect $TAG" \
+            --notes "Windows x64. Choose the EXE for a standard installation or the MSI for managed deployment. Install the same version on both devices. These installers are unsigned." \
+            DualConnect-Windows-x64.exe DualConnect-Windows-x64.msi SHA256SUMS.txt
+          gh release edit "$TAG" --draft=false
+          echo "[Share DualConnect $TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"

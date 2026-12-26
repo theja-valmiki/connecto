@@ -1,4 +1,6 @@
-import { useVideo } from "@services/video";
+import { library } from "@services/recordings";
+import { AudioPlayback } from "@components/AudioControls";
+import { useVideo, useOutgoing } from "@services/video";
 import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -8,7 +10,8 @@ import { Preview } from "@components/Preview";
 import { useAppStore } from "@stores/useAppStore";
 import { useSession } from "@services/session";
 export function Dashboard() {
-  const video = useVideo();
+  const video = useVideo(),
+    outgoing = useOutgoing();
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
@@ -40,6 +43,7 @@ export function Dashboard() {
               {connected && <Duration since={s.started} />}
             </Stack>
             <Preview />
+            <AudioPlayback />
             <Typography variant="body2">
               {video.status} · {video.stats || video.effective}
             </Typography>
@@ -65,13 +69,15 @@ export function Dashboard() {
         <AppCard>
           <Stack spacing={2}>
             <SectionHeader>Outgoing window</SectionHeader>
-            <Preview incoming={false} />
+            <Typography>
+              {outgoing.name || "No window selected"} · {outgoing.status}
+            </Typography>
             <Button variant="outlined" component={Link} to="/console/media">
               Manage media
             </Button>
             <SectionHeader>Recording storage</SectionHeader>
             <Typography variant="body2" color="text.secondary">
-              Check storage before recording.
+              <RecordingSummary />
             </Typography>
             <Button component={Link} to="/console/recordings">
               Manage recordings
@@ -80,5 +86,15 @@ export function Dashboard() {
         </AppCard>
       </Box>
     </Stack>
+  );
+}
+
+function RecordingSummary() {
+  const l = library();
+  return (
+    <>
+      {l.screen || l.window ? "Recording" : "Idle"} · {l.items.length} entries ·{" "}
+      {(l.items.reduce((sum, e) => sum + e.bytes, 0) / 1048576).toFixed(1)} MiB
+    </>
   );
 }

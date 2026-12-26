@@ -12,15 +12,25 @@ import { useSystemTheme } from "@hooks/useSystemTheme";
 import { useAppStore } from "@stores/useAppStore";
 import { createAppTheme } from "@themes/theme";
 
-import { useMedia } from "@services/media";
-
-import { invoke } from "@tauri-apps/api/core";
+import { desktop, editable, openViewer, watchWindow } from "@services/windows";
 const Player = lazy(() => import("@features/viewer/Player"));
 function AuthorizedRole({ client }: { client: boolean }) {
   useEffect(bindLan, [client]);
+  useEffect(() => {
+    if (client || !("__TAURI_INTERNALS__" in window)) return;
+    let live = true,
+      stop: (() => void) | undefined;
+    void import("@services/coordinator").then((m) => {
+      if (live) stop = m.runRecordings();
+    });
+    return () => {
+      live = false;
+      stop?.();
+    };
+  }, [client]);
   const nav = useNavigate(),
     path = useLocation().pathname;
-  const active = useVideo((s) => !client && s.authorized);
+  const active = useVideo((s) => s.authorized);
 
   const home = client ? "/client" : "/console";
   const viewer = path === home + "/viewer";
@@ -30,21 +40,21 @@ function AuthorizedRole({ client }: { client: boolean }) {
         e.ctrlKey &&
         e.shiftKey &&
         e.key.toLowerCase() === "v" &&
-        !client &&
         useVideo.getState().authorized &&
-        !(e.target as HTMLElement)?.closest("input,select,textarea,[contenteditable=true]")
+        !e.altKey &&
+        !e.metaKey &&
+        !e.repeat &&
+        !editable(e.target)
       ) {
         e.preventDefault();
-        nav(home + "/viewer");
+        if (desktop.getState().viewer) void openViewer();
+        else nav(home + "/viewer");
       }
     };
     window.addEventListener("keydown", open);
     return () => window.removeEventListener("keydown", open);
-  }, [nav, home, client]);
-  useEffect(() => {
-    if (viewer && active && !client && useMedia.getState().viewerMode === "Detached")
-      void invoke("open_viewer").catch(() => {});
-  }, [viewer, active, client]);
+  }, [nav, home]);
+
   if (viewer)
     return active ? (
       <Player client={client} close={() => nav(home)} />
@@ -144,6 +154,7 @@ export function AppContent() {
   );
 }
 export function App() {
+  useEffect(watchWindow, []);
   if (location.search === "?detached")
     return (
       <ThemeProvider theme={createAppTheme("dark")}>

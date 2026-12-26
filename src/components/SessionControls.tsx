@@ -1,4 +1,6 @@
-import { useVideo, callVideo } from "@services/video";
+import { RecordingStatus } from "./RecordingControls";
+import { AudioStop } from "./AudioControls";
+import { useOutgoing, callVideo } from "@services/video";
 import { control, useLan, command } from "@services/lan";
 import { Link } from "react-router-dom";
 import { useAppStore } from "@stores/useAppStore";
@@ -119,7 +121,7 @@ export function Permissions() {
   );
 }
 export function SessionStrip() {
-  const video = useVideo();
+  const video = useOutgoing();
   const lan = useLan(),
     s = useSession(),
     primary = useAppStore((a) => a.role === "COM1");
@@ -127,7 +129,9 @@ export function SessionStrip() {
   return (
     <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
       <strong>LAN · {lan.phase}</strong>
-      {primary && video.authorized && (
+      <RecordingStatus primary={primary} />
+      {primary && <AudioStop />}
+      {video.authorized && (
         <>
           <Typography variant="body2" noWrap sx={{ maxWidth: 240 }} title={video.name}>
             {video.status} · {video.name}

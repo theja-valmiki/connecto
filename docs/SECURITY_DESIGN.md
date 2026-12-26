@@ -40,3 +40,19 @@ The primary permits at most five fresh negotiation attempts per code and seriali
 ## Phase 4 screen sharing
 
 Screen requests cannot start capture. The primary must select and confirm the source locally. Session teardown discards authorization. The Windows picker and capture indicator remain visible. Treat SDP as sensitive and keep it out of logs. An authorized recipient can independently copy visible information.
+
+## Phase 5 application windows
+
+Window titles and handles stay on COM 2. Only local window indices are selectable. An incoming offer cannot start capture before source confirmation or override the companion quality. The main WebView can request one encoded preview keyframe at a time. No preview is persisted. Both devices clear consent on session loss.
+
+## Phase 6 audio
+
+Only COM 1 can select and authorize a source. Pairing, saved trust, video and recording permissions do not grant audio. COM 2 may listen, suspend or request quality within a valid generation. The selected application scope includes child processes. System capture includes all sounds on the chosen render endpoint. No microphone, persistence of samples or automatic expansion of capture scope.
+
+## Windows session boundaries
+
+Local Windows lock, sleep or session detachment cancels LAN jobs. Recovery requires a fresh session and explicit sharing permission. The detached viewer can request local stops and cannot authorize capture. Notifications accept fixed event categories only.
+
+## Phase 8 recording
+
+Only COM 2 main-window commands may open the SQLite catalog or accept binary MP4 data. The recording gate checks role, session, source, independent scope and current token. Losing authorization invalidates queue admission. Grants are ephemeral. The recording library retains historical metadata and plain local media. Select a trusted local directory with appropriate Windows file permissions. No external servers are required. Obtain all necessary participant and organizational approvals before sharing or recording.
