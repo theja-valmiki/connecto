@@ -114,14 +114,14 @@ impl Window {
 }
 
 /// Return only complete moof/mdat pairs following the initialization segment.
-pub(crate) fn boundary(f: &mut File) -> std::io::Result<u64> {
-    let len = f.metadata()?.len();
+pub(crate) fn boundary(file: &mut File) -> std::io::Result<u64> {
+    let len = file.metadata()?.len();
     let (mut pos, mut good) = (0u64, 0);
     let (mut header, mut fragment) = (false, false);
     while pos + 8 <= len {
-        f.seek(SeekFrom::Start(pos))?;
+        file.seek(SeekFrom::Start(pos))?;
         let mut bytes = [0; 8];
-        f.read_exact(&mut bytes)?;
+        file.read_exact(&mut bytes)?;
         let [a, b, c, d, ..] = bytes;
         let size = u64::from(u32::from_be_bytes([a, b, c, d]));
         if size < 8 || size > len - pos {
