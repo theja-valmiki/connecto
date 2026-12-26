@@ -37,6 +37,14 @@ impl Session {
             outgoing_video = outgoing_video.window();
         }
 
+        let (audio_tx, mut audio_reports) = tokio::sync::mpsc::channel(12);
+        let mut audio = super::audio::Audio::new(
+            link.id.clone(),
+            primary,
+            local,
+            link.address.ip().to_canonical(),
+            audio_tx,
+        );
         let mut requests = HashMap::new();
         let mut pending = HashMap::new();
         let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
@@ -75,8 +83,11 @@ impl Session {
                         unanswered.push_back(tx+1);
                         Some(Body::Ping)
                     }
+                    Some((source, report)) = audio_reports.recv() => audio.report(source, report, &self.emit),
                     Some((source, report)) = reports.recv() => outgoing_video.report(source, report, &self.emit),
                     action = self.actions.recv() => match action {
+                        Some(Action::Audio {session,command}) if session == audio.session => audio.command(command,&self.emit),
+                        Some(Action::Grant {permission: Permission::Audio, allow:false}) if primary => audio.stop(&self.emit),
                         Some(Action::Preview { session, source, reply }) if session == link.id => {
                             outgoing_video.preview(source, reply);
                             None
@@ -127,6 +138,7 @@ impl Session {
                         rx += 1;
                         msg.validate(&link.id, rx, !primary)?;
                         match msg.body {
+                            Body::Audio(signal) => audio.receive(signal, &self.emit),
                             Body::WindowVideo(s) | Body::Video(s) => {
                                 // Frame validation already checked the sender role against the direction.
                                 if s.valid(true) {
@@ -189,6 +201,7 @@ impl Session {
         // A disconnect was flushed or received. Stop capture before closing TLS.
         // Drain in-flight traffic so Windows does not reset a socket with unread
         // data. A peer closing first must not turn intentional exit into retry.
+        drop(audio);
         drop(outgoing_video);
         drop(incoming_video);
         let _ = tokio::time::timeout(Duration::from_secs(1), async {

@@ -15,3 +15,7 @@ The main window sends lan_command control actions of type video with a session I
 ## Phase 5 application windows
 
 WindowVideo adds the COM 2 sender direction alongside Video. Frame validation checks roles before dispatch. The video event carries outgoing, session and the source generation within signal. The main window uses lan_command video actions pick, select, start, configure, change, stop and viewer. Choices and picked are local events. The separate window_preview binary command requires a matching session, an authorized outgoing window and a viewer ticket.
+
+## Phase 6 audio
+
+The main window sends session-bound audio actions list, start, stop and viewer through lan_command. The local audioSources event contains build and source labels. Peer Audio messages carry only source generation, scope category, offer ticket, SDP, profile and lifecycle as appropriate. The lan-state audio and audioError events update the UI. No endpoint identifier or application name travels to the companion.

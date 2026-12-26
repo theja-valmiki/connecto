@@ -1,3 +1,5 @@
+import { AudioSource } from "@components/AudioControls";
+import { audioCommand, useAudio } from "@services/audio";
 import { useEffect, useState } from "react";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { AppCard, ConfirmationDialog, PageHeader } from "@components/common";
@@ -10,6 +12,7 @@ import { command, control, endpoint, useLan } from "@services/lan";
 import { Trust } from "./NetworkActions";
 
 export function LanPanel({ primary = false }: { primary?: boolean }) {
+  const audio = useAudio((x) => x.authorized);
   const incoming = useVideo(),
     outgoing = useOutgoing(),
     video = primary ? outgoing : incoming;
@@ -225,8 +228,15 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
               >
                 Open COM 2 Viewer
               </Button>
-              {outgoing.authorized && (
-                <Button color="error" onClick={() => callVideo({ kind: "stop" })}>
+              <AudioSource peer={s.peer?.name ?? "COM 2"} />
+              {(outgoing.authorized || audio) && (
+                <Button
+                  color="error"
+                  onClick={() => {
+                    if (outgoing.authorized) callVideo({ kind: "stop" });
+                    if (audio) audioCommand({ kind: "stop" });
+                  }}
+                >
                   Stop all local sharing
                 </Button>
               )}
@@ -236,7 +246,7 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
               Manage window sharing
             </Button>
           )}
-          <Typography variant="caption">Audio and recording unavailable</Typography>
+          <Typography variant="caption">Recording unavailable</Typography>
           {!s.trusted && (
             <Button onClick={() => control("remember")}>Remember this device locally</Button>
           )}

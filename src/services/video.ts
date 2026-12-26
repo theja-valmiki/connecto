@@ -1,3 +1,4 @@
+import { alignPlayout } from "./audio";
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { session, useSession } from "./session";
@@ -220,6 +221,7 @@ export async function startReceiver() {
     };
     pc.ontrack = (e) => {
       if (pc !== receiver || e.track.kind !== "video") return;
+      alignPlayout(e.receiver);
       e.track.onended = () => {
         if (pc === receiver) playbackFailed();
       };

@@ -1,3 +1,4 @@
+import { AudioPlayback } from "@components/AudioControls";
 import { Link } from "react-router-dom";
 import { Button, Stack, Switch, FormControlLabel, Typography } from "@mui/material";
 import { PageHeader, AppCard, SectionHeader } from "@components/common";
@@ -36,6 +37,7 @@ export function ViewerPage() {
         <Stack spacing={1}>
           <SectionHeader>COM 1 · {video.status}</SectionHeader>
           <Preview />
+          <AudioPlayback />
           <Typography>{video.stats || "Waiting for playback measurements"}</Typography>
         </Stack>
       </AppCard>
@@ -51,8 +53,8 @@ export function ViewerPage() {
             Combined video target · {((video.rate + outgoing.rate) / 1e6).toFixed(2)} Mbps
           </Typography>
           <Typography variant="caption">
-            Audio and recording unavailable. Keep the incoming viewer outside the shared source to
-            avoid a repeating picture.
+            Recording unavailable. Keep the incoming viewer outside the shared source to avoid a
+            repeating picture.
           </Typography>
         </Stack>
       </AppCard>

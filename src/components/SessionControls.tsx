@@ -1,3 +1,4 @@
+import { AudioStop } from "./AudioControls";
 import { useOutgoing, callVideo } from "@services/video";
 import { control, useLan, command } from "@services/lan";
 import { Link } from "react-router-dom";
@@ -127,6 +128,7 @@ export function SessionStrip() {
   return (
     <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
       <strong>LAN · {lan.phase}</strong>
+      {primary && <AudioStop />}
       {video.authorized && (
         <>
           <Typography variant="body2" noWrap sx={{ maxWidth: 240 }} title={video.name}>

@@ -69,3 +69,6 @@ pub mod stream;
 
 #[cfg(windows)]
 pub mod worker;
+
+#[cfg(windows)]
+pub mod audio;

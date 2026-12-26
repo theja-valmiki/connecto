@@ -129,7 +129,7 @@ fn description(s: &str, direction: &str) -> bool {
         && s.contains("H264/90000")
         && s.lines().any(|v| v.strip_prefix("a=") == Some(direction))
 }
-fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
+pub(super) fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
     let mut found = false;
     for line in sdp
         .lines()

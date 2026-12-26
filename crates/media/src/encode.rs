@@ -115,8 +115,15 @@ impl Encoder {
             return Ok(true);
         }
         self.last = Some(timestamp);
+        let epoch = Duration::from_nanos(
+            self.origin
+                .unwrap_or_default()
+                .cast_unsigned()
+                .saturating_mul(100),
+        );
         let sets = pipeline.encoder.parameter_sets();
         for sample in &mut self.samples {
+            sample.timestamp += epoch;
             if sample.is_keyframe && !sets.sps.is_empty() && !sets.pps.is_empty() {
                 let prefix: &[u8] = &[0, 0, 0, 1];
                 sample.data = [prefix, &sets.sps, prefix, &sets.pps, &sample.data].concat();
