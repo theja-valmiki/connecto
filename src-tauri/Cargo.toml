@@ -17,7 +17,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-dualconnect-recording={path='../crates/recording'}
+dualconnect-recording= {path='../crates/recording'}
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde.workspace = true
@@ -28,10 +28,10 @@ dualconnect-windows-native.workspace = true
 dualconnect-storage.workspace = true
 rfd = "0.15"
 sysinfo = "0.37"
-rusqlite = {version="0.37", features=["bundled"]}
+rusqlite = { version = "0.44", features = ["bundled"] }
 dualconnect-connection = { path="../crates/connection" }
 tokio= {version="1",features= ["sync", "rt"] }
 
 tauri-plugin-notification = "2"
 [target.'cfg(windows)'.dependencies]
-windows = {version="0.62", features=["Win32_UI_Shell","Win32_System_Com","Win32_System_RemoteDesktop","Win32_UI_WindowsAndMessaging"]}
+windows = {version="0.62", features= ["Win32_UI_Shell", "Win32_System_Com", "Win32_System_RemoteDesktop", "Win32_UI_WindowsAndMessaging"] }
