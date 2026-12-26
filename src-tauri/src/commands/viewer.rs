@@ -1,7 +1,7 @@
 //! Fixed-purpose local viewer window.
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-/// Create or focus the one view-only simulation window.
+/// Create or focus the one view-only window.
 /// # Errors
 /// Returns a fixed message if the caller or platform cannot open the viewer.
 #[tauri::command]
@@ -17,7 +17,7 @@ pub async fn open_viewer(window: WebviewWindow) -> Result<(), &'static str> {
         "viewer",
         WebviewUrl::App("index.html?detached".into()),
     )
-    .title("DualConnect · View only · Simulation")
+    .title("DualConnect · View only")
     .inner_size(960., 600.)
     .min_inner_size(640., 420.)
     .build()

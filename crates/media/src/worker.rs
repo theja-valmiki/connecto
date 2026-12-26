@@ -52,7 +52,7 @@ impl Worker {
                 }
             })
             .map_err(|_| Failure::Busy)?;
-        Ok(Self { tx, stop })
+        Ok(Self { stop, tx })
     }
     /// Bounded non-blocking input.
     #[must_use]
@@ -182,7 +182,7 @@ impl Video {
             effective.height = 720;
         }
         if self.encoder.pump(capture, effective, self.rate)? {
-            self.last_frame = Instant::now()
+            self.last_frame = Instant::now();
         }
         if self.last_frame.elapsed() > Duration::from_secs(20) {
             return Err(Failure::NoFrames);

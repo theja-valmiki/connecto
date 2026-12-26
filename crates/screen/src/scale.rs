@@ -8,8 +8,16 @@ use windows::{
     Graphics::Capture::Direct3D11CaptureFrame,
     Win32::{
         Graphics::{
-            Direct3D11::*,
-            Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC},
+            Direct3D11::{
+                D3D11_BIND_RENDER_TARGET, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
+                D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE, D3D11_VIDEO_PROCESSOR_CONTENT_DESC,
+                D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC, D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC,
+                D3D11_VIDEO_PROCESSOR_STREAM, D3D11_VIDEO_USAGE_PLAYBACK_NORMAL,
+                D3D11_VPIV_DIMENSION_TEXTURE2D, D3D11_VPOV_DIMENSION_TEXTURE2D, ID3D11Device,
+                ID3D11Texture2D, ID3D11VideoContext, ID3D11VideoDevice, ID3D11VideoProcessor,
+                ID3D11VideoProcessorEnumerator, ID3D11VideoProcessorOutputView,
+            },
+            Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_RATIONAL, DXGI_SAMPLE_DESC},
         },
         System::WinRT::Direct3D11::IDirect3DDxgiInterfaceAccess,
     },
@@ -45,12 +53,19 @@ impl Scale {
             let enumerator =
                 video.CreateVideoProcessorEnumerator(&D3D11_VIDEO_PROCESSOR_CONTENT_DESC {
                     InputFrameFormat: D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
+                    InputFrameRate: DXGI_RATIONAL {
+                        Numerator: 30,
+                        Denominator: 1,
+                    },
+                    OutputFrameRate: DXGI_RATIONAL {
+                        Numerator: 30,
+                        Denominator: 1,
+                    },
                     InputWidth: source.0,
                     InputHeight: source.1,
                     OutputWidth: dest.0,
                     OutputHeight: dest.1,
                     Usage: D3D11_VIDEO_USAGE_PLAYBACK_NORMAL,
-                    ..Default::default()
                 })?;
             let processor = video.CreateVideoProcessor(&enumerator, 0)?;
             let mut target = None;
@@ -70,7 +85,7 @@ impl Scale {
                     ..Default::default()
                 },
                 None,
-                Some(&mut target),
+                Some(&raw mut target),
             )?;
             let target = target.ok_or_else(Error::from_thread)?;
             let mut output = None;
@@ -81,7 +96,7 @@ impl Scale {
                     ViewDimension: D3D11_VPOV_DIMENSION_TEXTURE2D,
                     ..Default::default()
                 },
-                Some(&mut output),
+                Some(&raw mut output),
             )?;
             Ok(Self {
                 video,
@@ -108,7 +123,7 @@ impl Scale {
                     ViewDimension: D3D11_VPIV_DIMENSION_TEXTURE2D,
                     ..Default::default()
                 },
-                Some(&mut view),
+                Some(&raw mut view),
             )?;
             let mut stream = D3D11_VIDEO_PROCESSOR_STREAM {
                 Enable: true.into(),

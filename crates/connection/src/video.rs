@@ -175,8 +175,11 @@ impl Plane {
     pub fn stop(&mut self, emit: &dyn Fn(Event)) -> Option<Body> {
         let source = self.source;
         let notify = self.ready;
+        let active = self.worker.is_some() || notify;
         self.clear();
-        emit(self.event(Signal::Stopped { source }));
+        if active {
+            emit(self.event(Signal::Stopped { source }));
+        }
         notify.then_some(Body::Video(Signal::Stopped { source }))
     }
     pub fn command(&mut self, cmd: Command, emit: &dyn Fn(Event)) -> Result<Option<Body>> {
@@ -270,7 +273,7 @@ impl Plane {
                 return Err(Fault::Denied);
             }
             if matches!(s, Signal::Stopped { .. }) {
-                self.clear()
+                self.clear();
             }
             emit(self.event(s));
         }

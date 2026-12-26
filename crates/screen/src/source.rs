@@ -21,16 +21,16 @@ impl Source {
     /// # Errors
     /// OS capture or picker support unavailable.
     pub fn pick() -> Result<Option<Self>, Error> {
-        if !GraphicsCaptureSession::IsSupported()? {
-            return Err(Error::WindowsError(windows::core::Error::from_hresult(
-                windows::core::HRESULT(0x8000_4001_u32.cast_signed()),
-            )));
-        }
         let picked = match GraphicsCapturePicker::pick_item() {
             Ok(Some(p)) => p,
             Ok(None) | Err(Error::Canceled) => return Ok(None),
             Err(e) => return Err(e),
         };
+        if !GraphicsCaptureSession::IsSupported()? {
+            return Err(Error::WindowsError(windows::core::Error::from_hresult(
+                windows::core::HRESULT(0x8000_4001_u32.cast_signed()),
+            )));
+        }
         let closed = Arc::new(AtomicBool::new(false));
         let signal = closed.clone();
         let token = picked.item.Closed(&TypedEventHandler::new(move |_, _| {

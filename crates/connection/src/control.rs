@@ -11,6 +11,10 @@ use tokio::{
     time::{Instant, interval},
 };
 impl Session {
+    #[expect(
+        clippy::too_many_lines,
+        reason = "A single select loop owns frame sequencing and cancellation for both planes"
+    )]
     pub(super) async fn control(&mut self, link: &mut Link) -> Result<()> {
         let primary = self.local.primary;
         let (video_tx, mut reports) = tokio::sync::mpsc::channel(12);

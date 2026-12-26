@@ -18,6 +18,14 @@ pub fn run() {
         .manage(AppState::new())
         .manage(commands::lan::Network::default())
         .plugin(tauri_plugin_opener::init())
+        .on_page_load(|webview, payload| {
+            use tauri::Manager;
+            if webview.label() == "main"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
+            {
+                webview.state::<commands::lan::Network>().stop();
+            }
+        })
         .on_window_event(|window, event| {
             use tauri::Manager;
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {

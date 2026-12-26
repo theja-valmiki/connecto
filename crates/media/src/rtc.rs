@@ -36,7 +36,7 @@ impl Sender {
             .enable_bwe(Some(Bitrate::bps(rate.into())));
         config
             .codec_config()
-            .add_h264(123.into(), Some(119.into()), true, 0x4d001f);
+            .add_h264(123.into(), Some(119.into()), true, 0x004d_001f);
         let mut rtc = config.build(Instant::now());
         rtc.add_local_candidate(Candidate::host(addr, "udp").map_err(|_| error)?)
             .ok_or(error)?;
@@ -143,4 +143,33 @@ impl Drop for Sender {
     fn drop(&mut self) {
         self.rtc.disconnect();
     }
+}
+
+#[test]
+fn negotiate_video_only() -> std::result::Result<(), String> {
+    use str0m::{
+        change::SdpAnswer,
+        media::{Direction, MediaKind},
+    };
+    let mut config = RtcConfig::new()
+        .set_crypto_provider(std::sync::Arc::new(str0m::crypto::from_feature_flags()))
+        .clear_codecs();
+    config
+        .codec_config()
+        .add_h264(123.into(), Some(119.into()), true, 0x004d_001f);
+    let mut client = config.build(Instant::now());
+    let mut changes = client.sdp_api();
+    changes.add_media(MediaKind::Video, Direction::RecvOnly, None, None, None);
+    let (offer, pending) = changes.apply().ok_or("missing offer")?;
+    let ip = std::net::Ipv4Addr::LOCALHOST.into();
+    let (_sender, answer) =
+        Sender::open(ip, ip, &offer.to_sdp_string(), 3_000_000).map_err(|e| format!("{e:?}"))?;
+    assert!(answer.contains("a=fingerprint:sha-256 "));
+    assert!(!answer.contains("m=audio"));
+    let parsed = SdpAnswer::from_sdp_string(&answer).map_err(|e| e.to_string())?;
+    client
+        .sdp_api()
+        .accept_answer(pending, parsed)
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
