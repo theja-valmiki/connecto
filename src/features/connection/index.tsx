@@ -3,19 +3,20 @@ import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { AppCard, ConfirmationDialog, PageHeader } from "@components/common";
 import { Duration } from "@components/SessionControls";
 import { useAppStore } from "@stores/useAppStore";
+import { useVideo, callVideo } from "@services/video";
 import { useSession } from "@services/session";
 import { useOptions } from "@services/options";
 import { command, control, endpoint, useLan } from "@services/lan";
 import { Trust } from "./NetworkActions";
 
 const labels = {
-  screen: "Screen",
   audio: "Audio",
   record: "Screen recording",
   window: "Application window",
   windowRecord: "Window recording",
 };
 export function LanPanel({ primary = false }: { primary?: boolean }) {
+  const video = useVideo();
   const s = useLan(),
     name = useAppStore((x) => x.deviceName),
     allowed = useSession((x) => x.allowed);
@@ -146,7 +147,71 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
       </ConfirmationDialog>
       {s.phase === "Connected" ? (
         <>
-          <Alert severity="success">TLS 1.3 · Heartbeat monitored · Media unavailable</Alert>
+          <Alert severity="success">TLS 1.3 · Heartbeat monitored</Alert>
+          <Stack spacing={1}>
+            <Typography>Screen · {video.status}</Typography>
+            {video.error && <Alert severity="error">{video.error}</Alert>}
+            {primary ? (
+              <>
+                {s.requested.includes("screen") && !video.authorized && (
+                  <Alert
+                    severity="info"
+                    action={
+                      <Button
+                        onClick={() => control("grant", { permission: "screen", allow: false })}
+                      >
+                        Deny
+                      </Button>
+                    }
+                  >
+                    {s.peer?.name} requested your screen.
+                  </Alert>
+                )}
+                {video.name && (
+                  <Alert severity={video.authorized ? "success" : "warning"}>
+                    {video.authorized ? "Sharing authorized" : "Share"} “{video.name}” with{" "}
+                    {s.peer?.name}
+                    {video.authorized
+                      ? ""
+                      : "? Everything visible in this source may be seen by the companion."}{" "}
+                    {video.effective}
+                  </Alert>
+                )}
+                {!video.source ? (
+                  <Button
+                    variant="outlined"
+                    disabled={video.status === "Choosing source" && !video.error}
+                    onClick={() => callVideo({ kind: "pick" })}
+                  >
+                    Choose display or window
+                  </Button>
+                ) : (
+                  <>
+                    {!video.authorized && (
+                      <Button
+                        variant="contained"
+                        onClick={() => callVideo({ kind: "start", source: video.source })}
+                      >
+                        Start sharing
+                      </Button>
+                    )}
+                    <Button color="error" onClick={() => callVideo({ kind: "stop" })}>
+                      {video.authorized ? "Stop sharing" : "Cancel selection"}
+                    </Button>
+                    <Typography variant="caption">
+                      To change source, stop and choose again.
+                    </Typography>
+                  </>
+                )}
+              </>
+            ) : (
+              !video.authorized && (
+                <Button onClick={() => control("request", { permission: "screen" })}>
+                  Request screen sharing
+                </Button>
+              )
+            )}
+          </Stack>
           {(Object.keys(labels) as (keyof typeof labels)[]).map((p) => {
             const mine = primary === !p.startsWith("window");
             return (

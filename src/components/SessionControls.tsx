@@ -1,3 +1,4 @@
+import { useVideo, callVideo } from "@services/video";
 import { control, useLan, command } from "@services/lan";
 import { Link } from "react-router-dom";
 import { useAppStore } from "@stores/useAppStore";
@@ -118,6 +119,7 @@ export function Permissions() {
   );
 }
 export function SessionStrip() {
+  const video = useVideo();
   const lan = useLan(),
     s = useSession(),
     primary = useAppStore((a) => a.role === "COM1");
@@ -125,6 +127,16 @@ export function SessionStrip() {
   return (
     <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
       <strong>LAN · {lan.phase}</strong>
+      {primary && video.authorized && (
+        <>
+          <Typography variant="body2" noWrap sx={{ maxWidth: 240 }} title={video.name}>
+            {video.status} · {video.name}
+          </Typography>
+          <Button variant="contained" color="error" onClick={() => callVideo({ kind: "stop" })}>
+            Stop sharing
+          </Button>
+        </>
+      )}
       {s.started > 0 && <Duration since={s.started} />}
       <Button component={Link} to={primary ? "/client" : "/console/connection"}>
         {lan.requested.length ? "Review permission requests" : "Session controls"}

@@ -1,4 +1,4 @@
-import { library } from "@services/recordings";
+import { useVideo } from "@services/video";
 import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -8,7 +8,7 @@ import { Preview } from "@components/Preview";
 import { useAppStore } from "@stores/useAppStore";
 import { useSession } from "@services/session";
 export function Dashboard() {
-  const running = library((x) => x.items.some((e) => e.status === "Recording"));
+  const video = useVideo();
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
@@ -17,7 +17,7 @@ export function Dashboard() {
     <Stack spacing={2.5}>
       <PageHeader
         title="Session overview"
-        description={device + " · Management Console · LAN control · Media unavailable"}
+        description={device + " · Management Console · LAN control · Screen sharing"}
         actions={
           <StatusBadge
             label={connected ? "Connected" : s.phase === "disconnected" ? "Disconnected" : s.phase}
@@ -41,8 +41,7 @@ export function Dashboard() {
             </Stack>
             <Preview />
             <Typography variant="body2">
-              Audio · {s.active.audio ? "Active ▂▄▆▃" : "Off"} · Recording ·{" "}
-              {running ? "Recording" : "Off"}
+              {video.status} · {video.stats || video.effective}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {m.profile} · {quality(m)} · {connected ? "TLS connected" : "No link"}
@@ -50,7 +49,7 @@ export function Dashboard() {
             {connected ? (
               <Button
                 variant="contained"
-                disabled={!s.active.screen}
+                disabled={!video.authorized}
                 component={Link}
                 to="/console/viewer"
               >
