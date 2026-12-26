@@ -1,16 +1,17 @@
-# DualConnect — Phase 4: COM 1 → COM 2 Screen Capture & Streaming
+# DualConnect — Phase 5: COM 2 → COM 1 Application Window Streaming
 
 ## 1. Objective
 
 - Act as a Senior Rust Developer, Windows Native Application Engineer, WebRTC Engineer and React TypeScript Developer.
 - Continue development of the existing DualConnect application.
-- Implement actual authorized screen capture on COM 1.
-- Implement real-time video transmission from COM 1 to COM 2 over the local network.
-- Display the incoming COM 1 screen in the COM 2 viewer.
-- Replace relevant Phase 2 mock media services with actual native implementations.
-- Preserve Phase 3 authenticated connection architecture.
+- Implement actual selected application window capture on COM 2.
+- Implement real-time video transmission from COM 2 to COM 1.
+- Display the incoming COM 2 application window in the COM 1 fullscreen viewer.
+- Support simultaneous bidirectional video streaming.
+- Reuse the Phase 4 capture, encoding and media transport architecture.
+- Preserve the lightweight COM 1 architecture.
 - Follow the feature-first development approach.
-- Do not implement Phase 5 or subsequent phases.
+- Do not implement Phase 6 or subsequent phases.
 
 ## 2. GitHub repository
 
@@ -21,14 +22,14 @@ Branch strategy:
 ```text
 main
 develop
-feature/phase-4-screen-streaming
+feature/phase-5-bidirectional-streaming
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 3 implementation.
-- Continue from the verified Phase 3 integration commit.
+- Verify Phase 4 implementation.
+- Continue from the verified Phase 4 integration commit.
 - Preserve existing Git history and MIT license.
 - Preserve unrelated user changes.
 - Commit completed features separately.
@@ -37,277 +38,290 @@ Requirements:
 
 ## 3. Existing implementation review
 
-Review available documentation and source code:
+Review the existing source code and available documentation:
 
-- `PROJECT_BLUEPRINT.md`
-- `ARCHITECTURE.md`
-- `PHASE_3_REPORT.md`
-- `PHASE_4_READINESS.md`
-- `CONNECTION_ARCHITECTURE.md`
-- `CONTROL_PROTOCOL.md`
-- `SECURITY_DESIGN.md`
-- `SERVICE_CONTRACTS.md`
-- `KNOWN_LIMITATIONS.md`
+```text
+docs/PROJECT_BLUEPRINT.md
+docs/ARCHITECTURE.md
+docs/PHASE_4_REPORT.md
+docs/PHASE_5_READINESS.md
+docs/SCREEN_CAPTURE_ARCHITECTURE.md
+docs/MEDIA_PIPELINE.md
+docs/WEBRTC_ARCHITECTURE.md
+docs/CONTROL_PROTOCOL.md
+docs/SECURITY_DESIGN.md
+docs/KNOWN_LIMITATIONS.md
+```
 
 Verify:
 
-- COM 1 and COM 2 role initialization.
 - Native LAN connection.
-- Authenticated encrypted communication.
-- Device discovery.
-- Secure pairing.
-- Trusted-device management.
-- Session lifecycle.
+- Authenticated device pairing.
+- Encrypted control communication.
+- Windows Graphics Capture.
+- Direct3D 11 frame processing.
+- H.264 encoding.
+- Hardware encoding and supported fallback.
+- WebRTC media transport.
+- COM 1 to COM 2 screen streaming.
+- Existing viewer implementation.
 - Local authorization.
-- Heartbeat and reconnection.
-- Existing viewer interface.
-- Existing media service contracts.
+- Stream recovery.
+- Media resource cleanup.
 
-Do not assume previous phases are complete without inspecting the implementation.
+Reuse completed functionality instead of implementing duplicate pipelines.
 
-Resolve essential prerequisites before implementing actual streaming.
+Resolve essential Phase 4 prerequisites before proceeding.
 
 ## 4. Technology stack
 
-Preserve the existing stack.
+Preserve the existing technology stack.
 
-| Layer                 | Technology                               |
-| --------------------- | ---------------------------------------- |
-| Desktop application   | Tauri 2                                  |
-| Frontend              | React + TypeScript                       |
-| UI                    | Material UI                              |
-| State management      | Zustand                                  |
-| Native backend        | Rust                                     |
-| Async runtime         | Tokio                                    |
-| Windows APIs          | windows-rs                               |
-| Screen capture        | Windows Graphics Capture                 |
-| Graphics processing   | Direct3D 11                              |
-| Video encoding        | Windows Media Foundation                 |
-| Preferred codec       | H.264                                    |
-| Media transport       | WebRTC                                   |
-| Encryption            | DTLS-SRTP                                |
-| Control communication | Existing authenticated Phase 3 transport |
+| Layer               | Technology                             |
+| ------------------- | -------------------------------------- |
+| Desktop framework   | Tauri 2                                |
+| Frontend            | React + TypeScript                     |
+| UI                  | Material UI                            |
+| State management    | Zustand                                |
+| Native backend      | Rust                                   |
+| Async runtime       | Tokio                                  |
+| Windows APIs        | windows-rs                             |
+| Window capture      | Windows Graphics Capture               |
+| Graphics processing | Direct3D 11                            |
+| Video encoding      | Existing Phase 4 encoder               |
+| Preferred codec     | H.264                                  |
+| Media transport     | WebRTC                                 |
+| Media encryption    | DTLS-SRTP                              |
+| Signaling           | Existing authenticated control channel |
 
-Evaluate maintained and compatible Rust libraries before adding dependencies.
+Do not introduce unnecessary dependencies.
 
-Reuse existing workspace crates.
+Do not introduce Electron, external streaming servers, cloud services or separate Node.js processes.
 
-Do not introduce Electron, external streaming servers, cloud services or unnecessary Node.js processes.
+## 5. Phase 5 development roadmap
 
-## 5. Phase 4 development roadmap
-
-| Step | Feature                             |
-| ---- | ----------------------------------- |
-| 4.1  | Native media foundation             |
-| 4.2  | Display and window source selection |
-| 4.3  | Windows Graphics Capture            |
-| 4.4  | GPU frame processing                |
-| 4.5  | Video encoding                      |
-| 4.6  | WebRTC media transport              |
-| 4.7  | COM 2 video playback                |
-| 4.8  | Stream quality management           |
-| 4.9  | Stream lifecycle and recovery       |
-| 4.10 | Existing UI integration             |
-| 4.11 | Security and resource cleanup       |
-| 4.12 | Functional validation and closure   |
+| Step | Feature                                   |
+| ---- | ----------------------------------------- |
+| 5.1  | Reusable bidirectional media architecture |
+| 5.2  | COM 2 application window selection        |
+| 5.3  | Local window-sharing authorization        |
+| 5.4  | Actual application window capture         |
+| 5.5  | Reverse video encoding and transport      |
+| 5.6  | COM 1 video receiver                      |
+| 5.7  | COM 1 fullscreen viewer                   |
+| 5.8  | Simultaneous bidirectional streaming      |
+| 5.9  | Independent stream quality management     |
+| 5.10 | Stream lifecycle and recovery             |
+| 5.11 | UI integration and resource cleanup       |
+| 5.12 | Functional validation and closure         |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Screen streaming architecture
+## 6. Bidirectional streaming architecture
 
 ```text
-COM 1 — Primary Client
-          |
-          v
-Explicit Local Authorization
-          |
-          v
-Windows Graphics Capture
-          |
-          v
-Direct3D 11 GPU Texture
-          |
-          v
-Frame Processing
-          |
-          v
-H.264 Video Encoder
-          |
-          v
-WebRTC Encrypted Media Transport
-          |
-      Local Network
-          |
-          v
-COM 2 — Management Console
-          |
-          v
-WebRTC Receiver
-          |
-          v
-Video Decoder
-          |
-          v
-COM 2 Viewer
+COM 1                               COM 2
+Primary Client                      Management Console
+
+Screen Capture                      Application Window Capture
+      |                                      |
+      v                                      v
+Video Encoder                       Video Encoder
+      |                                      |
+      |========== Video Stream A ==========>|
+      |                                      |
+      |<========= Video Stream B ============|
+      |                                      |
+      v                                      v
+Video Receiver                      Video Receiver
+      |                                      |
+      v                                      v
+Fullscreen Viewer                   Embedded Viewer
+
+       Authenticated Control Channel
+      <================================>
 ```
 
-Separate control communication from media transmission.
+### Stream A
 
-```text
-COM 1                            COM 2
-  |                                |
-  |<=== Authenticated Control ====>|
-  |                                |
-  |===== Encrypted Video =========>|
-  |                                |
-  |<=== Quality / Stream Status ===|
-```
+- Source: COM 1 authorized display or application window.
+- Destination: COM 2.
+- Implemented during Phase 4.
+
+### Stream B
+
+- Source: COM 2 authorized selected application window.
+- Destination: COM 1.
+- Implemented during Phase 5.
 
 Requirements:
 
-- Same-LAN communication.
-- No cloud infrastructure.
-- No external relay server.
-- One active authorized screen stream.
-- View-only streaming.
-- No remote keyboard or mouse control.
-- No recording during Phase 4.
+- Both streams operate simultaneously.
+- Each stream has independent authorization.
+- Each stream has independent capture state.
+- Each stream has independent encoding state.
+- Each stream has independent playback state.
+- Each stream has independent quality configuration.
+- Both streams belong to the same authenticated device session.
+- No audio streaming during Phase 5.
+- No recording during Phase 5.
+- View-only communication.
 
-## 7. Phase 4.1 — Native media foundation
+## 7. Phase 5.1 — Reusable media architecture
 
-Implement the native screen-streaming infrastructure.
+Refactor the existing Phase 4 media implementation only where necessary to support both directions.
 
-Requirements:
+Avoid hardcoding the capture pipeline to COM 1.
 
-- Initialize media modules only when an authorized stream starts.
-- Maintain independent connection and media states.
-- Use asynchronous processing.
-- Use bounded frame queues.
-- Support cancellation.
-- Support stream lifecycle management.
-- Implement structured media errors.
-- Avoid blocking the UI thread.
-- Avoid transferring raw video frames through Tauri IPC.
-- Preserve existing Rust workspace boundaries.
-
-Suggested media states:
+Suggested stream model:
 
 ```typescript
-type ScreenStreamStatus =
-  | "unavailable"
-  | "not-authorized"
-  | "authorized"
-  | "initializing"
-  | "starting"
-  | "streaming"
-  | "paused"
-  | "interrupted"
-  | "stopping"
-  | "stopped"
-  | "failed";
+type DeviceRole = "COM1" | "COM2";
+
+type StreamDirection = "COM1_TO_COM2" | "COM2_TO_COM1";
+
+interface VideoStream {
+  streamId: string;
+  sessionId: string;
+  direction: StreamDirection;
+  sourceDevice: DeviceRole;
+  destinationDevice: DeviceRole;
+  sourceType: "display" | "window";
+  status: StreamStatus;
+}
 ```
 
-Rust must remain the authoritative source for actual capture and transmission state.
+Requirements:
 
-## 8. Phase 4.2 — Screen source selection
+- Unique stream identifiers.
+- Session-scoped stream ownership.
+- Direction-specific authorization.
+- Reusable capture pipeline.
+- Reusable encoder pipeline.
+- Reusable media transport.
+- Reusable receiver implementation.
+- Reusable viewer components.
+- Independent stream cancellation.
+- Independent stream cleanup.
 
-Implement actual Windows capture source selection on COM 1.
+Rust remains authoritative for actual capture and media transmission state.
 
-Supported sources:
+## 8. Phase 5.2 — COM 2 application window selection
 
-- Entire display.
-- Selected application window.
+Implement actual application window selection on COM 2.
 
 Prefer the Windows Graphics Capture system picker.
 
+COM 2 must share only the explicitly selected application window.
+
 Requirements:
 
-- Display the selected source.
-- Require explicit local selection.
-- Support multiple monitors.
-- Handle different monitor resolutions.
-- Handle different DPI configurations.
-- Handle canceled source selection.
+- Display Select Application Window.
+- Open the native Windows capture picker.
+- Allow selection of an eligible application window.
+- Display the selected application name or available source label.
+- Display source availability.
+- Handle canceled selection.
 - Handle unavailable windows.
 - Handle closed windows.
-- Handle disconnected monitors.
-- Require fresh authorization when changing sources.
-- Do not capture content before authorization.
-- Do not expose protected content.
-- Respect Windows capture restrictions.
+- Handle minimized windows.
+- Handle protected windows.
+- Handle application resolution changes.
+- Allow source reselection.
 
-COM 2 may request a source change, but COM 1 must approve and select the source locally.
+Do not automatically select an application window.
 
-## 9. Local screen-sharing authorization
+Do not automatically capture the entire COM 2 desktop.
 
-Before starting capture, display:
+Do not silently switch to another application when the selected window closes.
 
-- Connected COM 2 device name.
-- Selected capture source.
-- Explanation of the screen-sharing activity.
-- Start Sharing button.
-- Cancel button.
+## 9. Phase 5.3 — Local window-sharing authorization
+
+Before starting COM 2 window sharing, display:
+
+- Connected COM 1 device name.
+- Selected application window.
+- Explanation of the sharing activity.
+- Start Sharing.
+- Cancel.
 
 Requirements:
 
-- Verify the authenticated session.
-- Require explicit authorization.
-- Scope authorization to the selected source and session.
+- Require an authenticated device session.
+- Require explicit local COM 2 authorization.
+- Scope authorization to the selected application window.
+- Scope authorization to the current session.
 - Display a visible sharing indicator.
 - Keep Stop Sharing accessible.
-- Allow immediate authorization revocation.
-- Do not persist screen-sharing consent across application restarts.
-- Do not treat trusted-device status as capture authorization.
-- Respect operating-system capture indicators.
-- Do not implement hidden capture or screen-sharing exclusion.
+- Require fresh authorization when changing the selected window.
+- Clear authorization when the session ends.
+- Do not persist session consent.
+- Do not automatically start sharing after pairing.
+- Do not automatically start sharing after application restart.
 
-## 10. Phase 4.3 — Windows Graphics Capture
+COM 1 cannot remotely authorize COM 2 window capture.
 
-Implement actual capture using Windows Graphics Capture.
+## 10. Phase 5.4 — Actual application window capture
+
+Reuse Windows Graphics Capture from Phase 4.
+
+Implement:
+
+- Window-specific capture item.
+- Direct3D device initialization.
+- Capture frame pool.
+- Capture session.
+- Asynchronous frame acquisition.
+- Frame timestamp management.
+- Dynamic window-size handling.
+- Capture cancellation.
+- Source closure handling.
 
 Requirements:
 
-- Create the capture item from the authorized source.
-- Initialize the Direct3D device.
-- Create the frame pool.
-- Create the capture session.
-- Receive frames asynchronously.
-- Preserve frame timestamps.
-- Handle source resolution changes.
-- Handle capture-item closure.
-- Handle capture initialization failures.
-- Handle graphics-device loss.
+- Capture only the authorized application window.
+- Preserve the application window aspect ratio.
+- Respect operating-system capture indicators.
+- Respect protected-content restrictions.
+- Do not capture unrelated applications.
+- Do not silently fall back to entire-display capture.
 - Release capture resources when sharing stops.
 
-Supported environments:
+### Window behavior
 
-- Windows 10 22H2 x64.
-- Supported Windows 11 x64 releases.
+Handle:
 
-Verify API availability at runtime.
+- Window resizing.
+- Window maximizing.
+- Window minimizing.
+- Window restoration.
+- Window movement between monitors.
+- DPI changes.
+- Application closure.
 
-Document unsupported Windows configurations.
+If Windows cannot provide valid frames for a minimized or protected window, display an appropriate unavailable or paused status.
 
-Do not bypass protected-content restrictions or operating-system security controls.
+Do not bypass operating-system restrictions.
 
-## 11. Phase 4.4 — GPU frame processing
+## 11. GPU frame processing
 
-Implement efficient frame processing using Direct3D 11.
-
-Preferred pipeline:
+Reuse the existing Phase 4 frame-processing implementation.
 
 ```text
-Captured GPU Texture
-         |
-         v
-GPU Scaling
-         |
-         v
-Color Format Conversion
-         |
-         v
+Selected Application Window
+             |
+             v
+Windows Graphics Capture
+             |
+             v
+Direct3D 11 Texture
+             |
+             v
+Scaling / Color Conversion
+             |
+             v
 Encoder-Compatible Texture
 ```
 
@@ -315,606 +329,725 @@ Requirements:
 
 - Prefer GPU-resident frame processing.
 - Minimize GPU-to-CPU copies.
-- Avoid unnecessary frame allocations.
+- Reuse compatible textures.
+- Support dynamic source dimensions.
 - Preserve aspect ratio.
-- Support resolution scaling.
-- Support BGRA-to-NV12 conversion where required.
-- Handle dynamic source dimensions.
-- Maintain correct frame timestamps.
-- Reuse compatible textures and buffers.
-- Use bounded queues.
+- Avoid stretching.
+- Use bounded frame queues.
 - Drop stale frames when processing cannot keep up.
-- Avoid accumulating outdated frames.
+- Avoid unnecessary memory allocations.
 
-Do not claim zero-copy processing unless the implemented pipeline actually achieves it.
+Do not introduce a duplicate graphics-processing implementation.
 
-## 12. Phase 4.5 — Video encoding
+## 12. Phase 5.5 — COM 2 video encoding
 
-Implement video encoding using Windows Media Foundation or another suitable maintained native encoder.
+Reuse the existing Phase 4 encoder abstraction.
 
-Preferred codec:
+Requirements:
+
+- Prefer hardware-accelerated H.264 encoding.
+- Detect supported hardware capabilities.
+- Support automatic compatible software fallback.
+- Support dynamic bitrate.
+- Support dynamic frame rate.
+- Support resolution changes.
+- Support keyframe requests.
+- Maintain valid presentation timestamps.
+- Handle encoder initialization failures.
+- Release encoder resources when sharing stops.
+
+### Default configuration
+
+| Setting          | Default            |
+| ---------------- | ------------------ |
+| Resolution       | Up to 1080p        |
+| Frame rate       | 30 FPS             |
+| Codec            | H.264              |
+| Initial bitrate  | 3 Mbps             |
+| Encoding         | Hardware preferred |
+| Quality profile  | Balanced           |
+| Adaptive quality | Enabled            |
+| Audio            | Disabled           |
+| Recording        | Disabled           |
+
+Preserve the selected window's original aspect ratio.
+
+Do not unnecessarily upscale smaller application windows.
+
+Treat bitrate as an initial engineering default and adjust according to actual conditions.
+
+## 13. Bidirectional WebRTC transport
+
+Extend the existing WebRTC implementation to support both video directions.
+
+Prefer a single bidirectional peer connection when compatible with the existing Phase 4 implementation.
 
 ```text
-H.264 / AVC
+WebRTC Peer Connection
+          |
+          ├── Video Track A: COM 1 → COM 2
+          |
+          └── Video Track B: COM 2 → COM 1
 ```
 
 Requirements:
 
-- Prefer hardware-accelerated encoding.
-- Detect supported encoder capabilities.
-- Support Intel, AMD and NVIDIA hardware where available.
-- Use automatic supported software fallback when hardware encoding is unavailable.
-- Support configurable bitrate.
-- Support configurable frame rate.
-- Support configurable resolution.
-- Support keyframe generation.
-- Support keyframe requests from the receiver.
-- Maintain valid presentation timestamps.
-- Produce WebRTC-compatible encoded output.
-- Handle encoder initialization failures.
-- Handle encoder reconfiguration.
-- Release encoder resources when sharing stops.
-
-Do not bundle incompatible or unreviewed codec binaries.
-
-Review dependency licenses before adding encoder libraries.
-
-## 13. Default streaming configuration
-
-Use the approved default profile:
-
-| Setting          | Default                 |
-| ---------------- | ----------------------- |
-| Resolution       | 1920 × 1080             |
-| Frame rate       | 30 FPS                  |
-| Codec            | H.264                   |
-| Encoding         | Hardware preferred      |
-| Quality profile  | Balanced                |
-| Adaptive quality | Enabled                 |
-| Audio            | Disabled during Phase 4 |
-| Recording        | Disabled during Phase 4 |
-
-Suggested starting bitrate profiles:
-
-| Profile      | Resolution | FPS | Initial bitrate |
-| ------------ | ---------- | --: | --------------: |
-| Performance  | 720p       |  30 |        1.5 Mbps |
-| Balanced     | 1080p      |  30 |          3 Mbps |
-| High quality | 1080p      |  60 |          6 Mbps |
-
-Treat bitrate values as initial engineering defaults.
-
-Adjust them according to encoder capabilities, negotiated codec parameters and actual connection conditions.
-
-## 14. Phase 4.6 — WebRTC media transport
-
-Implement WebRTC video transmission.
-
-Requirements:
-
-- Reuse the authenticated Phase 3 control channel for signaling.
-- Exchange SDP offers and answers.
-- Exchange ICE candidates.
-- Establish an encrypted WebRTC media session.
-- Use DTLS-SRTP.
-- Bind media negotiation to the authenticated peer and session.
-- Verify negotiated DTLS fingerprints through authenticated signaling.
-- Support H.264 negotiation.
-- Support RTP video transmission.
+- Reuse the existing authenticated signaling channel.
+- Maintain independent video tracks.
+- Associate each track with its stream identifier.
+- Associate each track with its authorized source.
+- Support bidirectional media negotiation.
+- Support adding and removing video tracks.
+- Support renegotiation.
+- Support independent stream termination.
 - Support RTCP feedback.
 - Support keyframe requests.
 - Support congestion feedback.
-- Handle negotiation failures.
-- Handle media connection interruption.
-- Support cancellation and graceful shutdown.
+- Preserve DTLS-SRTP encryption.
+- Bind media negotiation to the authenticated session.
 
-### LAN-only configuration
+If the existing architecture requires separate peer connections, document the reason and preserve independent stream lifecycle management.
 
-- Use local ICE candidates where appropriate.
-- Do not depend on external STUN servers.
-- Do not depend on external TURN servers.
-- Do not use cloud signaling.
-- Do not open router ports automatically.
-- Do not expose the media service publicly.
-- Handle local firewall restrictions safely.
+Do not unnecessarily create additional peer connections.
 
-If a maintained Rust WebRTC implementation cannot satisfy the required media pipeline, document the technical blocker and propose a compatible alternative.
+## 14. WebRTC signaling extensions
 
-Do not invent custom media encryption or transport protocols.
-
-## 15. WebRTC signaling protocol
-
-Extend the existing authenticated control protocol.
+Extend the existing control protocol.
 
 Suggested message categories:
 
 ```text
-ScreenShareRequest
-ScreenShareAuthorized
-ScreenShareRejected
-ScreenStreamOffer
-ScreenStreamAnswer
-IceCandidate
-ScreenStreamStarted
-ScreenStreamStopped
-ScreenStreamInterrupted
-ScreenStreamError
-QualityChangeRequest
-QualityChangeResponse
-KeyframeRequest
-ScreenAuthorizationRevoked
+WindowShareRequest
+WindowShareAuthorized
+WindowShareRejected
+WindowStreamOffer
+WindowStreamAnswer
+WindowStreamStarted
+WindowStreamStopped
+WindowStreamInterrupted
+WindowStreamError
+WindowSourceClosed
+WindowAuthorizationRevoked
+MediaTrackAdded
+MediaTrackRemoved
+StreamQualityRequest
+StreamQualityResponse
 ```
 
 Requirements:
 
-- Strongly typed message variants.
-- Session validation.
-- Peer identity validation.
-- Role validation.
-- Request correlation.
-- Payload validation.
-- Message size limits.
-- Duplicate-message protection.
+- Include stream identifiers.
+- Include stream direction.
+- Include session identifiers.
+- Validate peer identity.
+- Validate sender role.
+- Validate authorization.
+- Validate payloads.
+- Reject expired sessions.
 - Reject unauthorized signaling.
-- Reject signaling for expired sessions.
-- Preserve protocol compatibility handling.
+- Prevent duplicate stream creation.
+- Support simultaneous negotiation safely.
+- Handle signaling collisions.
 
-Do not transmit raw video frames through the control channel.
+Reuse existing protocol messages where practical.
 
-## 16. Phase 4.7 — COM 2 video playback
+Avoid creating redundant message types.
 
-Implement actual incoming screen playback on COM 2.
+## 15. Phase 5.6 — COM 1 video receiver
 
-Preferred approach:
-
-- Use the existing WebView2 WebRTC playback capabilities where compatible.
-- Use a native receiver and rendering approach if required by the selected architecture.
-- Evaluate the simplest maintainable approach before adding dependencies.
+Implement actual incoming COM 2 video reception.
 
 Requirements:
 
-- Receive the authenticated WebRTC stream.
-- Negotiate a supported video codec.
-- Decode and display incoming video.
+- Receive the authorized COM 2 video track.
+- Negotiate supported codecs.
+- Decode incoming video.
+- Display actual application window content.
 - Preserve aspect ratio.
-- Handle dynamic resolution changes.
 - Handle first-frame loading.
-- Handle interrupted streams.
+- Handle dynamic resolution changes.
 - Handle decoder failures.
+- Handle interrupted streams.
 - Handle stream termination.
-- Release playback resources when the viewer closes.
+- Release playback resources when no longer required.
 
-Do not send individual decoded frames through JSON IPC.
+Reuse the Phase 4 receiver implementation where compatible.
 
-Do not implement an unnecessary secondary video pipeline.
+Prefer WebView2-supported hardware decoding when available.
 
-## 17. COM 2 viewer integration
+Do not transfer raw video frames through JSON IPC.
 
-Replace the existing simulated screen preview with actual incoming video.
+Do not initialize unnecessary COM 2 management modules on COM 1.
 
-Support existing viewer modes:
+## 16. Phase 5.7 — COM 1 fullscreen viewer
 
-- Embedded viewer.
-- Detached viewer.
-- Fullscreen viewer.
+Implement the actual incoming COM 2 viewer on COM 1.
 
-Viewer controls:
+Default behavior:
+
+- Open in fullscreen mode when the user selects Open COM 2 Viewer.
+- Display only the authorized incoming application window content and viewer controls.
+- Preserve the source aspect ratio.
+- Auto-hide the viewer toolbar.
+- Preserve visible sharing status and accessible exit controls.
+- Return to the COM 1 connection interface when the viewer closes.
+
+### Viewer layout
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ COM 2 — Shared Application Window                       │
+├──────────────────────────────────────────────────────────┤
+│                                                          │
+│                                                          │
+│                                                          │
+│              Incoming Application Window                 │
+│                                                          │
+│                    Actual Live Video                     │
+│                                                          │
+│                                                          │
+│                                                          │
+├──────────────────────────────────────────────────────────┤
+│ Fit | Zoom − | 100% | Zoom + | Pause | Exit Fullscreen   │
+└──────────────────────────────────────────────────────────┘
+```
+
+Requirements:
+
+- Actual incoming video.
+- Fullscreen mode.
+- Embedded viewer support.
+- Detached viewer support where already implemented.
+- Fit to window.
+- Actual size.
+- Zoom range from 50% to 200%.
+- Pause local playback.
+- Resume local playback.
+- Exit fullscreen.
+- Close viewer.
+- Stream status.
+- Loading state.
+- Error state.
+- Reconnecting state.
+
+Do not automatically open fullscreen without user action.
+
+Do not implement always-hidden overlays or screen-sharing exclusion.
+
+## 17. Viewer toolbar
+
+Reuse existing viewer toolbar components.
+
+Controls:
 
 - Fit to window.
 - Actual size.
 - Zoom in.
 - Zoom out.
 - Reset zoom.
+- Pause.
+- Resume.
 - Fullscreen.
 - Exit fullscreen.
-- Pause local playback.
-- Resume local playback.
-- Detach viewer.
 - Close viewer.
 
 Requirements:
 
-- Preserve existing keyboard shortcuts.
-- Preserve existing toolbar behavior.
-- Prevent duplicate detached viewer windows.
-- Avoid creating duplicate network receivers unnecessarily.
-- Keep playback state separate from connection state.
-- Keep screen-sharing authorization separate from viewer state.
-- Display the actual stream status.
-- Do not display mock content as a live screen.
+- Auto-hide after inactivity.
+- Reappear on pointer movement.
+- Reappear during keyboard interaction.
+- Preserve accessibility.
+- Preserve visible session indicators.
+- Do not obscure essential stop or exit controls.
+- Do not forward mouse or keyboard input to COM 2.
 
-## 18. COM 1 interface integration
+## 18. Keyboard shortcuts
 
-Preserve the lightweight COM 1 interface.
+Preserve application-scoped keyboard shortcuts.
 
-```text
-┌──────────────────────────────────────────────────────┐
-│ DualConnect      COM 1      Connected     ─   □   × │
-├──────────────────────────────────────────────────────┤
-│                                                      │
-│                Connected to COM 2                    │
-│                   COMPANION-PC                       │
-│                                                      │
-│   Screen Source: Display 1                           │
-│   Screen Sharing: Active                             │
-│   Audio Sharing: Unavailable                         │
-│   Recording: Not Available                           │
-│                                                      │
-│                  [ Stop Sharing ]                    │
-│                  [ Change Source ]                   │
-│                   [ Disconnect ]                     │
-│                                                      │
-└──────────────────────────────────────────────────────┘
+| Shortcut         | Action                   |
+| ---------------- | ------------------------ |
+| F11              | Toggle fullscreen        |
+| Esc              | Exit fullscreen          |
+| Ctrl + Plus      | Zoom in                  |
+| Ctrl + Minus     | Zoom out                 |
+| Ctrl + 0         | Reset zoom               |
+| Ctrl + Shift + V | Open viewer              |
+| Space            | Pause or resume playback |
+| Alt + F4         | Standard window close    |
+
+Requirements:
+
+- Avoid unnecessary global keyboard hooks.
+- Preserve normal Windows shortcuts.
+- Do not intercept unrelated application input.
+- Do not implement remote keyboard control.
+- Do not implement remote mouse control.
+
+Windows virtual desktop integration belongs to Phase 7.
+
+## 19. Phase 5.8 — Simultaneous bidirectional streaming
+
+Support the following scenarios:
+
+| COM 1 outgoing | COM 2 outgoing | Expected behavior          |
+| -------------- | -------------- | -------------------------- |
+| Inactive       | Inactive       | Connected without video    |
+| Active         | Inactive       | COM 2 receives COM 1 video |
+| Inactive       | Active         | COM 1 receives COM 2 video |
+| Active         | Active         | Both devices receive video |
+
+Requirements:
+
+- Both streams operate independently.
+- Starting COM 2 sharing must not stop COM 1 sharing.
+- Starting COM 1 sharing must not stop COM 2 sharing.
+- Stopping one stream must not stop the other.
+- One encoder failure must not terminate the opposite stream.
+- One capture failure must not terminate the opposite stream.
+- One viewer failure must not terminate the opposite stream.
+- Disconnecting the authenticated session must stop both streams.
+
+Maintain separate cancellation tokens and resource ownership for each stream.
+
+## 20. Independent stream state management
+
+Suggested state model:
+
+```typescript
+type StreamStatus =
+  | "unavailable"
+  | "not-authorized"
+  | "authorized"
+  | "initializing"
+  | "negotiating"
+  | "streaming"
+  | "paused"
+  | "interrupted"
+  | "stopping"
+  | "stopped"
+  | "failed";
+
+interface BidirectionalMediaState {
+  outgoing: {
+    streamId: string | null;
+    status: StreamStatus;
+    sourceName: string | null;
+  };
+  incoming: {
+    streamId: string | null;
+    status: StreamStatus;
+    sourceName: string | null;
+  };
+}
 ```
 
 Requirements:
 
-- Display actual selected capture source.
-- Display actual sharing status.
-- Display visible sharing indicator.
-- Display sharing errors.
-- Provide Start Sharing.
-- Provide Stop Sharing.
-- Provide Change Source.
-- Provide Disconnect.
-- Keep advanced quality controls on COM 2.
-- Do not add a management sidebar.
-- Do not initialize a recording engine.
-- Do not initialize audio capture.
+- Keep incoming and outgoing state independent.
+- Keep connection state independent from media state.
+- Keep viewer state independent from capture state.
+- Keep authorization state independent from playback state.
+- Prevent invalid state transitions.
+- Prevent duplicate stream initialization.
+- Do not persist transient stream state.
+- Clear session state after disconnect.
 
-## 19. COM 2 dashboard integration
+## 21. Prevent recursive capture feedback
 
-Replace relevant mock screen information with actual stream information.
+Bidirectional streaming can create a recursive screen-within-screen effect when a shared display contains the incoming viewer.
 
-Display:
+Requirements:
+
+- Detect or warn about potential recursive capture scenarios where practical.
+- Provide guidance to select an appropriate application window.
+- Allow the user to stop or change the shared source.
+- Preserve the explicitly authorized capture source.
+- Do not silently alter captured content.
+- Do not remove windows from captured frames.
+- Do not use capture-exclusion mechanisms.
+- Do not conceal DualConnect from other applications.
+
+Use normal source selection and visible user controls to resolve recursive capture.
+
+## 22. COM 2 management console integration
+
+Update the existing Media page.
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ DualConnect — COM 2                                         │
+├──────────────┬───────────────────────────────────────────────┤
+│ Dashboard    │ Incoming COM 1 Screen                         │
+│ Connection   │ ┌───────────────────────────────────────────┐ │
+│ Media        │ │                                           │ │
+│ Recordings   │ │             Live Video                    │ │
+│ Performance  │ └───────────────────────────────────────────┘ │
+│ Logs         │                                               │
+│ Settings     │ Outgoing Application Window                   │
+│              │ ┌───────────────────────────────────────────┐ │
+│              │ │          Selected Window Preview          │ │
+│              │ └───────────────────────────────────────────┘ │
+│              │                                               │
+│              │ [ Select Window ] [ Start / Stop Sharing ]    │
+│              │                                               │
+│              │ Incoming Quality     Outgoing Quality         │
+│              │ 1080p / 30 FPS       1080p / 30 FPS            │
+└──────────────┴───────────────────────────────────────────────┘
+```
+
+Implement:
 
 - Incoming COM 1 screen preview.
-- Connected device name.
-- Actual screen-sharing status.
-- Actual stream resolution.
-- Actual frame rate where available.
-- Actual bitrate where available.
-- Stream availability.
-- Viewer action.
-- Quality controls.
-- Stream interruption status.
+- Outgoing COM 2 application window preview.
+- Select Application Window.
+- Change Application Window.
+- Start Window Sharing.
+- Stop Window Sharing.
+- Incoming stream status.
+- Outgoing stream status.
+- Incoming stream quality.
+- Outgoing stream quality.
+- Actual source information.
+- Stream error messages.
+- Viewer access.
 
-Audio and recording features must remain clearly marked as unavailable or simulated until their corresponding phases.
+Avoid duplicate capture pipelines for outgoing previews.
 
-Do not display fabricated live measurements.
+Reuse the existing authorized capture pipeline where practical.
 
-## 20. Phase 4.8 — Quality management
+## 23. COM 1 lightweight client integration
 
-Implement actual video quality configuration.
+Preserve the minimal COM 1 interface.
 
-Supported resolution options:
+```text
+┌──────────────────────────────────────────────────────────┐
+│ DualConnect      COM 1      Connected                   │
+├──────────────────────────────────────────────────────────┤
+│                                                          │
+│                Connected to COM 2                        │
+│                                                          │
+│  Outgoing Screen Sharing       Active      [ Stop ]     │
+│  Incoming COM 2 Window         Available                 │
+│  Audio                         Not Available             │
+│  Recording                     Not Available             │
+│                                                          │
+│                  [ Open COM 2 Viewer ]                   │
+│                                                          │
+│                  [ Stop All Sharing ]                    │
+│                     [ Disconnect ]                       │
+│                                                          │
+└──────────────────────────────────────────────────────────┘
+```
 
-- 720p.
-- 1080p.
-- 1440p.
+Requirements:
+
+- Display actual incoming stream availability.
+- Enable Open COM 2 Viewer only when the stream is available.
+- Display actual outgoing sharing status.
+- Preserve local screen-sharing controls.
+- Preserve Stop Sharing.
+- Preserve Disconnect.
+- Keep the interface lightweight.
+- Do not add a management sidebar.
+- Do not add advanced performance charts.
+- Do not initialize a recording engine.
+
+## 24. Phase 5.9 — Independent quality management
+
+COM 2 manages incoming and outgoing quality configurations.
+
+### Incoming COM 1 stream
+
+- Request resolution changes.
+- Request frame-rate changes.
+- Request quality profile changes.
+- Enable or disable adaptive quality.
+
+### Outgoing COM 2 stream
+
+- Configure resolution.
+- Configure frame rate.
+- Configure bitrate profile.
+- Enable or disable adaptive quality.
+
+Supported options:
+
+| Profile      | Resolution  | FPS |
+| ------------ | ----------- | --: |
+| Performance  | Up to 720p  |  30 |
+| Balanced     | Up to 1080p |  30 |
+| High quality | Up to 1080p |  60 |
+
+Additional options:
+
+- 1440p where supported.
 - Original source resolution.
-
-Supported frame rates:
-
 - 15 FPS.
 - 30 FPS.
 - 60 FPS.
 
 Requirements:
 
-- Validate against actual source and encoder capabilities.
-- Preserve source aspect ratio.
-- Display requested quality.
-- Display effective quality.
-- Handle unsupported configurations.
-- Support runtime quality changes where supported.
-- Request keyframes when necessary.
+- Maintain separate requested and effective quality.
+- Validate against source dimensions.
+- Validate against encoder capabilities.
+- Preserve aspect ratio.
+- Support runtime quality changes where available.
 - Avoid unnecessary full-session restarts.
-- Preserve local screen-sharing authorization boundaries.
+- Do not allow quality changes to broaden the authorized capture source.
 
-COM 2 may request quality changes.
+## 25. Bidirectional bandwidth management
 
-COM 1 validates and applies supported quality changes without broadening the authorized capture source.
-
-## 21. Adaptive quality
-
-Implement automatic quality adjustment using available WebRTC feedback.
-
-Consider:
-
-- Available bandwidth.
-- Packet loss.
-- Round-trip time.
-- Encoder throughput.
-- Dropped frames.
-- Receiver feedback.
+Both video streams share available network resources.
 
 Requirements:
 
-- Reduce bitrate during network degradation.
-- Reduce frame rate or resolution when necessary.
+- Monitor available WebRTC transport feedback.
+- Maintain per-stream bitrate information.
+- Consider aggregate media bandwidth.
+- Reduce quality when network conditions degrade.
 - Restore quality gradually when conditions improve.
 - Avoid rapid quality oscillation.
-- Support manual quality override.
-- Respect encoder capability limits.
-- Display adaptive quality status.
+- Avoid unbounded frame queues.
+- Preserve responsiveness of the authenticated control channel.
+- Reuse existing congestion-control mechanisms.
 - Avoid unnecessary application-level polling.
 
-Use existing WebRTC congestion-control mechanisms where available instead of duplicating them.
+Do not introduce arbitrary bandwidth limits without considering actual network conditions.
 
-## 22. Stream lifecycle
+## 26. Phase 5.10 — Stream lifecycle
 
-Implement the complete screen-stream lifecycle.
+Implement independent lifecycle management for both directions.
 
 ```text
-Authenticated Connection
-           |
-           v
-Local Source Selection
-           |
-           v
-Explicit Authorization
-           |
-           v
-Initialize Capture
-           |
-           v
-Initialize Encoder
-           |
-           v
-Negotiate WebRTC
-           |
-           v
-Transmit Video
-           |
-           v
-COM 2 Displays Video
-           |
-           v
-Stop / Interrupt / Revoke
-           |
-           v
-Release Media Resources
+Authenticated Session
+          |
+          ├── COM 1 Authorization
+          |          |
+          |          v
+          |     Stream A Active
+          |
+          └── COM 2 Authorization
+                     |
+                     v
+                Stream B Active
 ```
 
-Requirements:
+Each stream must independently support:
 
-- Prevent duplicate stream initialization.
-- Prevent multiple capture sessions for the same stream.
-- Support cancellation during initialization.
-- Support immediate local stop.
-- Support graceful media shutdown.
-- Keep the authenticated control connection available when only screen sharing stops.
-- Do not automatically start capture after pairing.
-- Do not automatically start capture after application restart.
+- Source selection.
+- Authorization.
+- Initialization.
+- Negotiation.
+- Transmission.
+- Playback.
+- Pause.
+- Stop.
+- Interruption.
+- Recovery.
+- Resource cleanup.
 
-## 23. Viewer pause and close behavior
+Stopping Stream A must not automatically stop Stream B.
 
-Implement independent viewer and capture lifecycle handling.
+Stopping Stream B must not automatically stop Stream A.
 
-When COM 2 pauses local playback:
+## 27. Viewer pause and close behavior
 
-- Pause rendering or playback presentation.
+When COM 1 closes the incoming viewer:
+
 - Preserve the authenticated connection.
-- Display paused status.
-- Avoid unnecessary decoding where supported.
+- Preserve authorized outgoing COM 1 screen sharing.
+- Release incoming viewer-specific resources.
+- Suspend unnecessary incoming video delivery when no authorized consumer remains.
+- Display accurate stream status on COM 2.
 
-When COM 2 closes the viewer:
+When COM 1 reopens the viewer:
 
-- Release viewer-specific resources.
-- Preserve the authenticated control session.
-- Suspend unnecessary video delivery when no authorized consumer remains.
-- Display the actual stream state on COM 1.
+- Verify session validity.
+- Verify COM 2 source authorization.
+- Resume or renegotiate incoming video.
+- Request a keyframe when necessary.
 
-When the viewer reopens:
+Apply equivalent independent behavior to the COM 2 viewer.
 
-- Verify the current session.
-- Verify valid source authorization.
-- Resume or renegotiate the media stream.
-- Request a keyframe where required.
+Prepare the lifecycle for future authorized recording consumers.
 
-Do not treat viewer closure as permanent session disconnection.
+Do not implement recording during Phase 5.
 
-Prepare the lifecycle for future authorized recording consumers, but do not implement recording during Phase 4.
+## 28. Network interruption and recovery
 
-## 24. Phase 4.9 — Network interruption and recovery
-
-Integrate media recovery with the existing Phase 3 reconnection architecture.
+Reuse the existing Phase 3 and Phase 4 recovery architecture.
 
 Requirements:
 
-- Detect media transport interruption.
-- Display interrupted status.
+- Detect transport interruption.
+- Mark both affected streams accurately.
 - Suspend capture and transmission when session validity cannot be established.
-- Preserve the existing 60-second reconnection timeout.
+- Preserve the 60-second reconnection timeout.
 - Verify the authenticated peer after reconnecting.
-- Revalidate capture authorization.
-- Renegotiate WebRTC when necessary.
-- Resume only when authorization remains valid.
-- Request fresh local authorization when required.
-- Handle changed IP addresses.
-- Handle network adapter changes.
-- Handle sleep and wake.
-- Release media resources after reconnect timeout.
+- Revalidate each stream's authorization independently.
+- Renegotiate authorized media tracks.
+- Resume only streams with valid authorization.
+- Require fresh authorization when necessary.
+- Stop both streams after unrecoverable session failure.
 - Do not reconnect after intentional disconnection.
-- Do not resume after authorization revocation.
+- Do not resume revoked streams.
 
-## 25. Capture source recovery
+If one stream fails independently, preserve the other healthy stream.
 
-Handle:
+## 29. Native IPC integration
 
-- Shared window closed.
-- Shared display disconnected.
-- Display resolution changed.
-- Graphics device lost.
-- Capture permission revoked.
-- Encoder unavailable.
-- Capture frame timeout.
+Reuse existing Phase 4 commands where possible.
 
-Expected behavior:
-
-- Stop the affected capture pipeline safely.
-- Preserve the authenticated connection where possible.
-- Display an actionable error.
-- Offer source reselection or retry.
-- Require fresh authorization for a different source.
-- Never silently switch to another display or application window.
-
-## 26. Phase 4.10 — Native IPC integration
-
-Extend existing typed Tauri IPC contracts.
-
-Suggested commands:
+Suggested additional or generalized commands:
 
 ```text
-get_screen_capture_capabilities
-select_screen_source
-get_selected_screen_source
-start_screen_sharing
-stop_screen_sharing
-get_screen_stream_status
+select_window_source
+start_window_sharing
+stop_window_sharing
+get_outgoing_stream_status
+get_incoming_stream_status
+get_active_media_streams
 request_stream_quality
 get_stream_statistics
-pause_viewer
-resume_viewer
+open_incoming_viewer
+close_incoming_viewer
 ```
 
 Suggested native events:
 
 ```text
-screen-source-selected
-screen-authorization-changed
-screen-stream-starting
-screen-stream-started
-screen-stream-stopped
-screen-stream-interrupted
-screen-stream-error
-screen-quality-changed
-screen-source-closed
-screen-statistics-updated
+window-source-selected
+window-stream-started
+window-stream-stopped
+window-stream-interrupted
+window-stream-error
+window-source-closed
+media-track-added
+media-track-removed
+incoming-stream-available
+incoming-stream-unavailable
+stream-quality-changed
 ```
 
 Requirements:
 
+- Include stream identifiers.
+- Include stream direction.
 - Validate all IPC inputs.
-- Keep Rust authoritative for capture and encoder state.
-- Return structured errors.
-- Preserve least-privilege Tauri capabilities.
-- Clean up frontend event subscriptions.
+- Keep Rust authoritative.
 - Use event-driven updates.
+- Clean up frontend event subscriptions.
+- Preserve least-privilege Tauri capabilities.
+- Do not expose unrestricted capture operations.
 - Do not transfer raw video frames through IPC.
-- Do not expose unrestricted native capture commands.
 
-Adapt command and event names to existing service contracts.
+## 30. Mock service replacement
 
-## 27. Mock service replacement
-
-Replace only relevant mock services.
+Replace only relevant mock implementations.
 
 ```text
 ConnectionService       → Existing Native Implementation
-DiscoveryService        → Existing Native Implementation
-PairingService          → Existing Native Implementation
+ScreenCaptureService    → Existing Native Implementation
+ScreenStreamService     → Existing Native Implementation
 
-ScreenCaptureService    → Actual Native Implementation
-ScreenStreamService     → Actual Media Implementation
-IncomingViewerService   → Actual Video Playback
-QualityService          → Actual Screen Quality Management
+WindowCaptureService    → Actual Native Implementation
+OutgoingCOM2Service     → Actual Media Implementation
+COM1ViewerService       → Actual Video Playback
+BidirectionalMedia      → Actual Implementation
 
-OutgoingCOM2Service     → Mock / Unavailable
 AudioService            → Mock / Unavailable
 RecordingService        → Mock / Unavailable
 RemoteMetricsService    → Mock / Unavailable
 RemoteLogService        → Mock / Unavailable
 ```
 
-Keep deterministic mocks available for automated tests.
+Preserve deterministic mocks for automated tests.
 
-Do not silently substitute mock success when actual capture or transmission fails.
+Do not silently substitute simulated video when actual streaming fails.
 
-## 28. Phase 4.11 — Resource management
+## 31. Phase 5.11 — Resource management
 
-Implement reliable resource cleanup.
+Each device may now have:
 
-Release:
-
-- Windows capture session.
-- Capture frame pool.
-- Direct3D textures.
-- Graphics device references.
-- Encoder resources.
-- Frame queues.
-- WebRTC peer connections.
-- Media tracks.
-- Viewer resources.
-- Event subscriptions.
-- Cancellation tokens.
-- Background tasks.
+- One outgoing capture pipeline.
+- One outgoing encoder.
+- One incoming video receiver.
+- One incoming decoder.
+- Shared authenticated connection infrastructure.
 
 Requirements:
 
-- Release resources after Stop Sharing.
-- Release resources after Disconnect.
-- Release resources after authorization revocation.
-- Release resources after application exit.
-- Release resources after role changes.
-- Release resources after unrecoverable errors.
+- Avoid duplicate capture sessions.
+- Avoid duplicate encoders.
+- Avoid duplicate receivers.
+- Avoid unnecessary preview decoders.
+- Reuse compatible graphics resources.
+- Release resources independently for each stream.
+- Release both pipelines on session disconnect.
+- Dispose viewer resources when closed.
+- Dispose timers and subscriptions.
+- Dispose canceled negotiation tasks.
 - Avoid orphaned native tasks.
-- Avoid unbounded frame buffering.
-- Avoid unnecessary background capture.
+- Avoid unnecessary WebView instances.
+- Keep recording and audio engines uninitialized.
 
-## 29. Security and privacy requirements
+## 32. Security and privacy
 
-Mandatory:
+Mandatory requirements:
 
-- Authenticated peer connection.
+- Authenticated device connection.
 - Encrypted media transport.
-- Explicit local capture authorization.
+- Explicit local authorization on both devices.
 - Source-specific authorization.
 - Session-scoped consent.
 - Visible sharing indicators.
 - Accessible local stop controls.
+- Independent authorization revocation.
 - Respect protected-content restrictions.
-- Respect Windows capture restrictions.
+- Respect operating-system capture restrictions.
 - No unauthorized capture.
 - No hidden capture.
-- No application concealment.
 - No screen-sharing exclusion.
-- No remote keyboard or mouse control.
+- No application concealment.
+- No remote keyboard control.
+- No remote mouse control.
 - No cloud transmission.
 - No automatic recording.
 - No microphone capture.
 - No persistence of captured frames.
 - No captured content in diagnostic logs.
 
-COM 2 must never override COM 1 local permissions.
+Neither device may override the other device's local capture permissions.
 
-## 30. Error handling
+## 33. Error handling
 
-Implement actionable errors.
+| Error                        | Expected behavior                                    |
+| ---------------------------- | ---------------------------------------------------- |
+| Window selection canceled    | Preserve previous safe state                         |
+| Selected window unavailable  | Request source reselection                           |
+| Selected window minimized    | Display paused or unavailable state where applicable |
+| Selected window closed       | Stop affected stream                                 |
+| Authorization denied         | Do not initialize capture                            |
+| Graphics device lost         | Attempt safe recovery                                |
+| Hardware encoder unavailable | Use supported fallback                               |
+| Encoder failed               | Stop affected stream                                 |
+| Decoder failed               | Display viewer error                                 |
+| Negotiation collision        | Resolve through existing WebRTC negotiation strategy |
+| Network interrupted          | Attempt authorized recovery                          |
+| Quality unsupported          | Reject or apply supported configuration              |
+| One stream failed            | Preserve the opposite healthy stream                 |
+| Authorization revoked        | Immediately stop affected capture                    |
+| Session disconnected         | Stop both streams                                    |
 
-| Error                         | Expected behavior                                      |
-| ----------------------------- | ------------------------------------------------------ |
-| Capture API unavailable       | Display compatibility error                            |
-| Source selection canceled     | Return to disconnected media state                     |
-| Authorization denied          | Do not initialize capture                              |
-| Source closed                 | Stop affected stream                                   |
-| Graphics device lost          | Attempt safe recovery                                  |
-| Hardware encoder unavailable  | Use supported fallback                                 |
-| Encoder initialization failed | Display error and release resources                    |
-| WebRTC negotiation failed     | Retry or stop safely                                   |
-| Unsupported codec             | Display compatibility error                            |
-| Network interrupted           | Suspend stream and attempt authorized recovery         |
-| Decoder failed                | Display viewer error                                   |
-| Quality unsupported           | Reject request or use approved supported configuration |
-| Session disconnected          | Stop capture and release media resources               |
-| Authorization revoked         | Immediately stop affected capture                      |
+Use structured errors and actionable messages.
 
-Never expose sensitive credentials or captured content in error messages.
+Do not expose sensitive information or captured content.
 
-## 31. Suggested project organization
+## 34. Suggested project organization
 
-Adapt the existing Cargo workspace.
+Adapt the existing architecture.
 
 ```text
 crates/
@@ -922,7 +1055,8 @@ crates/
 │   └── src/
 │       ├── capture/
 │       ├── source/
-│       ├── frame/
+│       ├── display/
+│       ├── window/
 │       └── lifecycle/
 ├── media/
 │   └── src/
@@ -930,15 +1064,13 @@ crates/
 │       ├── processing/
 │       ├── transport/
 │       ├── webrtc/
+│       ├── streams/
 │       ├── quality/
 │       └── statistics/
 ├── connection/
 │   └── src/
 │       └── signaling/
 ├── windows-native/
-│   └── src/
-│       ├── graphics/
-│       └── media_foundation/
 ├── security/
 ├── diagnostics/
 └── core/
@@ -953,6 +1085,10 @@ src/
 │   ├── management-console/
 │   ├── viewer/
 │   └── media/
+│       ├── incoming/
+│       ├── outgoing/
+│       ├── source-selection/
+│       └── quality/
 ├── services/
 │   ├── contracts/
 │   ├── ipc/
@@ -965,38 +1101,38 @@ Reuse existing files and naming conventions.
 
 Do not unnecessarily restructure the project.
 
-## 32. Lightweight implementation requirements
+## 35. Lightweight implementation requirements
 
-- Initialize capture only when required.
-- Prefer hardware acceleration.
+- Initialize media pipelines only when required.
+- Prefer hardware encoding and decoding.
 - Prefer GPU-resident frame processing.
 - Avoid unnecessary frame copies.
 - Use bounded queues.
 - Drop stale frames.
+- Reuse existing WebRTC infrastructure.
 - Avoid duplicate media pipelines.
-- Avoid duplicate encoders.
-- Avoid unnecessary WebView windows.
 - Avoid unnecessary React re-renders.
-- Keep media processing outside the React UI thread.
-- Avoid unnecessary statistics polling.
-- Collect detailed statistics only when requested.
-- Release resources immediately when no longer required.
+- Preserve role-based lazy loading.
+- Avoid unnecessary background polling.
+- Collect detailed statistics on demand.
+- Release inactive resources.
+- Keep COM 1 management functionality minimal.
 
-Existing project targets:
+Existing engineering targets:
 
-| Metric                 | Target                                                          |
-| ---------------------- | --------------------------------------------------------------- |
-| Default video quality  | 1080p / 30 FPS                                                  |
-| LAN latency            | ≤150 ms                                                         |
-| Active application CPU | ≤20% with hardware acceleration, subject to hardware capability |
-| Startup                | ≤2 seconds                                                      |
-| Idle CPU               | ≤1%                                                             |
+| Metric                | Target                                                          |
+| --------------------- | --------------------------------------------------------------- |
+| Default video quality | 1080p / 30 FPS per stream where supported                       |
+| LAN latency           | ≤150 ms                                                         |
+| Active CPU            | ≤20% with hardware acceleration, subject to hardware capability |
+| Startup               | ≤2 seconds                                                      |
+| Idle CPU              | ≤1%                                                             |
 
-Treat these as engineering targets, not verified results.
+Do not claim these targets have been achieved without measurement.
 
-Do not perform extended performance benchmarking during Phase 4.
+Do not perform extended performance benchmarking during Phase 5.
 
-## 33. Feature-first validation
+## 36. Feature-first validation
 
 During development:
 
@@ -1021,77 +1157,91 @@ Do not perform:
 - Extensive intermediate documentation.
 - Unnecessary screenshot generation.
 
-Defer comprehensive performance optimization to Phase 9 and final release validation to Phase 10.
+Defer comprehensive performance optimization to Phase 9.
 
-## 34. Automated tests
+Defer final release validation to Phase 10.
+
+## 37. Automated tests
 
 Add relevant tests covering:
 
-- Capture authorization validation.
-- Source selection cancellation.
-- Stream state transitions.
-- Duplicate stream prevention.
-- Invalid session rejection.
+- COM 2 window-source authorization.
+- Window selection cancellation.
+- Window source changes.
+- Window closure handling.
+- Incoming stream state.
+- Outgoing stream state.
+- Stream direction validation.
 - Unauthorized signaling rejection.
-- Invalid quality configuration.
-- Encoder capability selection.
-- Hardware fallback behavior.
-- Frame queue limits.
-- Stream cancellation.
-- Source closure handling.
-- Authorization revocation.
+- Duplicate stream prevention.
+- Simultaneous stream initialization.
+- Independent stream cancellation.
+- Independent stream failure.
+- Independent quality configuration.
 - Viewer lifecycle.
-- Media interruption.
-- Reconnection behavior.
+- Authorization revocation.
+- Reconnection.
 - Resource cleanup.
 
 Preserve existing frontend and Rust tests.
 
-Use deterministic mocks for tests that do not require actual Windows capture hardware.
+Use deterministic mocks where actual capture hardware is unavailable.
 
-## 35. Phase 4.12 — Actual functional validation
+## 38. Phase 5.12 — Actual functional validation
 
 Use two authorized Windows computers connected to the same LAN where available.
 
-### Primary workflow
+### Scenario A — COM 2 to COM 1
 
 1. Launch COM 1.
 2. Launch COM 2.
 3. Establish the authenticated connection.
-4. Select a screen source on COM 1.
-5. Approve local screen sharing.
-6. Initialize the capture pipeline.
-7. Establish the WebRTC media connection.
-8. Verify actual COM 1 video appears on COM 2.
-9. Verify default 1080p/30 FPS configuration where supported.
-10. Open fullscreen viewer.
-11. Test zoom and fit controls.
-12. Change supported video quality.
-13. Stop sharing from COM 1.
-14. Verify video transmission stops.
-15. Verify the control connection remains available.
-16. Start sharing again with valid authorization.
-17. Disconnect the session.
-18. Verify media resource cleanup.
+4. Select an application window on COM 2.
+5. Approve window sharing locally.
+6. Start the outgoing video stream.
+7. Open COM 2 Viewer on COM 1.
+8. Verify actual application window video.
+9. Verify fullscreen behavior.
+10. Verify zoom and fit controls.
+11. Resize the selected application window.
+12. Verify dynamic source-size handling.
+13. Stop sharing on COM 2.
+14. Verify incoming video stops on COM 1.
 
-### Additional functional scenarios
+### Scenario B — Bidirectional streaming
 
-- Selected application window sharing.
-- Source window closure.
-- Source resolution change.
-- Viewer pause and resume.
-- Viewer close and reopen.
-- Hardware encoder unavailable.
-- Network interruption.
-- Authorized reconnection.
-- Capture authorization revocation.
-- Application exit during streaming.
+1. Start authorized COM 1 screen sharing.
+2. Verify COM 2 receives COM 1 video.
+3. Start authorized COM 2 application window sharing.
+4. Verify COM 1 receives COM 2 video.
+5. Verify both streams operate simultaneously.
+6. Change the quality of one stream.
+7. Verify the opposite stream remains operational.
+8. Stop COM 2 sharing.
+9. Verify COM 1 sharing continues.
+10. Restart COM 2 sharing with valid authorization.
+11. Stop COM 1 sharing.
+12. Verify COM 2 sharing continues.
+13. Disconnect.
+14. Verify both pipelines are released.
 
-Do not claim actual two-device validation if only localhost testing was performed.
+### Scenario C — Recovery
 
-Document unavailable hardware or environments.
+- Close the selected application window.
+- Minimize and restore the selected window.
+- Close and reopen the incoming viewer.
+- Interrupt the network connection.
+- Verify authorized reconnection.
+- Revoke one stream's authorization.
+- Verify the opposite stream remains operational.
+- Exit either application during streaming.
+- Verify resource cleanup.
 
-## 36. Final quality checks
+Do not claim two-device LAN validation if only localhost testing was performed.
+
+Document unavailable test environments.
+
+## 39. Final quality checks
 
 Execute existing script equivalents:
 
@@ -1117,14 +1267,15 @@ Do not repeatedly generate installers.
 
 Record actual test results and unresolved failures.
 
-## 37. Documentation
+## 40. Documentation
 
 Create or update only necessary documentation:
 
 ```text
 docs/
-├── PHASE_4_REPORT.md
-├── PHASE_5_READINESS.md
+├── PHASE_5_REPORT.md
+├── PHASE_6_READINESS.md
+├── BIDIRECTIONAL_MEDIA_ARCHITECTURE.md
 ├── SCREEN_CAPTURE_ARCHITECTURE.md
 ├── MEDIA_PIPELINE.md
 ├── WEBRTC_ARCHITECTURE.md
@@ -1135,85 +1286,89 @@ docs/
 
 Document:
 
-- Implemented capture architecture.
-- Source selection.
+- Bidirectional streaming architecture.
+- Application window selection.
 - Local authorization.
-- Graphics processing.
-- Encoding implementation.
-- Hardware fallback.
-- WebRTC transport.
-- Viewer integration.
+- Reused capture pipeline.
+- Video encoding and decoding.
+- WebRTC track management.
+- COM 1 fullscreen viewer.
+- Independent stream lifecycle.
 - Quality management.
 - Recovery behavior.
-- Native IPC contracts.
 - Actual functional test results.
 - Remaining limitations.
 
-Target Phase 4 milestone version: `0.4.0`.
+Target Phase 5 milestone version: `0.4.1`.
 
-## 38. Acceptance criteria
+Preserve the existing project versioning strategy.
 
-- [ ] Existing Phase 3 connection architecture preserved.
-- [ ] Actual Windows screen source selection implemented.
-- [ ] Explicit local capture authorization implemented.
-- [ ] Windows Graphics Capture implemented.
-- [ ] Direct3D 11 frame processing implemented.
-- [ ] H.264 encoding implemented.
-- [ ] Hardware encoding capability detection implemented.
-- [ ] Supported software fallback implemented.
-- [ ] Authenticated WebRTC signaling implemented.
-- [ ] Encrypted video transport implemented.
-- [ ] Actual COM 1 screen displayed on COM 2.
-- [ ] Embedded viewer integrated.
-- [ ] Fullscreen viewer integrated.
-- [ ] Detached viewer integrated.
-- [ ] Actual quality configuration implemented.
-- [ ] Adaptive quality implemented.
-- [ ] Visible sharing indicator implemented.
-- [ ] Stop Sharing implemented.
-- [ ] Source-change authorization implemented.
-- [ ] Stream interruption handling implemented.
-- [ ] Authorized reconnection implemented.
+## 41. Acceptance criteria
+
+- [ ] Existing Phase 4 functionality preserved.
+- [ ] Reusable bidirectional media architecture implemented.
+- [ ] Actual COM 2 application window selection implemented.
+- [ ] Explicit COM 2 local authorization implemented.
+- [ ] Actual application window capture implemented.
+- [ ] Existing GPU processing reused.
+- [ ] Existing video encoder reused.
+- [ ] Encrypted COM 2 to COM 1 video transport implemented.
+- [ ] Actual COM 1 video receiver implemented.
+- [ ] COM 1 fullscreen viewer implemented.
+- [ ] Viewer toolbar integrated.
+- [ ] Existing keyboard shortcuts preserved.
+- [ ] Simultaneous bidirectional streaming implemented.
+- [ ] Independent incoming and outgoing stream states implemented.
+- [ ] Independent stream quality management implemented.
+- [ ] Independent stream cancellation implemented.
+- [ ] Independent stream failure handling implemented.
+- [ ] Source closure handling implemented.
+- [ ] Visible sharing indicators implemented.
+- [ ] Local stop controls implemented.
+- [ ] COM 2 Media page integrated.
+- [ ] COM 1 lightweight interface preserved.
+- [ ] Network interruption recovery implemented.
+- [ ] Authorization revocation implemented.
 - [ ] Resource cleanup validated.
 - [ ] Existing tests preserved.
 - [ ] Relevant new tests passed.
-- [ ] Actual LAN streaming validated or explicitly marked pending.
+- [ ] Actual two-device validation completed or marked pending.
 - [ ] No audio capture initialized.
 - [ ] No recording engine initialized.
-- [ ] Phase 5 readiness assessed.
+- [ ] Phase 6 readiness assessed.
 
-## 39. Out of scope
+## 42. Out of scope
 
 Do not implement:
 
-- COM 2 to COM 1 outgoing application window streaming.
 - WASAPI audio capture.
+- Application-specific audio streaming.
+- System audio streaming.
 - Microphone capture.
-- Audio streaming.
+- Audio playback pipeline.
 - Windows virtual desktop integration.
 - Automatic recording.
 - MP4 generation.
 - Recording recovery.
-- Actual remote performance collection.
 - Actual centralized log synchronization.
+- Actual remote performance collection.
 - Remote keyboard or mouse control.
 - Hidden capture.
-- Screen-sharing exclusion.
 - Application concealment.
+- Screen-sharing exclusion.
 
 These belong to subsequent approved project phases where applicable.
 
-## 40. Final report
+## 43. Final report
 
 Provide a concise report containing:
 
 - Features completed.
 - Important files modified.
 - Dependencies added.
-- Capture implementation.
-- Encoder implementation.
-- Hardware acceleration availability.
-- WebRTC implementation.
+- Capture pipeline reuse.
+- Bidirectional WebRTC implementation.
+- COM 1 viewer implementation.
 - Native commands and events added.
 - Actual frontend and Rust test results.
 - Actual two-device streaming results.
@@ -1221,12 +1376,12 @@ Provide a concise report containing:
 - Security findings.
 - Remaining blockers.
 - Implementation decisions.
-- Phase 5 prerequisites.
+- Phase 6 prerequisites.
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 5
+READY FOR PHASE 6
 
 PARTIALLY READY — ACTION REQUIRED
 
@@ -1235,19 +1390,22 @@ BLOCKED — PREREQUISITES REQUIRED
 
 Do not fabricate implementation or test results.
 
-## 41. Final instructions
+## 44. Final instructions
 
 - Continue from the existing DualConnect repository.
-- Verify Phase 3 prerequisites.
-- Implement actual authorized COM 1 screen capture.
-- Implement actual encrypted video transmission to COM 2.
+- Verify Phase 4 prerequisites.
+- Implement actual authorized COM 2 application window capture.
+- Implement actual encrypted video transmission to COM 1.
+- Implement COM 1 fullscreen video playback.
+- Support simultaneous bidirectional video streaming.
+- Reuse existing Phase 4 media infrastructure.
+- Preserve independent stream lifecycle management.
 - Preserve the existing UI and role architecture.
 - Keep COM 1 lightweight.
-- Prefer hardware acceleration.
-- Replace only relevant mock services.
+- Keep advanced management functionality on COM 2.
 - Prioritize feature completion.
 - Avoid unnecessary benchmarking and documentation.
-- Complete all Phase 4 steps sequentially.
-- Stop before Phase 5.
+- Complete all Phase 5 steps sequentially.
+- Stop before Phase 6.
 
-**Start DualConnect Phase 4 development now.**
+**Start DualConnect Phase 5 development now.**

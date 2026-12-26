@@ -173,3 +173,36 @@ pub async fn lan_command(
     }
     Ok(serde_json::Value::Null)
 }
+
+/// Request one compressed H.264 keyframe without starting capture or retaining frames.
+/// # Errors
+/// Denied for detached windows, stale sessions and inactive sources.
+#[tauri::command]
+pub async fn window_preview(
+    window: WebviewWindow,
+    session: String,
+    source: u32,
+) -> Result<tauri::ipc::Response, Fault> {
+    if window.label() != "main" {
+        return Err(Fault::Denied);
+    }
+    let (reply, rx) = tokio::sync::oneshot::channel();
+    {
+        let net = window.state::<Network>();
+        let jobs = net.0.lock().map_err(|_| Fault::Busy)?;
+        jobs.tx
+            .as_ref()
+            .ok_or(Fault::Disconnected)?
+            .try_send(Action::Preview {
+                session,
+                source,
+                reply,
+            })
+            .map_err(|_| Fault::Busy)?;
+    }
+    let bytes = tokio::time::timeout(std::time::Duration::from_secs(5), rx)
+        .await
+        .map_err(|_| Fault::Timeout)?
+        .map_err(|_| Fault::Denied)?;
+    Ok(tauri::ipc::Response::new(bytes))
+}

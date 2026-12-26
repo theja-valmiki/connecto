@@ -1,4 +1,4 @@
-import { viewerBridge, useVideo } from "@services/video";
+import { viewerBridge, useVideo, useOutgoing, callVideo } from "@services/video";
 import { VideoSurface } from "@components/VideoSurface";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,7 +16,8 @@ export default function Player({
   client?: boolean;
   close?: () => void;
 }) {
-  const video = useVideo(),
+  const outgoing = useOutgoing(),
+    video = useVideo(),
     m = useMedia();
   useEffect(viewerBridge, []);
   const [full, setFull] = useState(false),
@@ -87,8 +88,14 @@ export default function Player({
         toolbar={
           <Stack spacing={1} sx={{ p: 1 }}>
             <Typography variant="body2">
-              View only · {paused ? "Paused" : video.status} · {video.stats}
+              {client ? "COM 2 · Shared application window" : "COM 1 · Shared screen"} · View only ·{" "}
+              {paused ? "Paused" : video.status} · {video.stats}
             </Typography>
+            {!detached && outgoing.authorized && (
+              <Button color="error" onClick={() => callVideo({ kind: "stop" })}>
+                Stop sharing · {outgoing.name}
+              </Button>
+            )}
             {error && (
               <Alert severity="error" onClose={() => setError(false)}>
                 Viewer command failed. Retry or close the viewer.
@@ -110,7 +117,7 @@ export default function Player({
                 </Button>
                 <Button onClick={() => pause(!paused)}>{paused ? "Resume" : "Pause"}</Button>
 
-                {!detached && (
+                {!client && !detached && (
                   <Button onClick={() => void invoke("open_viewer").catch(() => setError(true))}>
                     Detach
                   </Button>

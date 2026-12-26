@@ -1,4 +1,4 @@
-import { useVideo } from "@services/video";
+import { useVideo, useOutgoing } from "@services/video";
 import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
@@ -8,7 +8,8 @@ import { Preview } from "@components/Preview";
 import { useAppStore } from "@stores/useAppStore";
 import { useSession } from "@services/session";
 export function Dashboard() {
-  const video = useVideo();
+  const video = useVideo(),
+    outgoing = useOutgoing();
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
@@ -65,7 +66,9 @@ export function Dashboard() {
         <AppCard>
           <Stack spacing={2}>
             <SectionHeader>Outgoing window</SectionHeader>
-            <Preview incoming={false} />
+            <Typography>
+              {outgoing.name || "No window selected"} · {outgoing.status}
+            </Typography>
             <Button variant="outlined" component={Link} to="/console/media">
               Manage media
             </Button>

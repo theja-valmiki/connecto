@@ -33,3 +33,7 @@ Physical two-device multicast, adapter changes, sleep and wake, firewall prompts
 ## Phase 4 screen sharing
 
 Two-device playback, actual hardware selection, driver fallback, DPI and resize behavior, detached transitions and sleep or adapter changes require Windows device validation. A stalled native transform may delay worker exit. UDP filtering or unavailable H.264 Main support can prevent playback. Audio, outgoing companion video and recording remain outside this phase.
+
+## Phase 5 application windows
+
+COM 2 preview refreshes on encoded keyframes during delivery. It requires WebCodecs and may lag the remote picture. The local list is limited to 128 windows and omits untitled or inaccessible applications. If the title changes before selection, refresh the list. Windows may suppress protected frames. Two-machine simultaneous bandwidth and hardware performance remain unverified.

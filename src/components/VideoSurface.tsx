@@ -96,7 +96,7 @@ export function VideoSurface({
         ref={ref}
         muted
         playsInline
-        aria-label="COM 1 screen"
+        aria-label="Incoming shared video"
         onResize={(e) => size(e.currentTarget.videoWidth)}
         onPlaying={presented}
         onError={() => {

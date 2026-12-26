@@ -3,23 +3,18 @@ import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { AppCard, ConfirmationDialog, PageHeader } from "@components/common";
 import { Duration } from "@components/SessionControls";
 import { useAppStore } from "@stores/useAppStore";
-import { useVideo, callVideo } from "@services/video";
-import { useSession } from "@services/session";
+import { useVideo, useOutgoing, callVideo } from "@services/video";
+import { Link } from "react-router-dom";
 import { useOptions } from "@services/options";
 import { command, control, endpoint, useLan } from "@services/lan";
 import { Trust } from "./NetworkActions";
 
-const labels = {
-  audio: "Audio",
-  record: "Screen recording",
-  window: "Application window",
-  windowRecord: "Window recording",
-};
 export function LanPanel({ primary = false }: { primary?: boolean }) {
-  const video = useVideo();
+  const incoming = useVideo(),
+    outgoing = useOutgoing(),
+    video = primary ? outgoing : incoming;
   const s = useLan(),
-    name = useAppStore((x) => x.deviceName),
-    allowed = useSession((x) => x.allowed);
+    name = useAppStore((x) => x.deviceName);
   const [ip, setIP] = useState(""),
     [port, setPort] = useState("47921"),
     [code, enter] = useState("");
@@ -212,40 +207,36 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
               )
             )}
           </Stack>
-          {(Object.keys(labels) as (keyof typeof labels)[]).map((p) => {
-            const mine = primary === !p.startsWith("window");
-            return (
-              <Stack
-                key={p}
-                direction="row"
-                sx={{ alignItems: "center", justifyContent: "space-between" }}
+          {primary ? (
+            <Stack spacing={1}>
+              <Typography>
+                Incoming COM 2 window · {incoming.authorized ? "Available" : "Not shared"}
+              </Typography>
+              {incoming.authorized && outgoing.authorized && (
+                <Alert severity="warning">
+                  To avoid a repeating picture, keep the viewer outside your shared source.
+                </Alert>
+              )}
+              <Button
+                component={Link}
+                to="/client/viewer"
+                variant="contained"
+                disabled={!incoming.authorized}
               >
-                <Typography>
-                  {labels[p]} ·{" "}
-                  {allowed[p] ? "Authorized" : s.requested.includes(p) ? "Requested" : "Off"}
-                </Typography>
-                {mine ? (
-                  <>
-                    <Button onClick={() => control("grant", { permission: p, allow: !allowed[p] })}>
-                      {allowed[p] ? "Revoke" : "Allow"}
-                    </Button>
-                    {s.requested.includes(p) && (
-                      <Button onClick={() => control("grant", { permission: p, allow: false })}>
-                        Deny
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  <Button
-                    disabled={allowed[p]}
-                    onClick={() => control("request", { permission: p })}
-                  >
-                    Request
-                  </Button>
-                )}
-              </Stack>
-            );
-          })}
+                Open COM 2 Viewer
+              </Button>
+              {outgoing.authorized && (
+                <Button color="error" onClick={() => callVideo({ kind: "stop" })}>
+                  Stop all local sharing
+                </Button>
+              )}
+            </Stack>
+          ) : (
+            <Button component={Link} to="/console/media">
+              Manage window sharing
+            </Button>
+          )}
+          <Typography variant="caption">Audio and recording unavailable</Typography>
           {!s.trusted && (
             <Button onClick={() => control("remember")}>Remember this device locally</Button>
           )}
