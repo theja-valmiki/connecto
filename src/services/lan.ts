@@ -1,3 +1,4 @@
+import { audioEvent, resetAudio, type AudioEvent } from "./audio";
 import { videoEvent, type VideoEvent, resetVideo } from "./video";
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
@@ -124,13 +125,20 @@ export function receive(e: Event) {
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
   const off = [
-    listen<Event | VideoEvent>("lan-state", ({ payload }) =>
-      "session" in payload ? videoEvent(payload) : receive(payload),
+    listen<Event | VideoEvent | AudioEvent>("lan-state", ({ payload }) =>
+      !("session" in payload)
+        ? receive(payload)
+        : payload.type === "audio" ||
+            payload.type === "audioSources" ||
+            payload.type === "audioError"
+          ? audioEvent(payload)
+          : videoEvent(payload),
     ),
     listen<Candidate[]>("lan-devices", (e) => set({ devices: e.payload })),
   ];
   return () => {
     resetVideo();
+    resetAudio();
     for (const p of off) void p.then((fn) => fn());
     set({ ...idle(), pin: null, local: "" });
   };
