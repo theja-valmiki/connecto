@@ -1,6 +1,6 @@
 import { it, expect, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
-import { session } from "@services/session";
+import { session } from "./sessionMock";
 import { library, checkStorage, finalize } from "./recordingMock";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 it("requires live streams and separate permission, then finalizes separately", async () => {

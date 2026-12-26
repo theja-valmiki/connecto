@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { mediaDefaults, quality, zoomBy } from "@services/media";
-import { session } from "@services/session";
+import { session } from "./sessionMock";
 it("restores manual quality and limits zoom", () => {
   const weak = { ...mediaDefaults, weak: true };
   expect(quality(weak)).toBe("720p / 15 FPS");

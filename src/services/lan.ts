@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { incoming, bindManagement, type Packet } from "./management";
 import { record } from "./events";
 import { useAudio, audioEvent, resetAudio, type AudioEvent } from "./audio";
@@ -28,7 +29,7 @@ const messages: Record<string, string> = {
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
   Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect 0.8.0.",
+  Version: "Both computers must use DualConnect " + version + ".",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
   Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",

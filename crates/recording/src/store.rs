@@ -96,7 +96,7 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
         ended: r.get(6)?,
         status: r.get(7)?,
         gap: r.get(8)?,
-        bytes: r.get(9)?,
+        bytes: u64::try_from(r.get::<_, i64>(9)?).map_err(|_| rusqlite::Error::InvalidQuery)?,
         audio: r.get(10)?,
         format: r.get(11)?,
     })
@@ -199,7 +199,7 @@ impl Catalog {
         let id: String = tx
             .query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))
             .map_err(|_| DB)?;
-        let count: u64 = tx
+        let count: i64 = tx
             .query_row(
                 "SELECT count(*) FROM recording_segments WHERE path LIKE ?",
                 [format!("{}%{base}%", dir.display())],
@@ -334,7 +334,13 @@ impl Catalog {
         let tx = self.0.unchecked_transaction().map_err(|_| DB)?;
         tx.execute(
             "UPDATE recording_files SET ended=?,status=?,gap=?,bytes=? WHERE id=?",
-            params![end, status, gap, bytes, e.id],
+            params![
+                end,
+                status,
+                gap,
+                i64::try_from(bytes).map_err(|_| DB)?,
+                e.id
+            ],
         )
         .map_err(|_| DB)?;
         tx.execute(
@@ -495,7 +501,12 @@ impl Catalog {
                 self.0
                     .execute(
                         "UPDATE recording_files SET ended=?,bytes=? WHERE id=?",
-                        params![now(), file.metadata().map_err(|_| IO)?.len(), e.id],
+                        params![
+                            now(),
+                            i64::try_from(file.metadata().map_err(|_| IO)?.len())
+                                .map_err(|_| DB)?,
+                            e.id
+                        ],
                     )
                     .map_err(|_| DB)?;
                 since = Instant::now();

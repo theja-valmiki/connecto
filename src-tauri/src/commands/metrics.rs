@@ -91,12 +91,24 @@ DELETE FROM events WHERE day=unixepoch()/86400-30 AND stamp<=unixepoch()-2592000
                 "SELECT remote,id,stamp,code,received FROM events ORDER BY stamp DESC,rowid DESC LIMIT 100 OFFSET ?1"
             };
             let mut query = tx.prepare(sql)?;
-            let rows=query.query_map([offset],|r|{
-let code:String=r.get(3)?;
-let row=Row{id:r.get(1)?,time:r.get(2)?,code:serde_json::from_value(json!(code)).map_err(|_|InvalidQuery)?};
-if !row.valid(){return Err(InvalidQuery);}
-Ok(json!({"remote":r.get::<_,bool>(0)?,"id":row.id,"time":row.time,"code":row.code,"received":r.get::<_,u64>(4)?}))
-})?;
+            let rows = query.query_map([offset], |r| {
+                let code: String = r.get(3)?;
+                let row = Row {
+                    id: r.get(1)?,
+                    time: u64::try_from(r.get::<_, i64>(2)?).map_err(|_| InvalidQuery)?,
+                    code: serde_json::from_value(json!(code)).map_err(|_| InvalidQuery)?,
+                };
+                if !row.valid() {
+                    return Err(InvalidQuery);
+                }
+                Ok(json!({
+                    "remote": r.get::<_, bool>(0)?,
+                    "id": row.id,
+                    "time": row.time,
+                    "code": row.code,
+                    "received": r.get::<_, i64>(4)?
+                }))
+            })?;
             out = Value::Array(rows.collect::<Result<Vec<_>, _>>()?);
         }
         Request::Clear { remote } if !primary || !remote => {
@@ -121,7 +133,7 @@ Ok(json!({"remote":r.get::<_,bool>(0)?,"id":row.id,"time":row.time,"code":row.co
                         params![
                             remote,
                             row.id,
-                            row.time,
+                            i64::try_from(row.time).map_err(|_| InvalidQuery)?,
                             format!("{:?}", row.code),
                             !primary
                         ],
