@@ -1,4 +1,11 @@
-import { videoEvent, useVideo } from "@services/video";
+import {
+  videoEvent,
+  useVideo,
+  useOutgoing,
+  useWindowQuality,
+  requested,
+  watchVideo,
+} from "@services/video";
 import { afterEach, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { command, endpoint, receive, useLan } from "@services/lan";
@@ -41,13 +48,76 @@ it("requires confirmation and discards authorization on reconnect", () => {
     trusted: true,
   });
   videoEvent({ session: "new", type: "picked", name: "Display", source: 1 });
-  expect(useVideo.getState().authorized).toBe(false);
+  expect(useOutgoing.getState().authorized).toBe(false);
   const signal = { kind: "ready" as const, source: 1 };
-  videoEvent({ session: "old", type: "video", signal });
-  expect(useVideo.getState().authorized).toBe(false);
-  videoEvent({ session: "new", type: "video", signal });
-  expect(useVideo.getState().authorized).toBe(true);
+  videoEvent({ session: "old", type: "video", outgoing: true, signal });
+  expect(useOutgoing.getState().authorized).toBe(false);
+  videoEvent({ session: "new", type: "video", outgoing: true, signal });
+  expect(useOutgoing.getState().authorized).toBe(true);
   receive({ type: "reconnecting" });
-  expect(useVideo.getState().source).toBe(0);
+  expect(useOutgoing.getState().source).toBe(0);
+  expect(useOutgoing.getState().authorized).toBe(false);
+});
+
+function connectBoth() {
+  receive({
+    type: "connected",
+    peer: { id: "other", primary: true, name: "PC" },
+    id: "pair",
+    started: 1,
+    trusted: true,
+  });
+  videoEvent({ type: "choices", session: "pair", labels: ["Editor", "Browser"], source: 1 });
+  expect(useOutgoing.getState().authorized).toBe(false);
+  videoEvent({ type: "picked", session: "pair", name: "Editor", source: 1 });
+  for (const outgoing of [false, true])
+    videoEvent({ type: "video", session: "pair", outgoing, signal: { kind: "ready", source: 1 } });
+}
+it("keeps identically numbered sources independent on minimization and capture failure", () => {
+  connectBoth();
+  videoEvent({
+    type: "video",
+    session: "pair",
+    outgoing: true,
+    signal: { kind: "minimized", source: 1, paused: true },
+  });
+  expect(useOutgoing.getState().minimized).toBe(true);
+  expect(useVideo.getState().minimized).toBe(false);
+  videoEvent({ type: "captureError", session: "pair", error: "SourceClosed" });
+  expect(useOutgoing.getState().authorized).toBe(false);
+  expect(useVideo.getState().authorized).toBe(true);
+  expect(useVideo.getState().error).toBe("");
+});
+it("incoming stop, viewer failure and stale events cannot revoke local sharing", async () => {
+  connectBoth();
+  vi.mocked(invoke).mockResolvedValue(undefined);
+  const close = watchVideo();
+  await Promise.resolve();
+  close();
+  videoEvent({
+    type: "video",
+    session: "pair",
+    outgoing: true,
+    signal: { kind: "stopped", source: 2 },
+  });
+  videoEvent({
+    type: "video",
+    session: "pair",
+    outgoing: false,
+    signal: { kind: "stopped", source: 1 },
+  });
   expect(useVideo.getState().authorized).toBe(false);
+  expect(useOutgoing.getState().name).toBe("Editor");
+  expect(useOutgoing.getState().authorized).toBe(true);
+  receive({ type: "reconnecting" });
+  expect(useOutgoing.getState().source).toBe(0);
+  expect(useVideo.getState().source).toBe(0);
+});
+it("configures the outgoing window without changing incoming quality", () => {
+  const previous = requested(),
+    orig = useWindowQuality.getState();
+  useWindowQuality.setState({ resolution: "720p", fps: 15, adaptive: false });
+  expect(requested(useWindowQuality.getState())).toEqual({ height: 720, fps: 15, adaptive: false });
+  expect(requested()).toEqual(previous);
+  useWindowQuality.setState(orig);
 });

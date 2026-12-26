@@ -1,28 +1,36 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { session, useSession } from "./session";
-import { useMedia } from "./media";
+import { useMedia, mediaDefaults } from "./media";
 
 type Quality = { height: number; fps: number; adaptive: boolean };
 type Signal = { source: number } & (
   | { kind: "ready" | "stopped" | "suspend" }
+  | { kind: "minimized"; paused: boolean }
   | { kind: "offer"; ticket: number; sdp: string; quality: Quality }
   | { kind: "quality"; quality: Quality }
   | { kind: "answer"; ticket: number; sdp: string }
   | { kind: "live"; width: number; height: number; fps: number; rate: number; hardware: boolean }
 );
 export type VideoEvent = { session: string } & (
+  | { type: "choices"; source: number; labels: string[] }
   | { type: "picked"; source: number; name: string }
   | { type: "captureError"; error: string }
-  | { type: "video"; signal: Signal }
+  | { type: "video"; outgoing: boolean; signal: Signal }
 );
 type Call =
   | { kind: "pick" | "stop" }
-  | { kind: "start"; source: number }
+  | { kind: "select"; source: number; index: number }
+  | { kind: "configure"; source: number; quality: Quality }
+  | { kind: "change"; source: number }
+  | { kind: "start"; source: number; quality?: Quality }
   | { kind: "viewer"; signal: Signal };
 const initial = () => ({
   source: 0,
   name: "",
+  labels: [] as string[],
+  minimized: false,
+  rate: 0,
   authorized: false,
   status: "Not sharing",
   error: "",
@@ -31,7 +39,10 @@ const initial = () => ({
   stats: "",
 });
 export const useVideo = create(initial);
+export const useOutgoing = create(initial);
+export const useWindowQuality = create(() => ({ ...mediaDefaults }));
 const set = useVideo.setState;
+const sendState = useOutgoing.setState;
 let receiver: RTCPeerConnection | undefined,
   ticket = 0,
   alarm = 0,
@@ -39,8 +50,7 @@ let receiver: RTCPeerConnection | undefined,
   detach = false;
 const detached = location.search === "?detached";
 let bus: BroadcastChannel | undefined;
-export function requested(): Quality {
-  const m = useMedia.getState();
+export function requested(m = useMedia.getState()): Quality {
   return {
     height: m.resolution === "Original" ? 0 : parseInt(m.resolution, 10),
     fps: m.fps,
@@ -50,12 +60,15 @@ export function requested(): Quality {
 export function callVideo(command: Call) {
   const id = session().id;
   if (!id) return;
-  if (command.kind === "pick") set({ status: "Choosing source", error: "" });
-  if (command.kind === "stop") set({ status: "Stopping" });
+  if (command.kind === "pick") sendState({ status: "Choosing source", error: "" });
+  if (command.kind === "stop") sendState({ status: "Stopping" });
   void invoke("lan_command", {
     request: { op: "control", action: { type: "video", session: id, command } },
   }).catch(() => {
-    if (session().id === id) set({ error: "Screen command failed. Retry or disconnect." });
+    if (session().id === id)
+      (command.kind === "viewer" ? set : sendState)({
+        error: "Video command failed. Retry or disconnect.",
+      });
   });
 }
 export function sendSignal(signal: Signal) {
@@ -80,6 +93,10 @@ function closeReceiver(suspend: boolean) {
   });
 }
 export function resetVideo() {
+  sendState(initial());
+  resetReceiver();
+}
+function resetReceiver() {
   closeReceiver(false);
   detach = false;
   set(initial());
@@ -87,8 +104,12 @@ export function resetVideo() {
 }
 export function videoEvent(e: VideoEvent) {
   if (e.session !== session().id || session().phase !== "connected") return;
+  if (e.type === "choices") {
+    sendState({ ...initial(), source: e.source, labels: e.labels, status: "Choose a window" });
+    return;
+  }
   if (e.type === "picked") {
-    set({
+    sendState({
       ...initial(),
       source: e.source,
       name: e.name || "Selected Windows source",
@@ -97,26 +118,54 @@ export function videoEvent(e: VideoEvent) {
     return;
   }
   if (e.type === "captureError") {
-    resetVideo();
+    sendState(initial());
     if (e.error !== "Cancelled")
-      set({ error: e.error + " · Check the source and graphics support, then select again." });
+      sendState({
+        error: e.error + " · Check the source and graphics support, then select again.",
+      });
     return;
   }
   const s = e.signal;
+  const store = e.outgoing ? useOutgoing : useVideo;
+  const update = store.setState;
+  const current = store.getState();
   if (s.kind === "ready") {
-    set({
+    if (current.authorized || (e.outgoing && s.source !== current.source)) return;
+    update({
       authorized: true,
       source: s.source,
-      status: "Authorized · waiting for viewer",
+      status: e.outgoing ? "Authorized · waiting for viewer" : "Available",
       error: "",
     });
-    if (session().peer && session().id && users && !detach) void startReceiver();
-  } else if (s.kind === "stopped") {
-    resetVideo();
-  } else if (s.source === useVideo.getState().source) {
+    if (!e.outgoing && users && !detach) void startReceiver();
+  } else if (s.source === current.source) {
+    if (s.kind === "stopped") {
+      if (e.outgoing) sendState(initial());
+      else resetReceiver();
+      return;
+    }
+    if (s.kind === "minimized") {
+      if (!e.outgoing && s.paused) clearTimeout(alarm);
+      update({
+        minimized: s.paused,
+        status: s.paused
+          ? "Paused · window minimized"
+          : current.authorized
+            ? e.outgoing
+              ? "Authorized"
+              : current.media
+                ? "Playing"
+                : "Available"
+            : "Confirm source",
+        rate: 0,
+        effective: "",
+      });
+    }
     if (s.kind === "live")
-      set({
-        status: useVideo.getState().name ? "Sending video" : useVideo.getState().status,
+      update({
+        status: e.outgoing ? "Sending video" : current.status,
+        minimized: false,
+        rate: s.rate,
         effective:
           s.width +
           " × " +
@@ -128,7 +177,8 @@ export function videoEvent(e: VideoEvent) {
           " Mbps target · " +
           (s.hardware ? "Hardware preferred" : "Software"),
       });
-    if (s.kind === "suspend") set({ status: "Authorized · viewer suspended", effective: "" });
+    if (s.kind === "suspend")
+      update({ status: "Authorized · viewer suspended", effective: "", rate: 0 });
     if (s.kind === "answer") {
       if (detach) bus?.postMessage({ kind: "answer", signal: s });
       else answer(s);

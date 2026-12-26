@@ -20,7 +20,7 @@ function AuthorizedRole({ client }: { client: boolean }) {
   useEffect(bindLan, [client]);
   const nav = useNavigate(),
     path = useLocation().pathname;
-  const active = useVideo((s) => !client && s.authorized);
+  const active = useVideo((s) => s.authorized);
 
   const home = client ? "/client" : "/console";
   const viewer = path === home + "/viewer";
@@ -30,7 +30,6 @@ function AuthorizedRole({ client }: { client: boolean }) {
         e.ctrlKey &&
         e.shiftKey &&
         e.key.toLowerCase() === "v" &&
-        !client &&
         useVideo.getState().authorized &&
         !(e.target as HTMLElement)?.closest("input,select,textarea,[contenteditable=true]")
       ) {
@@ -40,7 +39,7 @@ function AuthorizedRole({ client }: { client: boolean }) {
     };
     window.addEventListener("keydown", open);
     return () => window.removeEventListener("keydown", open);
-  }, [nav, home, client]);
+  }, [nav, home]);
   useEffect(() => {
     if (viewer && active && !client && useMedia.getState().viewerMode === "Detached")
       void invoke("open_viewer").catch(() => {});
