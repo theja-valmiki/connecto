@@ -147,3 +147,170 @@ impl Catalog {
         }
     }
 }
+
+use super::Profile;
+use std::collections::VecDeque;
+use wasapi::{AudioCaptureClient, AudioClient, Handle, SampleType, StreamMode, WaveFormat};
+const SAMPLES: usize = 960 * 2;
+const FRAME: Duration = Duration::from_millis(20);
+/// Event-driven loopback with no PCM outside this thread.
+pub struct Stream<'a> {
+    catalog: &'a Catalog,
+    index: usize,
+    client: AudioClient,
+    reader: AudioCaptureClient,
+    event: Handle,
+    input: Vec<u8>,
+    queue: VecDeque<f32>,
+    time: Duration,
+    next: Duration,
+    encoder: opus::Encoder,
+}
+impl Catalog {
+    /// Start only after local authorization and authenticated ICE/DTLS connection.
+    /// # Errors
+    /// Unsupported format, process activation or device failure.
+    pub fn open(&self, index: usize, profile: Profile) -> Result<Stream<'_>, Error> {
+        self.check(index)?;
+        let mut client = match &self.items[index] {
+            Source::Endpoint(d) => d.get_iaudioclient(),
+            Source::App(pid, _) => AudioClient::new_application_loopback_client(*pid, true),
+        }
+        .map_err(|_| Error::Unavailable)?;
+        self.check(index)?;
+        let format = WaveFormat::new(32, 32, SampleType::Float, 48_000, 2, None);
+        client
+            .initialize_client(
+                &format,
+                Direction::Capture,
+                StreamMode::EventsShared {
+                    autoconvert: true,
+                    buffer_duration_hns: 0,
+                },
+                None,
+            )
+            .map_err(|_| Error::Unsupported)?;
+        let event = client
+            .set_get_eventhandle()
+            .map_err(|_| Error::Unavailable)?;
+        let reader = client
+            .get_audiocaptureclient()
+            .map_err(|_| Error::Unavailable)?;
+        let encoder = opus::Encoder::new(48_000, opus::Channels::Stereo, opus::Application::Audio)
+            .map_err(|_| Error::Encoder)?;
+        let mut stream = Stream {
+            catalog: self,
+            index,
+            client,
+            reader,
+            event,
+            input: vec![0; 48_000 * 8 / 10],
+            queue: VecDeque::with_capacity(SAMPLES * 3),
+            time: Duration::ZERO,
+            next: clock() + FRAME,
+            encoder,
+        };
+        stream.configure(profile)?;
+        stream
+            .client
+            .start_stream()
+            .map_err(|_| Error::DeviceLost)?;
+        Ok(stream)
+    }
+}
+impl Drop for Stream<'_> {
+    fn drop(&mut self) {
+        let _ = self.client.stop_stream();
+    }
+}
+impl Stream<'_> {
+    /// Update Opus controls in place.
+    /// # Errors
+    /// The active encoder rejected the configuration.
+    pub fn configure(&mut self, p: Profile) -> Result<(), Error> {
+        let channels = if p == Profile::Performance {
+            opus::Channels::Mono
+        } else {
+            opus::Channels::Stereo
+        };
+        self.encoder
+            .set_force_channels(Some(channels))
+            .map_err(|_| Error::Encoder)?;
+        self.encoder
+            .set_bitrate(opus::Bitrate::Bits(p.rate().cast_signed()))
+            .map_err(|_| Error::Encoder)
+    }
+    fn drain(&mut self) -> Result<(), Error> {
+        for _ in 0..8 {
+            let frames = self
+                .reader
+                .get_next_packet_size()
+                .map_err(|_| Error::DeviceLost)?
+                .unwrap_or_default();
+            if frames == 0 {
+                break;
+            }
+            let (frames, info) = self
+                .reader
+                .read_from_device(&mut self.input)
+                .map_err(|_| Error::DeviceLost)?;
+            if frames == 0 {
+                break;
+            }
+            if info.flags.data_discontinuity {
+                self.queue.clear();
+            }
+            if self.queue.is_empty() {
+                self.time = if info.flags.timestamp_error || info.timestamp == 0 {
+                    clock().saturating_sub(Duration::from_secs_f64(f64::from(frames) / 48_000.0))
+                } else {
+                    Duration::from_nanos(info.timestamp.saturating_mul(100))
+                };
+            }
+            for bytes in self.input[..frames as usize * 8].chunks_exact(4) {
+                let f = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+                if self.queue.len() == SAMPLES * 3 {
+                    self.queue.drain(..SAMPLES);
+                    self.time += FRAME;
+                }
+                self.queue
+                    .push_back(if f.is_finite() { f.clamp(-1., 1.) } else { 0. });
+            }
+        }
+        Ok(())
+    }
+    /// At most one 20 ms packet per call. Keep silent endpoints alive without replaying stale samples.
+    /// # Errors
+    /// Source invalidation or codec error.
+    pub fn packet(&mut self) -> Result<Option<(Duration, Vec<u8>)>, Error> {
+        self.catalog.check(self.index)?;
+        let _ = self.event.wait_for_event(4);
+        self.drain()?;
+        let now = clock();
+        if now < self.next {
+            return Ok(None);
+        }
+        if now > self.next + FRAME * 2 {
+            self.next = now;
+            self.queue.clear();
+        }
+        let stamp = if self.queue.is_empty() {
+            self.next.saturating_sub(FRAME)
+        } else {
+            self.time
+        };
+        self.next += FRAME;
+        let mut samples = [0_f32; SAMPLES];
+        for item in &mut samples {
+            *item = self.queue.pop_front().unwrap_or_default();
+        }
+        self.time += FRAME;
+        let mut packet = vec![0; 1275];
+        let len = self
+            .encoder
+            .encode_float(&samples, &mut packet)
+            .map_err(|_| Error::Encoder)?;
+        packet.truncate(len);
+        Ok(Some((stamp, packet)))
+    }
+}

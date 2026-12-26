@@ -90,6 +90,6 @@ pub struct Sources {
 #[cfg(windows)]
 mod capture;
 #[cfg(windows)]
-pub use capture::{Catalog, clock};
+pub use capture::{Catalog, Stream, clock};
 
 pub mod protocol;
