@@ -28,6 +28,7 @@ dualconnect-windows-native.workspace = true
 dualconnect-storage.workspace = true
 rfd = "0.15"
 sysinfo = "0.37"
+rusqlite = {version="0.37", features=["bundled"]}
 dualconnect-connection = { path="../crates/connection" }
 tokio= {version="1",features= ["sync", "rt"] }
 

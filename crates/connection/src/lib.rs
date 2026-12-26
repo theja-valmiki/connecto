@@ -181,6 +181,7 @@ mod transport;
 pub mod trust;
 
 mod control;
+pub mod management;
 mod protocol;
 mod session;
 pub use protocol::{Action, Event, Permission};

@@ -1,53 +1,178 @@
 //! On-demand, local process-tree sample.
-use sysinfo::{Pid, ProcessesToUpdate, System};
+use dualconnect_connection::management::{Sample, sample};
 /// Read CPU percentages and resident memory in bytes.
 /// # Errors
 /// Returns an error if the application process cannot be sampled.
 #[tauri::command]
-pub async fn local_metrics(
-    window: tauri::WebviewWindow,
-) -> Result<serde_json::Value, &'static str> {
+pub async fn local_metrics(window: tauri::WebviewWindow) -> Result<Sample, &'static str> {
     super::require_console(&window)?;
     tauri::async_runtime::spawn_blocking(sample)
         .await
         .map_err(|_| "Metrics unavailable")?
 }
-fn sample() -> Result<serde_json::Value, &'static str> {
-    let root = Pid::from_u32(std::process::id());
-    let mut sys = System::new();
-    sys.refresh_cpu_all();
-    sys.refresh_processes(ProcessesToUpdate::All, true);
-    std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
-    sys.refresh_cpu_all();
-    sys.refresh_memory();
-    sys.refresh_processes(ProcessesToUpdate::All, true);
-    let app = sys.process(root).ok_or("Application sample unavailable")?;
-    let mut ids = std::collections::HashSet::from([root]);
-    loop {
-        let count = ids.len();
-        for (&pid, p) in sys.processes() {
-            if p.parent().is_some_and(|parent| ids.contains(&parent)) {
-                ids.insert(pid);
+
+use dualconnect_connection::management::Row;
+use dualconnect_core::DeviceRole;
+use serde_json::{Value, json};
+use tauri::Manager;
+/// Restricted operations on a fixed per-role database.
+#[derive(serde::Deserialize)]
+#[serde(tag = "op", deny_unknown_fields)]
+#[allow(missing_docs, reason = "Diagnostic operations")]
+pub enum Request {
+    Append { row: Row },
+    Import { rows: Vec<Row> },
+    Ack { rows: Vec<Row> },
+    Pending,
+    List { offset: u32 },
+    Clear { remote: bool },
+}
+/// Persist sanitized events without blocking media or the UI.
+/// # Errors
+/// Rejects the wrong window, wrong role, invalid rows or unavailable storage.
+#[tauri::command]
+pub async fn diagnostics(
+    window: tauri::WebviewWindow,
+    request: Request,
+) -> Result<Value, &'static str> {
+    let role = *window
+        .state::<crate::state::AppState>()
+        .role
+        .lock()
+        .map_err(|_| "Role unavailable")?;
+    if window.label() != "main" || role == DeviceRole::Unassigned {
+        return Err("Role required");
+    }
+    let primary = role == DeviceRole::Primary;
+    let path = window
+        .path()
+        .app_local_data_dir()
+        .map_err(|_| "Storage unavailable")?
+        .join(if primary {
+            "primary-events.sqlite"
+        } else {
+            "console-events.sqlite"
+        });
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut db = rusqlite::Connection::open(path)?;
+        store(&mut db, primary, request)
+    })
+    .await
+    .map_err(|_| "Storage interrupted")?
+    .map_err(|_| "Diagnostics unavailable")
+}
+fn store(
+    db: &mut rusqlite::Connection,
+    primary: bool,
+    request: Request,
+) -> rusqlite::Result<Value> {
+    use rusqlite::{Error::InvalidQuery, params};
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute_batch("CREATE TABLE IF NOT EXISTS events(remote INTEGER,id TEXT,stamp INTEGER,received INTEGER,code TEXT,acked INTEGER,day INTEGER,PRIMARY KEY(remote,id));
+CREATE INDEX IF NOT EXISTS recent ON events(stamp);
+CREATE INDEX IF NOT EXISTS queue ON events(acked,stamp);
+CREATE INDEX IF NOT EXISTS rotation ON events(day);
+DELETE FROM events WHERE day < unixepoch()/86400-30;
+DELETE FROM events WHERE day=unixepoch()/86400-30 AND stamp<=unixepoch()-2592000;")?;
+    let mut out = Value::Null;
+    match request {
+        Request::List { .. } | Request::Pending
+            if matches!(request, Request::List { .. }) || primary =>
+        {
+            let offset = if let Request::List { offset } = request {
+                offset
+            } else {
+                0
+            };
+            let pending = matches!(request, Request::Pending);
+            let sql = if pending {
+                "SELECT remote,id,stamp,code,received FROM events WHERE acked=0 ORDER BY code IN ('RecordingFailure','SettingsFailure','StorageFailure') DESC,stamp,rowid LIMIT 32 OFFSET ?1"
+            } else {
+                "SELECT remote,id,stamp,code,received FROM events ORDER BY stamp DESC,rowid DESC LIMIT 100 OFFSET ?1"
+            };
+            let mut query = tx.prepare(sql)?;
+            let rows=query.query_map([offset],|r|{
+let code:String=r.get(3)?;
+let row=Row{id:r.get(1)?,time:r.get(2)?,code:serde_json::from_value(json!(code)).map_err(|_|InvalidQuery)?};
+if !row.valid(){return Err(InvalidQuery);}
+Ok(json!({"remote":r.get::<_,bool>(0)?,"id":row.id,"time":row.time,"code":row.code,"received":r.get::<_,u64>(4)?}))
+})?;
+            out = Value::Array(rows.collect::<Result<Vec<_>, _>>()?);
+        }
+        Request::Clear { remote } if !primary || !remote => {
+            tx.execute("DELETE FROM events WHERE remote=?1", [remote])?;
+        }
+        other => {
+            let (rows, remote, ack) = match other {
+                Request::Append { row } => (vec![row], false, false),
+                Request::Import { rows } if !primary => (rows, true, false),
+                Request::Ack { rows } if primary => (rows, false, true),
+                _ => return Err(InvalidQuery),
+            };
+            if rows.len() > 32 || !rows.iter().all(Row::valid) {
+                return Err(InvalidQuery);
             }
-        }
-        if count == ids.len() {
-            break;
+            for row in rows {
+                if ack {
+                    tx.execute("UPDATE events SET acked=1 WHERE id=?1", [row.id])?;
+                } else {
+                    tx.execute(
+                        "INSERT OR IGNORE INTO events VALUES(?1,?2,?3,unixepoch(),?4,?5,?3/86400)",
+                        params![
+                            remote,
+                            row.id,
+                            row.time,
+                            format!("{:?}", row.code),
+                            !primary
+                        ],
+                    )?;
+                }
+            }
+            tx.execute_batch("DELETE FROM events WHERE rowid IN (SELECT rowid FROM events ORDER BY stamp DESC,rowid DESC LIMIT -1 OFFSET 10000)")?;
         }
     }
-    let mut memory = 0;
-    let mut cpu = 0.;
-    for p in ids.iter().filter_map(|id| sys.process(*id)) {
-        memory += p.memory();
-        cpu += f64::from(p.cpu_usage());
+    tx.commit()?;
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn deduplicate_and_restrict_import() -> rusqlite::Result<()> {
+        let mut db = rusqlite::Connection::open_in_memory()?;
+        let row = Row {
+            id: "a".repeat(32),
+            time: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_err(|_| rusqlite::Error::InvalidQuery)?
+                .as_secs(),
+            code: dualconnect_connection::management::Code::Started,
+        };
+        assert!(
+            store(
+                &mut db,
+                true,
+                Request::Import {
+                    rows: vec![row.clone()]
+                }
+            )
+            .is_err()
+        );
+        let mut db = rusqlite::Connection::open_in_memory()?;
+        store(
+            &mut db,
+            false,
+            Request::Import {
+                rows: vec![row.clone(), row],
+            },
+        )?;
+        assert_eq!(
+            store(&mut db, false, Request::List { offset: 0 })?
+                .as_array()
+                .map(Vec::len),
+            Some(1)
+        );
+        Ok(())
     }
-    let cores = u32::try_from(sys.cpus().len()).unwrap_or(1).max(1);
-    Ok(serde_json::json!({
-        "native":app.memory(),
-        "memory":memory,
-        "cpu":cpu/f64::from(cores),
-        "uptime":app.run_time(),
-        "system":sys.global_cpu_usage(),
-        "used":sys.used_memory(),
-        "total":sys.total_memory()
-    }))
 }
