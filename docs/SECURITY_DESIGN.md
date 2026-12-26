@@ -44,3 +44,7 @@ Screen requests cannot start capture. The primary must select and confirm the so
 ## Phase 5 application windows
 
 Window titles and handles stay on COM 2. Only local window indices are selectable. An incoming offer cannot start capture before source confirmation or override the companion quality. The main WebView can request one encoded preview keyframe at a time. No preview is persisted. Both devices clear consent on session loss.
+
+## Phase 6 audio
+
+Only COM 1 can select and authorize a source. Pairing, saved trust, video and recording permissions do not grant audio. COM 2 may listen, suspend or request quality within a valid generation. The selected application scope includes child processes. System capture includes all sounds on the chosen render endpoint. No microphone, persistence of samples or automatic expansion of capture scope.

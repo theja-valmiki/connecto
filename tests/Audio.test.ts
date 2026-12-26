@@ -1,6 +1,6 @@
 import { it, expect, afterEach, vi } from "vitest";
 import { receive } from "@services/lan";
-import { audioEvent, resetAudio, useAudio, playback } from "@services/audio";
+import { activity, audioEvent, resetAudio, useAudio, playback } from "@services/audio";
 import { useVideo, useOutgoing } from "@services/video";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const connect = () =>
@@ -57,4 +57,12 @@ it("volume and mute do not change consent, reconnect clears it", () => {
   expect(useAudio.getState().authorized).toBe(false);
   expect(useAudio.getState().label).toBe("");
   playback(100, false);
+});
+
+it("distinguishes low-volume audio from true digital silence", () => {
+  expect(activity(0)).toBe(0);
+  expect(activity(0.0027466)).toBe(0.27);
+  expect(activity(0.000001)).toBeGreaterThan(0);
+  expect(activity(1.1)).toBe(100);
+  expect(activity(Number.NaN)).toBeNull();
 });

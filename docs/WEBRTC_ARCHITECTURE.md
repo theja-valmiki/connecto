@@ -7,3 +7,7 @@ There is no relay fallback. Private LAN UDP reachability and compatible H.264 pr
 ## Phase 5 application windows
 
 Two independent one-way peer connections reuse TLS signaling. Closing a viewer can terminate DTLS before the control channel receives Suspend. Worker suspension and live status are scoped to the current offer ticket so late events cannot affect a replacement viewer.
+
+## Phase 6 audio
+
+Audio uses an independent receive-only WebView2 peer and the native ICE-lite sender with Opus at a 48 kHz RTP clock. Video uses 90 kHz. WGC and WASAPI capture times map to the same monotonic timebase for RTP and RTCP. Receivers request a common 90 ms jitter target where supported. Separate peer connections cannot guarantee browser lip sync. Validate residual skew under LAN load.

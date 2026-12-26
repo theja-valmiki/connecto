@@ -167,10 +167,16 @@ useSession.subscribe((s, p) => {
   if (s.id !== p.id || (s.phase !== "connected" && p.phase === "connected")) resetAudio();
 });
 
+// A positive RMS reading must never round down to the silent state.
+export function activity(level: number) {
+  if (!Number.isFinite(level) || level < 0) return null;
+  return level === 0 ? 0 : Math.max(0.01, Math.round(10000 * Math.min(level, 1)) / 100);
+}
 function measure(current: RTCPeerConnection) {
   let busy = false;
   timer = window.setInterval(async () => {
-    if (document.hidden || busy || current !== pc) return;
+    if (document.hidden || busy || current !== pc || !document.querySelector("[data-audio-meter]"))
+      return;
     busy = true;
     try {
       const stats = await current.getStats();
@@ -178,7 +184,7 @@ function measure(current: RTCPeerConnection) {
       let level: number | null = null;
       stats.forEach((v) => {
         if (v.type === "inbound-rtp" && v.kind === "audio" && typeof v.audioLevel === "number")
-          level = Math.round(100 * Math.min(v.audioLevel, 1));
+          level = activity(v.audioLevel);
       });
       set({ level });
     } catch {

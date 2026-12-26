@@ -37,3 +37,7 @@ Two-device playback, actual hardware selection, driver fallback, DPI and resize 
 ## Phase 5 application windows
 
 COM 2 preview refreshes on encoded keyframes during delivery. It requires WebCodecs and may lag the remote picture. The local list is limited to 128 windows and omits untitled or inaccessible applications. If the title changes before selection, refresh the list. Windows may suppress protected frames. Two-machine simultaneous bandwidth and hardware performance remain unverified.
+
+## Phase 6 audio
+
+Process capture depends on Windows build and activation support. An application may render through an unrelated broker outside the selected process tree. Protected or inactive content can produce silence. Output selection depends on WebView2 permissions. Independent jitter buffers can introduce residual A/V skew.

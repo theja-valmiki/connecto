@@ -77,21 +77,21 @@ Resolve essential prerequisites before implementing actual audio streaming.
 
 Preserve the existing stack.
 
-| Layer | Technology |
-|---|---|
-| Desktop framework | Tauri 2 |
-| Frontend | React + TypeScript |
-| UI | Material UI |
-| State management | Zustand |
-| Native backend | Rust |
-| Async runtime | Tokio |
-| Windows APIs | windows-rs |
-| Audio capture | WASAPI |
-| Audio encoding | Opus |
-| Media transport | Existing WebRTC implementation |
-| Media encryption | DTLS-SRTP |
-| Signaling | Existing authenticated control channel |
-| Audio playback | WebView2 or compatible native playback |
+| Layer             | Technology                             |
+| ----------------- | -------------------------------------- |
+| Desktop framework | Tauri 2                                |
+| Frontend          | React + TypeScript                     |
+| UI                | Material UI                            |
+| State management  | Zustand                                |
+| Native backend    | Rust                                   |
+| Async runtime     | Tokio                                  |
+| Windows APIs      | windows-rs                             |
+| Audio capture     | WASAPI                                 |
+| Audio encoding    | Opus                                   |
+| Media transport   | Existing WebRTC implementation         |
+| Media encryption  | DTLS-SRTP                              |
+| Signaling         | Existing authenticated control channel |
+| Audio playback    | WebView2 or compatible native playback |
 
 Evaluate maintained Rust libraries for:
 
@@ -107,20 +107,20 @@ Do not introduce unnecessary audio frameworks, external servers or cloud service
 
 ## 5. Phase 6 development roadmap
 
-| Step | Feature |
-|---|---|
-| 6.1 | Native audio foundation |
-| 6.2 | Audio device and source selection |
-| 6.3 | Local audio authorization |
-| 6.4 | WASAPI audio capture |
-| 6.5 | Audio processing and Opus encoding |
-| 6.6 | WebRTC audio transmission |
-| 6.7 | COM 2 audio decoding and playback |
-| 6.8 | Audio and video synchronization |
-| 6.9 | Audio controls and quality management |
-| 6.10 | Audio lifecycle and recovery |
-| 6.11 | UI integration and resource cleanup |
-| 6.12 | Functional validation and closure |
+| Step | Feature                               |
+| ---- | ------------------------------------- |
+| 6.1  | Native audio foundation               |
+| 6.2  | Audio device and source selection     |
+| 6.3  | Local audio authorization             |
+| 6.4  | WASAPI audio capture                  |
+| 6.5  | Audio processing and Opus encoding    |
+| 6.6  | WebRTC audio transmission             |
+| 6.7  | COM 2 audio decoding and playback     |
+| 6.8  | Audio and video synchronization       |
+| 6.9  | Audio controls and quality management |
+| 6.10 | Audio lifecycle and recovery          |
+| 6.11 | UI integration and resource cleanup   |
+| 6.12 | Functional validation and closure     |
 
 Implement all steps sequentially.
 
@@ -154,11 +154,11 @@ Video Viewer <======= Video Stream B == Window Capture
 
 Supported media directions:
 
-| Stream | Source | Destination |
-|---|---|---|
-| Video A | COM 1 screen | COM 2 |
-| Video B | COM 2 application window | COM 1 |
-| Audio A | COM 1 authorized audio | COM 2 |
+| Stream  | Source                   | Destination |
+| ------- | ------------------------ | ----------- |
+| Video A | COM 1 screen             | COM 2       |
+| Video B | COM 2 application window | COM 1       |
+| Audio A | COM 1 authorized audio   | COM 2       |
 
 Requirements:
 
@@ -214,11 +214,11 @@ Rust must remain authoritative for actual audio capture and transmission state.
 
 Support three audio source modes on COM 1.
 
-| Source | Description |
-|---|---|
-| Disabled | No audio capture |
-| Selected application | Audio from an explicitly selected supported application |
-| System audio | Audio from an explicitly selected Windows playback endpoint |
+| Source               | Description                                                 |
+| -------------------- | ----------------------------------------------------------- |
+| Disabled             | No audio capture                                            |
+| Selected application | Audio from an explicitly selected supported application     |
+| System audio         | Audio from an explicitly selected Windows playback endpoint |
 
 Default audio source: Disabled.
 
@@ -404,17 +404,17 @@ Do not introduce unnecessary audio effects or AI processing.
 
 Use the following initial engineering configuration:
 
-| Setting | Default |
-|---|---|
-| Codec | Opus |
-| Sample rate | 48 kHz |
-| Channels | Stereo |
-| Frame duration | 20 ms |
-| Initial bitrate | 128 kbps |
-| Capture mode | WASAPI loopback |
-| Audio source | Disabled until authorized |
-| Playback volume | 100% |
-| Recording | Disabled |
+| Setting         | Default                   |
+| --------------- | ------------------------- |
+| Codec           | Opus                      |
+| Sample rate     | 48 kHz                    |
+| Channels        | Stereo                    |
+| Frame duration  | 20 ms                     |
+| Initial bitrate | 128 kbps                  |
+| Capture mode    | WASAPI loopback           |
+| Audio source    | Disabled until authorized |
+| Playback volume | 100%                      |
+| Recording       | Disabled                  |
 
 Validate actual source and encoder capabilities.
 
@@ -632,11 +632,11 @@ Implement audio quality settings on COM 2.
 
 Suggested profiles:
 
-| Profile | Channels | Initial bitrate |
-|---|---|---:|
-| Performance | Mono | 48 kbps |
-| Balanced | Stereo | 96 kbps |
-| High quality | Stereo | 128 kbps |
+| Profile      | Channels | Initial bitrate |
+| ------------ | -------- | --------------: |
+| Performance  | Mono     |         48 kbps |
+| Balanced     | Stereo   |         96 kbps |
+| High quality | Stereo   |        128 kbps |
 
 Requirements:
 
@@ -657,16 +657,16 @@ Quality changes must not change or broaden the authorized audio source.
 
 Support the following scenarios:
 
-| COM 1 video | COM 1 audio | COM 2 video | Expected behavior |
-|---|---|---|---|
-| Off | Off | Off | Connected without media |
-| On | Off | Off | COM 1 video only |
-| Off | On | Off | Authorized audio only |
-| On | On | Off | COM 1 audio and video |
-| Off | Off | On | COM 2 video only |
-| On | Off | On | Bidirectional video |
-| Off | On | On | COM 1 audio and COM 2 video |
-| On | On | On | All three media tracks |
+| COM 1 video | COM 1 audio | COM 2 video | Expected behavior           |
+| ----------- | ----------- | ----------- | --------------------------- |
+| Off         | Off         | Off         | Connected without media     |
+| On          | Off         | Off         | COM 1 video only            |
+| Off         | On          | Off         | Authorized audio only       |
+| On          | On          | Off         | COM 1 audio and video       |
+| Off         | Off         | On          | COM 2 video only            |
+| On          | Off         | On          | Bidirectional video         |
+| Off         | On          | On          | COM 1 audio and COM 2 video |
+| On          | On          | On          | All three media tracks      |
 
 Requirements:
 
@@ -1070,23 +1070,23 @@ COM 2 must never override COM 1 local audio permissions.
 
 ## 36. Error handling
 
-| Error | Expected behavior |
-|---|---|
-| WASAPI unavailable | Display compatibility error |
-| Process loopback unsupported | Disable application-specific capture |
-| Source selection canceled | Preserve previous safe state |
-| Authorization denied | Do not initialize capture |
-| Selected application closed | Stop affected audio stream |
-| Playback device disconnected | Suspend or stop affected audio |
-| Audio format unsupported | Use supported conversion or display error |
-| Encoder initialization failed | Release resources and display error |
-| Audio negotiation failed | Retry or stop audio safely |
-| Decoder failed | Display playback error |
-| Playback device unavailable | Offer supported device selection |
-| Network interrupted | Attempt authorized recovery |
-| Audio stream failed | Preserve healthy video streams |
-| Authorization revoked | Immediately stop affected capture |
-| Session disconnected | Stop all media tracks |
+| Error                         | Expected behavior                         |
+| ----------------------------- | ----------------------------------------- |
+| WASAPI unavailable            | Display compatibility error               |
+| Process loopback unsupported  | Disable application-specific capture      |
+| Source selection canceled     | Preserve previous safe state              |
+| Authorization denied          | Do not initialize capture                 |
+| Selected application closed   | Stop affected audio stream                |
+| Playback device disconnected  | Suspend or stop affected audio            |
+| Audio format unsupported      | Use supported conversion or display error |
+| Encoder initialization failed | Release resources and display error       |
+| Audio negotiation failed      | Retry or stop audio safely                |
+| Decoder failed                | Display playback error                    |
+| Playback device unavailable   | Offer supported device selection          |
+| Network interrupted           | Attempt authorized recovery               |
+| Audio stream failed           | Preserve healthy video streams            |
+| Authorization revoked         | Immediately stop affected capture         |
+| Session disconnected          | Stop all media tracks                     |
 
 Use structured errors and actionable messages.
 

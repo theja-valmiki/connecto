@@ -2,11 +2,9 @@
 
 DualConnect is a lightweight Windows desktop application (built with **Tauri 2**, **React**, **TypeScript**, and a **Rust Cargo Workspace** modular monolith) designed for secure peer-to-peer LAN screen, window, and audio sharing between a Primary Windows device (**COM 1**) and a Companion Windows device (**COM 2**).
 
-**Windows desktop simulation · v0.2.0**
+**Windows desktop · 0.5.0**
 
-COM 1 is the compact primary client. COM 2 provides the management console, viewer, recording history, device performance and event logs. Choose a role on first launch. Appearance, identity and console defaults persist locally.
-
-Connections, consent workflows, remote telemetry, sharing, recording, synchronization and updates are simulations. There is no capture, network pairing, remote input or MP4 writer. See [the demo guide](docs/MOCK_SERVICE_GUIDE.md).
+Pair two Windows computers over a private LAN. COM 1 can authorize screen sharing and, separately, audio from a playback endpoint or supported process tree. COM 2 can authorize a single application window and choose whether to play received audio. Recording and remote input are unavailable. See the [Phase 6 report](docs/PHASE_6_REPORT.md) for validation limits.
 
 ![Management console](docs/phase-2-console.png)
 
@@ -34,7 +32,7 @@ Get-FileHash .\DualConnect-Windows-x64.exe -Algorithm SHA256
 
 ## Quick Start
 
-Use Windows x64 with Node.js, npm, Rust MSVC, Visual Studio C++ Build Tools, Windows SDK and WebView2. See [development setup](docs/DEVELOPMENT_SETUP.md).
+Use Windows x64 with Node.js, npm, Rust MSVC, Visual Studio C++ Build Tools, CMake on PATH for libopus, Windows SDK and WebView2. See [development setup](docs/DEVELOPMENT_SETUP.md).
 
 ```powershell
 # Install project-local npm dependencies
