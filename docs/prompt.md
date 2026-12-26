@@ -77,22 +77,22 @@ Resolve essential Phase 4 prerequisites before proceeding.
 
 Preserve the existing technology stack.
 
-| Layer | Technology |
-|---|---|
-| Desktop framework | Tauri 2 |
-| Frontend | React + TypeScript |
-| UI | Material UI |
-| State management | Zustand |
-| Native backend | Rust |
-| Async runtime | Tokio |
-| Windows APIs | windows-rs |
-| Window capture | Windows Graphics Capture |
-| Graphics processing | Direct3D 11 |
-| Video encoding | Existing Phase 4 encoder |
-| Preferred codec | H.264 |
-| Media transport | WebRTC |
-| Media encryption | DTLS-SRTP |
-| Signaling | Existing authenticated control channel |
+| Layer               | Technology                             |
+| ------------------- | -------------------------------------- |
+| Desktop framework   | Tauri 2                                |
+| Frontend            | React + TypeScript                     |
+| UI                  | Material UI                            |
+| State management    | Zustand                                |
+| Native backend      | Rust                                   |
+| Async runtime       | Tokio                                  |
+| Windows APIs        | windows-rs                             |
+| Window capture      | Windows Graphics Capture               |
+| Graphics processing | Direct3D 11                            |
+| Video encoding      | Existing Phase 4 encoder               |
+| Preferred codec     | H.264                                  |
+| Media transport     | WebRTC                                 |
+| Media encryption    | DTLS-SRTP                              |
+| Signaling           | Existing authenticated control channel |
 
 Do not introduce unnecessary dependencies.
 
@@ -100,20 +100,20 @@ Do not introduce Electron, external streaming servers, cloud services or separat
 
 ## 5. Phase 5 development roadmap
 
-| Step | Feature |
-|---|---|
-| 5.1 | Reusable bidirectional media architecture |
-| 5.2 | COM 2 application window selection |
-| 5.3 | Local window-sharing authorization |
-| 5.4 | Actual application window capture |
-| 5.5 | Reverse video encoding and transport |
-| 5.6 | COM 1 video receiver |
-| 5.7 | COM 1 fullscreen viewer |
-| 5.8 | Simultaneous bidirectional streaming |
-| 5.9 | Independent stream quality management |
-| 5.10 | Stream lifecycle and recovery |
-| 5.11 | UI integration and resource cleanup |
-| 5.12 | Functional validation and closure |
+| Step | Feature                                   |
+| ---- | ----------------------------------------- |
+| 5.1  | Reusable bidirectional media architecture |
+| 5.2  | COM 2 application window selection        |
+| 5.3  | Local window-sharing authorization        |
+| 5.4  | Actual application window capture         |
+| 5.5  | Reverse video encoding and transport      |
+| 5.6  | COM 1 video receiver                      |
+| 5.7  | COM 1 fullscreen viewer                   |
+| 5.8  | Simultaneous bidirectional streaming      |
+| 5.9  | Independent stream quality management     |
+| 5.10 | Stream lifecycle and recovery             |
+| 5.11 | UI integration and resource cleanup       |
+| 5.12 | Functional validation and closure         |
 
 Implement all steps sequentially.
 
@@ -180,9 +180,7 @@ Suggested stream model:
 ```typescript
 type DeviceRole = "COM1" | "COM2";
 
-type StreamDirection =
-  | "COM1_TO_COM2"
-  | "COM2_TO_COM1";
+type StreamDirection = "COM1_TO_COM2" | "COM2_TO_COM1";
 
 interface VideoStream {
   streamId: string;
@@ -360,17 +358,17 @@ Requirements:
 
 ### Default configuration
 
-| Setting | Default |
-|---|---|
-| Resolution | Up to 1080p |
-| Frame rate | 30 FPS |
-| Codec | H.264 |
-| Initial bitrate | 3 Mbps |
-| Encoding | Hardware preferred |
-| Quality profile | Balanced |
-| Adaptive quality | Enabled |
-| Audio | Disabled |
-| Recording | Disabled |
+| Setting          | Default            |
+| ---------------- | ------------------ |
+| Resolution       | Up to 1080p        |
+| Frame rate       | 30 FPS             |
+| Codec            | H.264              |
+| Initial bitrate  | 3 Mbps             |
+| Encoding         | Hardware preferred |
+| Quality profile  | Balanced           |
+| Adaptive quality | Enabled            |
+| Audio            | Disabled           |
+| Recording        | Disabled           |
 
 Preserve the selected window's original aspect ratio.
 
@@ -567,16 +565,16 @@ Requirements:
 
 Preserve application-scoped keyboard shortcuts.
 
-| Shortcut | Action |
-|---|---|
-| F11 | Toggle fullscreen |
-| Esc | Exit fullscreen |
-| Ctrl + Plus | Zoom in |
-| Ctrl + Minus | Zoom out |
-| Ctrl + 0 | Reset zoom |
-| Ctrl + Shift + V | Open viewer |
-| Space | Pause or resume playback |
-| Alt + F4 | Standard window close |
+| Shortcut         | Action                   |
+| ---------------- | ------------------------ |
+| F11              | Toggle fullscreen        |
+| Esc              | Exit fullscreen          |
+| Ctrl + Plus      | Zoom in                  |
+| Ctrl + Minus     | Zoom out                 |
+| Ctrl + 0         | Reset zoom               |
+| Ctrl + Shift + V | Open viewer              |
+| Space            | Pause or resume playback |
+| Alt + F4         | Standard window close    |
 
 Requirements:
 
@@ -592,12 +590,12 @@ Windows virtual desktop integration belongs to Phase 7.
 
 Support the following scenarios:
 
-| COM 1 outgoing | COM 2 outgoing | Expected behavior |
-|---|---|---|
-| Inactive | Inactive | Connected without video |
-| Active | Inactive | COM 2 receives COM 1 video |
-| Inactive | Active | COM 1 receives COM 2 video |
-| Active | Active | Both devices receive video |
+| COM 1 outgoing | COM 2 outgoing | Expected behavior          |
+| -------------- | -------------- | -------------------------- |
+| Inactive       | Inactive       | Connected without video    |
+| Active         | Inactive       | COM 2 receives COM 1 video |
+| Inactive       | Active         | COM 1 receives COM 2 video |
+| Active         | Active         | Both devices receive video |
 
 Requirements:
 
@@ -775,11 +773,11 @@ COM 2 manages incoming and outgoing quality configurations.
 
 Supported options:
 
-| Profile | Resolution | FPS |
-|---|---|---:|
-| Performance | Up to 720p | 30 |
-| Balanced | Up to 1080p | 30 |
-| High quality | Up to 1080p | 60 |
+| Profile      | Resolution  | FPS |
+| ------------ | ----------- | --: |
+| Performance  | Up to 720p  |  30 |
+| Balanced     | Up to 1080p |  30 |
+| High quality | Up to 1080p |  60 |
 
 Additional options:
 
@@ -1025,23 +1023,23 @@ Neither device may override the other device's local capture permissions.
 
 ## 33. Error handling
 
-| Error | Expected behavior |
-|---|---|
-| Window selection canceled | Preserve previous safe state |
-| Selected window unavailable | Request source reselection |
-| Selected window minimized | Display paused or unavailable state where applicable |
-| Selected window closed | Stop affected stream |
-| Authorization denied | Do not initialize capture |
-| Graphics device lost | Attempt safe recovery |
-| Hardware encoder unavailable | Use supported fallback |
-| Encoder failed | Stop affected stream |
-| Decoder failed | Display viewer error |
-| Negotiation collision | Resolve through existing WebRTC negotiation strategy |
-| Network interrupted | Attempt authorized recovery |
-| Quality unsupported | Reject or apply supported configuration |
-| One stream failed | Preserve the opposite healthy stream |
-| Authorization revoked | Immediately stop affected capture |
-| Session disconnected | Stop both streams |
+| Error                        | Expected behavior                                    |
+| ---------------------------- | ---------------------------------------------------- |
+| Window selection canceled    | Preserve previous safe state                         |
+| Selected window unavailable  | Request source reselection                           |
+| Selected window minimized    | Display paused or unavailable state where applicable |
+| Selected window closed       | Stop affected stream                                 |
+| Authorization denied         | Do not initialize capture                            |
+| Graphics device lost         | Attempt safe recovery                                |
+| Hardware encoder unavailable | Use supported fallback                               |
+| Encoder failed               | Stop affected stream                                 |
+| Decoder failed               | Display viewer error                                 |
+| Negotiation collision        | Resolve through existing WebRTC negotiation strategy |
+| Network interrupted          | Attempt authorized recovery                          |
+| Quality unsupported          | Reject or apply supported configuration              |
+| One stream failed            | Preserve the opposite healthy stream                 |
+| Authorization revoked        | Immediately stop affected capture                    |
+| Session disconnected         | Stop both streams                                    |
 
 Use structured errors and actionable messages.
 
@@ -1122,13 +1120,13 @@ Do not unnecessarily restructure the project.
 
 Existing engineering targets:
 
-| Metric | Target |
-|---|---|
-| Default video quality | 1080p / 30 FPS per stream where supported |
-| LAN latency | ≤150 ms |
-| Active CPU | ≤20% with hardware acceleration, subject to hardware capability |
-| Startup | ≤2 seconds |
-| Idle CPU | ≤1% |
+| Metric                | Target                                                          |
+| --------------------- | --------------------------------------------------------------- |
+| Default video quality | 1080p / 30 FPS per stream where supported                       |
+| LAN latency           | ≤150 ms                                                         |
+| Active CPU            | ≤20% with hardware acceleration, subject to hardware capability |
+| Startup               | ≤2 seconds                                                      |
+| Idle CPU              | ≤1%                                                             |
 
 Do not claim these targets have been achieved without measurement.
 

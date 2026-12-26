@@ -40,3 +40,7 @@ The primary permits at most five fresh negotiation attempts per code and seriali
 ## Phase 4 screen sharing
 
 Screen requests cannot start capture. The primary must select and confirm the source locally. Session teardown discards authorization. The Windows picker and capture indicator remain visible. Treat SDP as sensitive and keep it out of logs. An authorized recipient can independently copy visible information.
+
+## Phase 5 application windows
+
+Window titles and handles stay on COM 2. Only local window indices are selectable. An incoming offer cannot start capture before source confirmation or override the companion quality. The main WebView can request one encoded preview keyframe at a time. No preview is persisted. Both devices clear consent on session loss.

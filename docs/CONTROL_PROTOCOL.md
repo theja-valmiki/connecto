@@ -11,3 +11,7 @@ Configuration messages are reserved. No remote configuration is applied. Disconn
 ## Phase 4 screen sharing
 
 The main window sends lan_command control actions of type video with a session ID and pick, start, stop or viewer command. The lan-state events picked, captureError and video carry session-scoped updates. TLS video signals are ready, offer, answer, live, quality, suspend and stopped. Source generations scope authorization and offer tickets correlate answers. SDP is limited to 12,000 bytes. Frame data never travels through these events.
+
+## Phase 5 application windows
+
+WindowVideo adds the COM 2 sender direction alongside Video. Frame validation checks roles before dispatch. The video event carries outgoing, session and the source generation within signal. The main window uses lan_command video actions pick, select, start, configure, change, stop and viewer. Choices and picked are local events. The separate window_preview binary command requires a matching session, an authorized outgoing window and a viewer ticket.
