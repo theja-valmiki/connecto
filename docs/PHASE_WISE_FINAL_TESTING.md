@@ -10,20 +10,28 @@
 
 Completed means the feature or check has implementation evidence. Pending means acceptance still needs evidence or a fix. The manual results below remain blank until the tester records them.
 
-| Phase            | Completed                                                                                                     | Pending                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 · Foundation   | Tauri shell, Rust IPC, Windows build                                                                          | Clean-machine startup and runtime installation                                                                             |
-| 2 · Interface    | Role selection, preferences, console navigation                                                               | Mixed DPI, accessibility and upgrade persistence                                                                           |
-| 3 · LAN          | Authenticated pairing, pin reuse, revocation and reconnect tests                                              | Pairing dependency updates and physical network recovery                                                                   |
-| 4 · Screen       | COM 1 capture and authorized viewing                                                                          | Physical display capture, 1080p30 and latency                                                                              |
-| 5 · Return video | Selected COM 2 window and earlier loopback playback                                                           | Concurrent video in both directions on separate devices                                                                    |
-| 6 · Audio        | Playback capture and Opus transport                                                                           | Application isolation, device removal and sustained A/V sync                                                               |
-| 7 · Windows      | Detached viewer and session lifecycle handling                                                                | Lock, sleep, virtual desktops, monitor unplug and driver matrix                                                            |
-| 8 · Recording    | Session grants, MP4, SQLite catalog, recovery tests and synthetic MP4 playback                                | Real simultaneous automatic recordings, external playback, full disk and crash recovery                                    |
-| 9 · Management   | Remote samples, log batching, ACKs, rejection and saved interval verified on loopback                         | GPU and network counters, long retention, peer-specific history, memory and broader settings                               |
-| 10 · Release     | RC versioning, production mock isolation, SQLite update, dependency scan, draft-only workflow and test guides | Two unresolved RustSec advisories, physical acceptance, setup lifecycle, signing, signed updates, performance and approval |
+| Phase            | Completed                                                                                                                                 | Pending                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Foundation   | Tauri shell, Rust IPC, Windows build                                                                                                      | Clean-machine startup and runtime installation                                                                             |
+| 2 · Interface    | Role selection, preferences, console navigation                                                                                           | Mixed DPI, accessibility and upgrade persistence                                                                           |
+| 3 · LAN          | Authenticated pairing, pin reuse, revocation and reconnect tests                                                                          | Pairing dependency updates and physical network recovery                                                                   |
+| 4 · Screen       | COM 1 capture and authorized viewing                                                                                                      | Physical display capture, 1080p30 and latency                                                                              |
+| 5 · Return video | Selected COM 2 window and earlier loopback playback                                                                                       | Concurrent video in both directions on separate devices                                                                    |
+| 6 · Audio        | Playback capture and Opus transport                                                                                                       | Application isolation, device removal and sustained A/V sync                                                               |
+| 7 · Windows      | Detached viewer and session lifecycle handling                                                                                            | Lock, sleep, virtual desktops, monitor unplug and driver matrix                                                            |
+| 8 · Recording    | Session grants, MP4, SQLite catalog, recovery tests and synthetic MP4 playback                                                            | Real simultaneous automatic recordings, external playback, full disk and crash recovery                                    |
+| 9 · Management   | Remote samples, log batching, ACKs, rejection and saved interval verified on loopback                                                     | GPU and network counters, long retention, peer-specific history, memory and broader settings                               |
+| 10 · Release     | RC versioning, mock isolation, SQLite update, audit, Windows CI, EXE and MSI generation, checksums, extracted app startup and test guides | Two unresolved RustSec advisories, physical acceptance, setup lifecycle, signing, signed updates, performance and approval |
 
 See [Phase 10 evidence](PHASE_10_REPORT.md) for current installer and CI status. Earlier phase reports describe historical checkpoints.
+
+## RC validation evidence
+
+Windows 11 x64 local regression passed 72 frontend and 54 Rust tests. Both RC test profiles paired on one host with all grants off. Acknowledgments, 4.996-second sampling after approval, revocation, cleanup and playback of an earlier MP4 passed. The debug profiles exceeded native and total idle memory targets. See [test results](TEST_REPORT.md) and [performance](PERFORMANCE_REPORT.md). These results do not complete physical two-PC testing.
+
+### Release build result
+
+The [installer job](https://github.com/theja-valmiki/connecto/actions/runs/52015069391) passed on 67c809d. Both packages are unsigned. The extracted x64 app launched in 1.121 seconds to first window and closed. One idle release sample measured 0.192% CPU, 46.75 MB native and 392.28 MB full tree. The tree exceeded 150 MB. Clean installation remains pending. See the [artifact table](PHASE_10_REPORT.md#verified-installer-artifacts) for names, sizes and checksums.
 
 ## Prepare both PCs
 
@@ -73,13 +81,13 @@ The [debug measurements](PHASE_9_PERFORMANCE_REPORT.md) exceeded the 150 MB tree
 
 ## Phase 10 installation and release checks
 
-| Test                                                       | Pass condition                                                                     | Actual result               |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
-| Verify both hashes and inspect signatures                  | Manifest matches expected reviewed files. Record publisher or unsigned status.     | Pending manual verification |
-| Install EXE and MSI separately on clean Windows 11 VMs     | Launch, WebView2 availability and first-run roles work in each VM                  | Pending                     |
-| Try existing and missing WebView2, including offline setup | Installed runtime works offline. Missing runtime has an actionable recovery path.  | Pending                     |
-| Upgrade a backed-up 0.8.0 profile                          | Preferences, identity, grants policy, MP4s and SQLite metadata survive as intended | Pending                     |
-| Exit, uninstall and reinstall                              | No orphan process. Backups and retained media remain accessible.                   | Pending                     |
-| Compare both PCs on Ethernet and Wi-Fi                     | Log outage and recovery timing. A dropped peer never silently restores grants.     | Pending                     |
-| Security and release gate                                  | Resolve advisories. Verify signatures, update trust and approval before release.   | Blocked                     |
-| Endurance                                                  | Run only with separate approval and record eight-hour stability                    | Pending                     |
+| Test                                                       | Pass condition                                                                     | Actual result                                           |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Verify both hashes and inspect signatures                  | Manifest matches expected reviewed files. Record publisher or unsigned status.     | Hashes verified. Both unsigned. Recheck after transfer. |
+| Install EXE and MSI separately on clean Windows 11 VMs     | Launch, WebView2 availability and first-run roles work in each VM                  | Pending                                                 |
+| Try existing and missing WebView2, including offline setup | Installed runtime works offline. Missing runtime has an actionable recovery path.  | Pending                                                 |
+| Upgrade a backed-up 0.8.0 profile                          | Preferences, identity, grants policy, MP4s and SQLite metadata survive as intended | Pending                                                 |
+| Exit, uninstall and reinstall                              | No orphan process. Backups and retained media remain accessible.                   | Pending                                                 |
+| Compare both PCs on Ethernet and Wi-Fi                     | Log outage and recovery timing. A dropped peer never silently restores grants.     | Pending                                                 |
+| Security and release gate                                  | Resolve advisories. Verify signatures, update trust and approval before release.   | Blocked                                                 |
+| Endurance                                                  | Run only with separate approval and record eight-hour stability                    | Pending                                                 |

@@ -20,3 +20,7 @@ The session projections in production have no simulated approval methods. Native
 A pattern scan of tracked files found no matching private-key headers or common GitHub and AWS token patterns. The reviewed tracked paths contained no installer, MP4, SQLite or signing-key files. This is limited coverage. History was not rewritten. No independent penetration testing was performed.
 
 Windows Authenticode credentials and a trusted updater key and endpoint were unavailable. Leave in-app installation disabled. Verify the package source separately from SHA-256 and do not weaken Windows security controls.
+
+## Distribution checks
+
+GitHub Actions artifact digest and both installer SHA-256 checks passed. Authenticode reported NotSigned for the NSIS EXE, MSI and extracted application. No signed updater assets were issued. The installer job succeeded with draft creation skipped. No release tag was created.

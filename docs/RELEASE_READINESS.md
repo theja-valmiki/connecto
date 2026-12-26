@@ -2,7 +2,7 @@
 
 **PARTIALLY READY — ACTION REQUIRED**
 
-Internal candidate only. Keep public distribution and automatic updates disabled.
+Windows x64 EXE and MSI built. Both hashes verified. Both unsigned. The extracted application opened and closed on Windows 11. The full process tree exceeded the 150 MB target. Internal candidate only. Keep public distribution and automatic updates disabled.
 
 - Resolve the two remaining RustSec findings and revalidate pairing. See SECURITY_REPORT.md.
 - Confirm physical two-PC video, audio, authorized automatic recording, playback, revocation, network recovery and Windows lifecycle behavior.
