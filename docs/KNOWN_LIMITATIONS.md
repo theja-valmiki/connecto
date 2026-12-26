@@ -49,3 +49,7 @@ Desktop membership depends on documented COM support and window events. A lock o
 ## Phase 8 recording
 
 The earlier simulation notes describe older milestones. The 0.7.0 library reads native recording metadata. Browser H.264 and AAC availability depends on WebView2. Changes in format or interruption can create separate parts. An incomplete tail, including data still inside the codec at abrupt revocation, may be lost. A partial without a complete fragment cannot be played. Cloud directory detection covers common names and OneDrive environment paths, not every third-party sync tool. Verify the selected output folder. See [validation](PHASE_8_REPORT.md).
+
+## Phase 9
+
+Detailed telemetry requires an active console. GPU counters, complete device network rates and capture-to-display latency remain unverified or unavailable. Logs use logical UTC day buckets and a 10,000-row cap per profile. The console shows the latest 500 records. Unacknowledged history follows the primary profile across approved peers. Remote configuration currently covers only monitoring cadence. Signed updates are disabled. See [readiness](PHASE_10_READINESS.md).

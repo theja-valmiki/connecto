@@ -1331,7 +1331,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-connection",
  "dualconnect-core",
@@ -1340,6 +1340,7 @@ dependencies = [
  "dualconnect-storage",
  "dualconnect-windows-native",
  "rfd",
+ "rusqlite",
  "serde",
  "serde_json",
  "sysinfo",
@@ -1353,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-audio"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-core",
  "opus",
@@ -1366,7 +1367,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-connection"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-audio",
  "dualconnect-core",
@@ -1379,6 +1380,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "sysinfo",
  "tokio",
  "tokio-rustls",
  "zeroize",
@@ -1386,7 +1388,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-core"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
@@ -1394,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-diagnostics"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-core",
  "serde",
@@ -1402,7 +1404,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-media"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-audio",
  "dualconnect-core",
@@ -1414,7 +1416,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-recording"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "chrono",
  "fs2",
@@ -1426,7 +1428,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-screen"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-core",
  "serde",
@@ -1436,7 +1438,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-security"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dpapi-store",
  "dualconnect-core",
@@ -1450,7 +1452,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-storage"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-core",
  "serde",
@@ -1460,7 +1462,7 @@ dependencies = [
 
 [[package]]
 name = "dualconnect-windows-native"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dualconnect-core",
  "serde",

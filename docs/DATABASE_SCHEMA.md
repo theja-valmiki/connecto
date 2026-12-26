@@ -12,3 +12,7 @@ COM 2 stores recordings.sqlite in its application-local data directory. The init
 | destinations             | Explicitly approved destinations and local default                                                         |
 
 Authorization history describes recorded intervals. It does not store usable permissions. Device trust and connection credentials stay outside the recording catalog.
+
+## Phase 9 diagnostics
+
+The main window uses fixed files primary-events.sqlite and console-events.sqlite under application-local data. Each events table has a composite primary key (remote, id), UTC stamp, received time, code, acked flag and UTC day bucket. Indexes cover timestamps, pending work and rotation. Each transaction prunes expired daily buckets and the boundary day at 30 days. The newest 10,000 rows survive the size cap, so older unsent rows can expire sooner. Rotation uses logical days in a single database. List queries read 100 rows at a time. Recording metadata and files are separate.

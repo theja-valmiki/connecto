@@ -7,20 +7,16 @@ import { useAudio } from "@services/audio";
 import { useSession } from "@services/session";
 import { log } from "@services/events";
 import { useEffect, useState } from "react";
-import { Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { session } from "@services/session";
-import { events } from "@services/events";
 import { useOptions } from "@services/options";
 import { useAppStore } from "@stores/useAppStore";
-import { version } from "../../package.json";
 import { draftState } from "@services/options";
 export function Lifecycle() {
-  const [exit, ask] = useState(false),
-    [update, show] = useState(true);
+  const [exit, ask] = useState(false);
   const role = useAppStore((s) => s.role);
-  const notice = events((s) => s.banner);
   useEffect(() => {
     if (!native) return;
     let last = 0;
@@ -94,17 +90,6 @@ export function Lifecycle() {
   }, []);
   return (
     <>
-      {role && update && String(version) !== "0.7.0" && !notice && (
-        <Alert
-          sx={{ maxWidth: 330 }}
-          severity="info"
-          onClose={() => show(false)}
-          action={<Button onClick={() => show(false)}>Dismiss</Button>}
-        >
-          Simulated update · {version} to 0.4.1 · Viewer improvements{" "}
-          <Button disabled>Install unavailable</Button>
-        </Alert>
-      )}
       <Dialog open={exit} onClose={() => ask(false)}>
         <DialogTitle>Exit DualConnect?</DialogTitle>
         <DialogContent>

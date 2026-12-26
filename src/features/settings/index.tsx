@@ -172,7 +172,8 @@ export function SettingsPage({ role }: { role: Role }) {
         sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}
       >
         <Typography variant="body2" color="text.secondary">
-          DualConnect · Version {version}
+          DualConnect · Version {version} · Signed update checking unavailable. No verified update
+          feed configured.
         </Typography>
         <Button component={Link} to={home + "/diagnostics"}>
           Diagnostics

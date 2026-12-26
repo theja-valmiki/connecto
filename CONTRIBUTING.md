@@ -4,8 +4,8 @@ Thank you for your interest in contributing to DualConnect.
 
 ## Branch Strategy
 
-- `main`: Stable, verified baseline releases
-- `develop`: Active integration branch
+- `main`: Production branch for tested integrations
+- `develop`: Integration and testing branch for all work
 - `feature/*`: New feature implementation
 - `poc/*`: Technical proof-of-concept branches (required before integrating heavy media/native APIs)
 - `bugfix/*`: Targeted fixes
@@ -13,10 +13,10 @@ Thank you for your interest in contributing to DualConnect.
 
 ## Phase workflow
 
-1. After each phase, run the checks below, push the feature branch and open a pull request into `develop`. Include test results and outstanding validation.
-2. Before starting the next phase, fetch the remote branches and verify that GitHub marks the previous phase's pull request as merged. A closed pull request alone is insufficient.
-3. Verify that production (`origin/main`) includes the merged phase. If the change is still only in `develop`, wait for the production merge. Keep the next prompt and unrelated local edits intact.
-4. Create the next phase branch directly from the verified production tip using `git switch --no-track -c feature/phase-<number>-<topic> origin/main`. Begin implementation only after these checks pass.
+1. Before starting a new phase, fetch origin, verify the previous phase PR was merged into `develop` and confirm that the testing branch includes its changes. Preserve unrelated local edits.
+2. Create every work branch directly from the current `origin/develop` tip. For example, run `git switch --no-track -c feature/phase-<number>-<topic> origin/develop`.
+3. After each phase, run the checks below, push its branch and open a pull request into `develop`. Include test results and outstanding validation.
+4. Promote tested changes to production through a separate `develop` to `main` pull request when approved. Keep `develop` after merging. A production merge is independent of starting the next phase and does not authorize publishing releases.
 
 ## Local Verification Before Opening a PR
 

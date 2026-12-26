@@ -1,5 +1,7 @@
-import { audioEvent, resetAudio, type AudioEvent } from "./audio";
-import { videoEvent, type VideoEvent, resetVideo } from "./video";
+import { incoming, bindManagement, type Packet } from "./management";
+import { record } from "./events";
+import { useAudio, audioEvent, resetAudio, type AudioEvent } from "./audio";
+import { useVideo, useOutgoing, videoEvent, type VideoEvent, resetVideo } from "./video";
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -11,6 +13,8 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "heartbeat"; link: string }
+  | { type: "management"; link: string; packet: Packet }
   | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
   | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
   | { type: "approval"; peer: Peer; request: string }
@@ -24,7 +28,7 @@ const messages: Record<string, string> = {
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
   Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect 0.7.0.",
+  Version: "Both computers must use DualConnect 0.8.0.",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
   Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
@@ -38,6 +42,7 @@ const messages: Record<string, string> = {
   Attempts: "Five attempts used. Generate a new code.",
 };
 const idle = () => ({
+  lastContact: 0,
   phase: "Disconnected",
   error: "",
   peer: null as Peer | null,
@@ -49,6 +54,7 @@ const idle = () => ({
   trusted: false,
   recording: { screen: false, audio: false, window: false },
   requested: [] as Source[],
+  awaiting: [] as Source[],
   devices: [] as Candidate[],
 });
 export const useLan = create(() => ({ ...idle(), pin: null as Pin | null, local: "" }));
@@ -65,10 +71,17 @@ export async function devices() {
 }
 export function receive(e: Event) {
   switch (e.type) {
+    case "heartbeat":
+      if (e.link === session().id) set({ lastContact: Date.now() });
+      break;
+    case "management":
+      void incoming(e.link, e.packet);
+      break;
     case "recording":
       set({ recording: { screen: e.screen, audio: e.audio, window: e.window } });
       break;
     case "failed":
+      record("ConnectionFailure");
       session().disconnect();
       set({ ...idle(), error: messages[e.error] });
       break;
@@ -101,6 +114,7 @@ export function receive(e: Event) {
       set({ phase: "Waiting for COM 1 approval" });
       break;
     case "reconnecting":
+      record("Interrupted");
       session().disconnect();
       set({ ...idle(), phase: "Reconnecting" });
       break;
@@ -112,7 +126,13 @@ export function receive(e: Event) {
         id: e.id,
         started: e.started * 1000,
       });
-      set({ ...idle(), phase: "Connected", peer: e.peer, trusted: e.trusted });
+      set({
+        ...idle(),
+        phase: "Connected",
+        lastContact: Date.now(),
+        peer: e.peer,
+        trusted: e.trusted,
+      });
       break;
     case "remembered":
       set({ trusted: true });
@@ -122,13 +142,26 @@ export function receive(e: Event) {
       set({ requested: [...useLan.getState().requested, e.permission] });
       break;
     case "permission":
+      record(e.allow ? "Allowed" : "Denied");
       useSession.setState((s) => ({ allowed: { ...s.allowed, [e.permission]: e.allow } }));
-      set({ requested: useLan.getState().requested.filter((k) => k !== e.permission) });
+      set((s) => ({
+        requested: s.requested.filter((k) => k !== e.permission),
+        awaiting: s.awaiting.filter((k) => k !== e.permission),
+      }));
       break;
   }
 }
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
+  const cleanup = bindManagement();
+  const monitorMedia = (s: { authorized: boolean }, p: { authorized: boolean }) => {
+    if (s.authorized !== p.authorized) record(s.authorized ? "MediaStarted" : "MediaStopped");
+  };
+  const observers = [
+    useVideo.subscribe(monitorMedia),
+    useOutgoing.subscribe(monitorMedia),
+    useAudio.subscribe(monitorMedia),
+  ];
   const off = [
     listen<Event | VideoEvent | AudioEvent>("lan-state", ({ payload }) =>
       !("session" in payload)
@@ -142,6 +175,8 @@ export function bindLan() {
     listen<Candidate[]>("lan-devices", (e) => set({ devices: e.payload })),
   ];
   return () => {
+    cleanup();
+    observers.forEach((stop) => stop());
     resetVideo();
     resetAudio();
     for (const p of off) void p.then((fn) => fn());
@@ -169,6 +204,22 @@ export async function command(request: Command) {
       error: messages[String(e)] || "Native connection unavailable.",
       ...(opening || request.op === "browse" ? { phase: "Disconnected" } : {}),
     });
+  }
+}
+export async function requestAccess(permission: Source) {
+  const link = session().id;
+  if (!link || useLan.getState().awaiting.includes(permission)) return;
+  set((s) => ({ awaiting: [...s.awaiting, permission] }));
+  try {
+    await invoke("lan_command", {
+      request: { op: "control", action: { type: "request", permission } },
+    });
+  } catch {
+    if (session().id === link)
+      set((s) => ({
+        awaiting: s.awaiting.filter((k) => k !== permission),
+        error: "Request unavailable",
+      }));
   }
 }
 export const control = (type: string, fields: Record<string, unknown> = {}) =>
