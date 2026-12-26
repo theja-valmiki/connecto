@@ -1,7 +1,6 @@
 import { useOptions } from "./options";
 import { create } from "zustand";
 import { useSession } from "./session";
-import type { Channel } from "./contracts";
 export const profiles = {
   Performance: ["720p", 30],
   Balanced: ["1080p", 30],
@@ -30,13 +29,7 @@ export function profilePatch(profile: keyof typeof profiles) {
   const [resolution, fps] = profiles[profile];
   return { profile, resolution, fps };
 }
-export function canView(client: boolean) {
-  return useSession.getState().active[client ? "window" : "screen"];
-}
 export const zoomBy = (value: number, delta: number) => Math.min(200, Math.max(50, value + delta));
-export function unavailable(channel: Channel) {
-  useSession.getState().stop(channel);
-}
 useSession.subscribe((s, prev) => {
   if (s.phase === "connected" && !prev.started) {
     const { profile, resolution, fps, volume, viewerMode, fallback, adaptive, autoHide } =

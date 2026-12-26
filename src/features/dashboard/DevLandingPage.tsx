@@ -137,15 +137,17 @@ export function DevLandingPage({ resolvedTheme }: DevLandingPageProps) {
             >
               Ping Rust Backend
             </Button>
-            <Button
-              variant="outlined"
-              color="warning"
-              startIcon={<ErrorOutlineOutlinedIcon />}
-              disabled={isPinging}
-              onClick={() => void pingBackend("__simulate_error__")}
-            >
-              Test Error State
-            </Button>
+            {import.meta.env.DEV && (
+              <Button
+                variant="outlined"
+                color="warning"
+                startIcon={<ErrorOutlineOutlinedIcon />}
+                disabled={isPinging}
+                onClick={() => void pingBackend("__simulate_error__")}
+              >
+                Test Error State
+              </Button>
+            )}
           </Stack>
         }
       />

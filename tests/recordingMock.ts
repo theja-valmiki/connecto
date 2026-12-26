@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
-import { useSession, session } from "@services/session";
+import { useSession, session } from "./sessionMock";
 import { useOptions } from "@services/options";
 export interface Space {
   path: string;
