@@ -175,7 +175,13 @@ impl Video {
             }
         }
         let capture = self.capture.as_mut().ok_or(Failure::DeviceLost)?;
-        if self.encoder.pump(capture, self.q, self.rate)? {
+        let before = self.encoder.status().map(|(c, hw)| (c.width, c.height, hw));
+        let mut effective = self.q;
+        if self.q.adaptive && self.rate < self.q.bitrate() / 2 {
+            effective.fps = effective.fps.min(15);
+            effective.height = 720;
+        }
+        if self.encoder.pump(capture, effective, self.rate)? {
             self.last_frame = Instant::now()
         }
         if self.last_frame.elapsed() > Duration::from_secs(20) {
@@ -185,6 +191,9 @@ impl Video {
             return Err(Failure::Encoder);
         }
         let stats = self.encoder.status();
+        if stats.map(|(c, hw)| (c.width, c.height, hw)) != before {
+            self.reported = false;
+        }
         for sample in self.encoder.samples.drain(..) {
             if stop.stopped() {
                 return Ok(());

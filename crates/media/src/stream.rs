@@ -121,3 +121,10 @@ pub fn adapt(rate: u32, max: u32, estimate: u64) -> u32 {
         rate
     }
 }
+
+#[test]
+fn congestion_has_hysteresis() {
+    assert_eq!(adapt(3000000, 3000000, 2900000), 3000000);
+    assert_eq!(adapt(3000000, 3000000, 500000), 500000);
+    assert_eq!(adapt(1000000, 3000000, 4000000), 1125000);
+}
