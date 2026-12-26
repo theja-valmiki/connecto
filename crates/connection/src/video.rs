@@ -231,6 +231,11 @@ impl Plane {
         }
         notify.then_some(self.body(Signal::Stopped { source }))
     }
+    pub fn tap(&self, source: u32, sink: dualconnect_media::stream::Tap) {
+        if self.sending && self.window && self.ready() && self.source == source {
+            let _ = self.submit(Work::Record(sink));
+        }
+    }
     pub fn preview(&self, source: u32, reply: tokio::sync::oneshot::Sender<Vec<u8>>) {
         if self.sending
             && self.window

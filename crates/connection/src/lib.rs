@@ -191,3 +191,8 @@ mod integration;
 mod video;
 
 mod audio;
+
+/// Authenticated session audio signals for the local recording gate.
+pub use dualconnect_audio::protocol::Signal as AudioSignal;
+/// Authenticated session video signals for the local recording gate.
+pub use video::Signal as VideoSignal;

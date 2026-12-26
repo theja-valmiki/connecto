@@ -86,6 +86,8 @@ impl Session {
                     Some((source, report)) = audio_reports.recv() => audio.report(source, report, &self.emit),
                     Some((source, report)) = reports.recv() => outgoing_video.report(source, report, &self.emit),
                     action = self.actions.recv() => match action {
+                        Some(Action::Tap{session,source,sink}) if !primary && session==link.id => {outgoing_video.tap(source,sink);None}
+                        Some(Action::Recording{session,screen,audio,window}) if !primary && session==link.id=>Some(Body::Recording(screen,audio,window)),
                         Some(Action::Audio {session,command}) if session == audio.session => audio.command(command,&self.emit),
                         Some(Action::Grant {permission: Permission::Audio, allow:false}) if primary => audio.stop(&self.emit),
                         Some(Action::Preview { session, source, reply }) if session == link.id => {
@@ -155,6 +157,7 @@ impl Session {
                                     }
                                 }
                             }
+                            Body::Recording(screen,audio,window) if primary=>{(self.emit)(Event::Recording{screen,audio,window});None}
                             Body::Ping => Some(Body::Pong(rx)),
                             Body::Pong(seq) if unanswered.pop_front() == Some(seq) => { last = Instant::now(); None }
                             Body::Request(p) if requests.insert(p, rx).is_none() => {

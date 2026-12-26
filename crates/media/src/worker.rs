@@ -92,6 +92,7 @@ fn serve(
     if stop.stopped() || !notify(Report::Selected(source.label())) {
         return Ok(());
     }
+    let mut tap = None;
     let mut active: Option<Video> = None;
     let mut minimized = false;
     let mut checked = Instant::now();
@@ -110,7 +111,8 @@ fn serve(
             }
         }
         match rx.try_recv() {
-            Ok(Work::Select(_)) => return Err(Failure::Cancelled),
+            Ok(Work::Record(sink)) if window => tap = Some(sink),
+            Ok(Work::Record(_) | Work::Select(_)) => return Err(Failure::Cancelled),
             Ok(Work::Preview(reply)) => {
                 if let Some(v) = &mut active {
                     v.preview = Some(reply);
@@ -140,7 +142,7 @@ fn serve(
         if let Some(v) = &mut active {
             // WebView2 may close DTLS before its TLS suspend signal arrives.
             // Release this receiver's capture and encoder, retaining local consent.
-            match v.step(&source, stop, minimized, notify) {
+            match v.step(&source, stop, minimized, notify, &mut tap) {
                 Err(Failure::Interrupted | Failure::Negotiation) => {
                     let ticket = v.ticket;
                     active = None;
@@ -204,6 +206,7 @@ impl Video {
         stop: &Stop,
         minimized: bool,
         notify: &impl Fn(Report) -> bool,
+        tap: &mut Option<crate::stream::Tap>,
     ) -> Result<(), Failure> {
         if !self.rtc.poll()? {
             return Ok(());
@@ -262,6 +265,18 @@ impl Video {
                 && let Some(reply) = self.preview.take()
             {
                 reply(sample.data.clone());
+            }
+            if let Some(sink) = tap.as_mut()
+                && let Some((c, _)) = stats
+                && !sink(
+                    u64::try_from(sample.timestamp.as_micros()).unwrap_or(u64::MAX),
+                    c.width,
+                    c.height,
+                    sample.is_keyframe,
+                    &sample.data,
+                )
+            {
+                *tap = None;
             }
             self.rtc.write(sample.timestamp, sample.data)?;
             self.last_packet = Instant::now();
