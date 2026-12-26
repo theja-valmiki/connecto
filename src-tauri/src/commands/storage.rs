@@ -11,7 +11,30 @@ pub struct Space {
     total: u64,
 }
 
-fn local_path(path: &Path) -> bool {
+pub(super) fn destination(window: &WebviewWindow) -> Result<PathBuf, &'static str> {
+    let docs = window
+        .path()
+        .document_dir()
+        .map_err(|_| "Documents unavailable")?;
+    let synced = docs.components().any(|p| {
+        let part = p.as_os_str().to_string_lossy().to_lowercase();
+        ["onedrive", "dropbox", "google drive", "icloud"]
+            .iter()
+            .any(|name| part.starts_with(name))
+    }) || ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .any(|root| docs.starts_with(root));
+    if synced {
+        return window
+            .path()
+            .app_local_data_dir()
+            .map(|p| p.join("Recordings"))
+            .map_err(|_| "Select a local destination");
+    }
+    Ok(docs.join("DualConnect").join("Recordings"))
+}
+pub(super) fn local_path(path: &Path) -> bool {
     #[cfg(windows)]
     {
         use std::path::{Component, Prefix};
@@ -49,20 +72,25 @@ pub async fn recording_space(
     pick: bool,
 ) -> Result<Space, &'static str> {
     super::require_console(&window)?;
-    let docs = window
-        .path()
-        .document_dir()
-        .map_err(|_| "Documents unavailable")?;
+    let default = destination(&window)?;
     tauri::async_runtime::spawn_blocking(move || {
         if !pick && path.is_empty() {
-            return inspect(docs.join("DualConnect").join("Recordings"), &docs);
+            let root = default
+                .ancestors()
+                .find(|p| p.is_dir())
+                .ok_or("Choose a local folder")?;
+            return inspect(default.clone(), root);
         }
         let folder = if pick {
             rfd::FileDialog::new().pick_folder().ok_or("No selection")?
         } else {
             PathBuf::from(path)
         };
-        inspect(folder.clone(), &folder)
+        let result = inspect(folder.clone(), &folder)?;
+        if pick {
+            super::recording::approve(&window, &folder)?;
+        }
+        Ok(result)
     })
     .await
     .map_err(|_| "Storage unavailable")?

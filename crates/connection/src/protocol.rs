@@ -70,10 +70,9 @@ impl Frame {
             Body::Audio(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
-            Body::Recording(..) if primary => Err(Fault::Denied),
+            Body::Recording(..) | Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
             Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
-            Body::ConfigurationRequest(_) if primary => Err(Fault::Denied),
             Body::ConfigurationResponse(_, _) if !primary => Err(Fault::Denied),
             _ => Ok(()),
         }

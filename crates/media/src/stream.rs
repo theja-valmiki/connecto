@@ -72,7 +72,7 @@ pub type Tap = Box<dyn FnMut(u64, u32, u32, bool, &[u8]) -> bool + Send>;
 /// Messages accepted by the source worker.
 pub enum Work {
     /// Attach only to the selected window.
-    Record(Tap),
+    Record(Tap, Quality),
     /// Return at most one already encoded keyframe for an authorized local preview.
     Preview(Box<dyn FnOnce(Vec<u8>) + Send>),
     /// Index in the session-local choice snapshot.

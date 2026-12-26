@@ -17,3 +17,5 @@ pub(super) fn require_console(window: &tauri::WebviewWindow) -> Result<(), &'sta
     }
 }
 pub mod lan;
+
+pub mod recording;

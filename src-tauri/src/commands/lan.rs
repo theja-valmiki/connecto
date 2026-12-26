@@ -1,13 +1,15 @@
 //! Native LAN command boundary. Only the main window can start jobs.
+use super::recording::Gate;
 use dualconnect_connection::{self as lan, Action, Event, Fault};
 use dualconnect_core::DeviceRole;
 use serde::Deserialize;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager, WebviewWindow};
 use tokio::{sync::mpsc, task::JoinHandle};
 
 #[derive(Default)]
 struct Jobs {
+    capture: Option<Arc<Mutex<Gate>>>,
     restricted: u8,
     scan: Option<JoinHandle<()>>,
     task: Option<JoinHandle<()>>,
@@ -21,6 +23,11 @@ impl Jobs {
         if let Some(t) = self.task.take() {
             t.abort();
         }
+        if let Some(g) = self.capture.take()
+            && let Ok(mut state) = g.lock()
+        {
+            *state = Gate::default();
+        }
         self.tx = None;
     }
 }
@@ -28,6 +35,15 @@ impl Jobs {
 #[derive(Default)]
 pub struct Network(Mutex<Jobs>);
 impl Network {
+    pub(super) fn recording(
+        &self,
+    ) -> Result<(Arc<Mutex<Gate>>, mpsc::Sender<Action>), &'static str> {
+        let jobs = self.0.lock().map_err(|_| "Busy")?;
+        Ok((
+            jobs.capture.clone().ok_or("Disconnected")?,
+            jobs.tx.clone().ok_or("Disconnected")?,
+        ))
+    }
     #[cfg(windows)]
     pub(crate) fn restrict(&self, flag: u8, blocked: bool) -> bool {
         let Ok(mut jobs) = self.0.lock() else {
@@ -75,13 +91,26 @@ pub enum Request {
 }
 fn start(window: WebviewWindow, j: &mut Jobs, cfg: lan::Config) {
     let (tx, rx) = mpsc::channel(16);
-    j.tx = Some(tx);
+    let capture = (!cfg.primary).then(|| Arc::new(Mutex::new(Gate::default())));
+    j.capture.clone_from(&capture);
+    let observer = capture.clone();
+    j.tx = Some(tx.clone());
     j.task = Some(tokio::spawn(async move {
         let view = window.clone();
         let result = Box::pin(lan::run(cfg, rx, move |event| {
+            if let Some(shared) = &observer
+                && let Ok(mut state) = shared.lock()
+            {
+                state.observe(&event, &tx);
+            }
             let _ = view.emit_to("main", "lan-state", event);
         }))
         .await;
+        if let Some(shared) = capture
+            && let Ok(mut state) = shared.lock()
+        {
+            *state = Gate::default();
+        }
         let event = result.map_or_else(|error| Event::Failed { error }, |()| Event::Disconnected);
         let _ = window.emit_to("main", "lan-state", event);
     }));

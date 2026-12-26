@@ -233,7 +233,7 @@ impl Plane {
     }
     pub fn tap(&self, source: u32, sink: dualconnect_media::stream::Tap) {
         if self.sending && self.window && self.ready() && self.source == source {
-            let _ = self.submit(Work::Record(sink));
+            let _ = self.submit(Work::Record(sink, self.quality));
         }
     }
     pub fn preview(&self, source: u32, reply: tokio::sync::oneshot::Sender<Vec<u8>>) {
