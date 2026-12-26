@@ -6,8 +6,8 @@ on:
       - "v*.*.*"
   workflow_dispatch:
     inputs:
-      publish:
-        description: "Publish a public-facing release from main using the app version"
+      draft:
+        description: "Create an unpublished draft from main for an existing approved version tag"
         type: boolean
         default: false
 
@@ -36,24 +36,24 @@ jobs:
         id: version
         shell: pwsh
         env:
-          PUBLISH: ${{ github.ref_type == 'tag' || inputs.publish }}
+          DRAFT: ${{ github.ref_type == 'tag' || inputs.draft }}
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches.Groups[1].Value
-          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $tauri -or $version -ne $cargo) {
-            throw "Expected a matching X.Y.Z version in package.json, tauri.conf.json and Cargo.toml"
+          if ($version -cnotmatch '^\d+\.\d+\.\d+(-rc\.[1-9]\d*)?$' -or $version -ne $tauri -or $version -ne $cargo -or $version -ne (Get-Content package-lock.json -Raw | ConvertFrom-Json).version) {
+            throw "Expected matching stable or RC versions in package.json, tauri.conf.json and Cargo.toml"
           }
           $tag = "v$version"
           $commit = git rev-parse HEAD
-          if ($env:PUBLISH -eq 'true') {
+          if ($env:DRAFT -eq 'true') {
             if ($env:GITHUB_REF -cne 'refs/heads/main' -and $env:GITHUB_REF -cne "refs/tags/$tag") {
-              throw "Publish from main or the matching version tag"
+              throw "Draft from main or the matching version tag"
             }
             git merge-base --is-ancestor HEAD origin/main
             if ($LASTEXITCODE) { throw "Release commit must be on main" }
-            if ((git tag --list $tag) -and (git rev-list -1 $tag) -ne $commit) {
-              throw "This version tag already points to another commit"
+            if (!(git tag --list $tag) -or (git rev-list -1 $tag) -ne $commit) {
+              throw "An existing matching version tag must point to the reviewed commit"
             }
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
@@ -69,6 +69,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
 
       - name: Cache Cargo registry and target
         uses: actions/cache@v5
@@ -86,22 +87,17 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Run release quality gates
+        shell: pwsh
+        run: ./scripts/verify-all.ps1
+
       - name: Build Windows production installers
         run: npm run tauri build -- --target x86_64-pc-windows-msvc
 
       - name: Stage both installers and checksums
         shell: pwsh
         run: |
-          $bundle = 'target/x86_64-pc-windows-msvc/release/bundle'
-          New-Item -ItemType Directory -Path release-assets | Out-Null
-          foreach ($pattern in 'nsis/*.exe', 'msi/*.msi') {
-            $files = @(Get-ChildItem "$bundle/$pattern" -File)
-            if ($files.Count -ne 1 -or $files[0].Length -eq 0) { throw "Expected one nonempty $pattern" }
-            Copy-Item -LiteralPath $files[0].FullName -Destination "release-assets/DualConnect-Windows-x64$($files[0].Extension)"
-          }
-          Get-ChildItem release-assets -File | Get-FileHash -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
-          } | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+          ./scripts/stage-release.ps1 -Bundle 'target/x86_64-pc-windows-msvc/release/bundle' -Destination 'release-assets'
 
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
@@ -111,9 +107,9 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  publish:
-    name: Publish verified installers to GitHub Releases
-    if: github.ref_type == 'tag' || inputs.publish
+  draft:
+    name: Create a draft for manual review
+    if: github.ref_type == 'tag' || inputs.draft
     needs: build-windows-installers
     runs-on: ubuntu-latest
     permissions:
@@ -127,7 +123,7 @@ jobs:
           name: dualconnect-windows-x64-installers
           path: assets
 
-      - name: Verify checksums and publish
+      - name: Verify checksums and create draft
         working-directory: assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,8 +137,7 @@ jobs:
             echo "::error::Release $TAG already exists. Inspect the existing release before retrying."
             exit 1
           fi
-          gh release create "$TAG" --target "$COMMIT" --draft --title "DualConnect $TAG" \
+          gh release create "$TAG" --verify-tag --target "$COMMIT" --draft --title "DualConnect $TAG" \
             --notes "Windows x64. Choose the EXE for a standard installation or the MSI for managed deployment. Install the same version on both devices. These installers are unsigned." \
-            DualConnect-Windows-x64.exe DualConnect-Windows-x64.msi SHA256SUMS.txt
-          gh release edit "$TAG" --draft=false
-          echo "[Share DualConnect $TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+            DualConnect_*_x64-setup.exe DualConnect_*_x64_en-US.msi SHA256SUMS.txt RELEASE_NOTES.md INSTALLATION_GUIDE.md USER_GUIDE.md
+          echo "Draft created. Review signing and test evidence before manual publication." >> "$GITHUB_STEP_SUMMARY"

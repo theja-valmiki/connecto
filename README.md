@@ -1,34 +1,30 @@
 # DualConnect
 
-DualConnect is a lightweight Windows desktop application (built with **Tauri 2**, **React**, **TypeScript**, and a **Rust Cargo Workspace** modular monolith) designed for secure peer-to-peer LAN screen, window, and audio sharing between a Primary Windows device (**COM 1**) and a Companion Windows device (**COM 2**).
+**Windows x64 · 1.0.0-rc.1 · Internal testing only**
 
-**Windows desktop · 0.7.0**
+DualConnect connects two Windows PCs on a private LAN. COM 1 controls screen and application or system audio sharing. COM 2 views approved media, sends a selected window back and manages local recordings, diagnostics and approved settings. There is no remote input or cloud relay.
 
-Pair two Windows computers over a private LAN. COM 1 can authorize screen sharing and, separately, audio from a playback endpoint or supported process tree. COM 2 can authorize a single application window and choose whether to play received audio. With separate session grants, COM 2 can save local MP4 files. Remote input is unavailable. See the [Phase 8 report](docs/PHASE_8_REPORT.md) for validation limits.
-
-![Management console](docs/phase-2-console.png)
-
-## Technology Stack
-
-- **Desktop Framework:** Tauri 2 (`com.dualconnect.desktop` — provisional identifier)
-- **Frontend:** React 19, TypeScript (strict), Vite, Material UI, Zustand, React Router
-- **Backend:** Rust (stable MSVC `x86_64-pc-windows-msvc`), Cargo Workspace (11 workspace members), Tokio
-- **Testing & Quality:** Vitest, React Testing Library, ESLint, Prettier, `cargo fmt`, `cargo clippy`, `cargo test`
-
-## Windows downloads
-
-[Open the latest GitHub Release](https://github.com/theja-valmiki/connecto/releases/latest). Choose **DualConnect-Windows-x64.exe** for standard installation or **DualConnect-Windows-x64.msi** for managed deployment. Use the same version on both devices. Installers are unsigned. Compare the downloaded file's SHA-256 with the matching line in `SHA256SUMS.txt`.
-
-```powershell
-Get-FileHash .\DualConnect-Windows-x64.exe -Algorithm SHA256
+```text
+COM 1 primary                         COM 2 console
+Screen and playback audio  -------->  Viewer and local MP4 library
+Return viewer              <--------  Selected window
+Local approval             <------->  Authenticated management requests
 ```
 
-### Maintainers
+## First session
 
-1. Run **Actions → Release Windows Installers → Run workflow** on a feature branch or develop with publishing unchecked to test the build. The run retains both installers and checksums as an artifact.
-2. For a release, align the X.Y.Z versions in package.json, package-lock.json, Cargo.toml, Cargo.lock and src-tauri/tauri.conf.json. Merge the tested changes into main through review.
-3. Run the workflow on **main** with publishing checked, or push a matching `vX.Y.Z` tag on a main commit. Use one method per version. The workflow stages a draft, attaches both installers and checksums, then publishes. Existing releases are preserved. If publication fails, check for an incomplete draft before retrying.
-4. Share the version-specific release page from the run summary. Public repositories allow anonymous downloads. Private repositories require repository access. The latest link becomes available after the first published release.
+Use Windows 11 x64 with WebView2 and current graphics drivers. Hardware acceleration, available memory, display configuration and LAN quality affect results. Windows 10 22H2 remains unverified. This candidate is unsigned and has unresolved dependency advisories. Do not distribute it publicly.
+
+1. Verify the package checksum and install one format on each test PC. Follow the [installation guide](docs/INSTALLATION_GUIDE.md).
+2. Select COM 1 and COM 2 on first launch. Create a session on COM 1, discover it or enter its private address on COM 2, then verify the peer and approve the request.
+3. Approve each media source separately. Recording also requires consent. Confirm the local folder in Settings and keep over 2 GiB free. Closing the viewer may leave a recording active.
+4. Use Performance, Logs and Device Configuration only after permission. Diagnostic sharing can include unsent history. Disconnect to clear session grants.
+
+Ctrl+Shift+V focuses an authorized viewer. F11 toggles fullscreen and Escape leaves it. See the [operator guide](docs/USER_GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [security review](docs/SECURITY_REPORT.md).
+
+## Builds and distribution
+
+Use the release workflow with draft creation disabled to obtain an internal test artifact. [Release procedure](docs/RELEASE_GUIDE.md) covers checksums, signing and approval. No production release is approved. [Release readiness](docs/RELEASE_READINESS.md) and the [phase checklist](docs/PHASE_WISE_FINAL_TESTING.md) distinguish existing results from pending manual tests.
 
 ## Quick Start
 
@@ -59,4 +55,4 @@ npm run tauri:build
 
 ## Documentation
 
-See [Phase 2 delivery](docs/PHASE_2_REPORT.md), [validation](docs/PHASE_2_TEST_REPORT.md), [measurements](docs/PHASE_2_PERFORMANCE_REPORT.md) and the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+[Architecture](docs/ARCHITECTURE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

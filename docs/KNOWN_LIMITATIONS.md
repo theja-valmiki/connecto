@@ -1,4 +1,10 @@
-# DualConnect — Known Limitations (Phase 1)
+# DualConnect limitations
+
+## 1.0.0-rc.1
+
+This candidate is unsigned. Two pairing dependency advisories remain unresolved. Two-PC media, setup and migration, Windows 10, GPU reporting, end-to-end latency and endurance need validation. Signed updates are disabled. The original whole-application memory target was exceeded in earlier profiles. Later phases supersede historical implementation status below.
+
+## Historical Phase 1 results
 
 1. **Idle RAM Exceeds `<= 150 MB` Target With WebView2 Multi-Process Overhead:** On Windows 11 (`x86_64`), the release `dualconnect.exe` binary itself consumes `26.07–28.92 MB` working set (`5.06–5.12 MB` private), but Microsoft Edge WebView2 spawns 6 Chromium child processes bringing total idle memory to `399.32–402.49 MB` working set (`179.34–179.48 MB` private).
 2. **Windows Smart App Control Sensitivity (`os error 4551`):** Local Rust compilation and unsigned binary execution require Smart App Control (`VerifiedAndReputablePolicyState`) to allow locally compiled developer binaries (`0` / Off on the verified host). Public Windows distribution will require Authenticode code signing.

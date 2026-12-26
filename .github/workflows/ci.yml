@@ -27,10 +27,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: "npm"
@@ -42,7 +44,7 @@ jobs:
           components: rustfmt, clippy
 
       - name: Cache Cargo registry and target
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
@@ -71,13 +73,16 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Cargo workspace check
-        run: cargo check --workspace
+        run: cargo check --locked --workspace
 
       - name: Clippy lint check
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Rust unit tests
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
+
+      - name: Build production frontend
+        run: npm run build
 
       - name: Build Windows Tauri application (debug, no bundle)
         run: npm run tauri build -- --debug --no-bundle

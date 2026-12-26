@@ -66,3 +66,11 @@ Thumbs.db
 *.local
 *.suo
 *.sln
+
+# Local diagnostic and recovery data
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.m4s
+*.mp4.part
+/release-assets/
