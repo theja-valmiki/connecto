@@ -34,6 +34,7 @@ pub(super) enum Decision {
 #[serde(deny_unknown_fields)]
 pub(super) enum Body {
     Video(super::video::Signal),
+    WindowVideo(super::video::Signal),
     Ping,
     Pong(u64),
     Request(Permission),
@@ -60,6 +61,7 @@ impl Frame {
             return Err(Fault::Protocol);
         }
         match self.body {
+            Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
             Body::Request(p) if p.primary() == primary => Err(Fault::Denied),
@@ -101,6 +103,7 @@ pub enum Action {
 pub enum Event {
     Video {
         session: String,
+        outgoing: bool,
         signal: super::video::Signal,
     },
     Picked {

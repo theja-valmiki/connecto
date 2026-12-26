@@ -72,10 +72,10 @@ impl Signal {
             | Self::Stopped { source } => *source,
         }
     }
-    pub(super) fn valid(&self, primary: bool) -> bool {
+    pub(super) fn valid(&self, sending: bool) -> bool {
         self.source() != 0
             && match self {
-                Self::Ready { .. } | Self::Stopped { .. } => primary,
+                Self::Ready { .. } | Self::Stopped { .. } => sending,
                 Self::Live {
                     width,
                     height,
@@ -83,17 +83,17 @@ impl Signal {
                     rate,
                     ..
                 } => {
-                    primary && *width <= 4096 && *height <= 4096 && *fps <= 60 && *rate <= 6_000_000
+                    sending && *width <= 4096 && *height <= 4096 && *fps <= 60 && *rate <= 6_000_000
                 }
                 Self::Offer { sdp, quality, .. } => {
-                    !primary
+                    !sending
                         && quality.valid()
                         && description(sdp, "recvonly")
                         && !sdp.contains("a=candidate:")
                 }
-                Self::Quality { quality, .. } => !primary && quality.valid(),
-                Self::Answer { sdp, .. } => primary && description(sdp, "sendonly"),
-                Self::Suspend { .. } => !primary,
+                Self::Quality { quality, .. } => !sending && quality.valid(),
+                Self::Answer { sdp, .. } => sending && description(sdp, "sendonly"),
+                Self::Suspend { .. } => !sending,
             }
     }
 }
@@ -129,7 +129,8 @@ fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
 }
 pub(super) struct Plane {
     pub session: String,
-    primary: bool,
+    sending: bool,
+    window: bool,
     local: IpAddr,
     peer: IpAddr,
     source: u32,
@@ -142,14 +143,15 @@ pub(super) struct Plane {
 impl Plane {
     pub fn new(
         session: String,
-        primary: bool,
+        sending: bool,
         local: IpAddr,
         peer: IpAddr,
         sender: Sender<(u32, Report)>,
     ) -> Self {
         Self {
             session,
-            primary,
+            sending,
+            window: false,
             local,
             peer,
             source: 0,
@@ -160,6 +162,17 @@ impl Plane {
             sender,
         }
     }
+    pub fn window(mut self) -> Self {
+        self.window = true;
+        self
+    }
+    fn body(&self, signal: Signal) -> Body {
+        if self.window {
+            Body::WindowVideo(signal)
+        } else {
+            Body::Video(signal)
+        }
+    }
     fn clear(&mut self) {
         self.worker = None;
         self.ready = false;
@@ -168,6 +181,7 @@ impl Plane {
     }
     fn event(&self, signal: Signal) -> Event {
         Event::Video {
+            outgoing: self.sending,
             session: self.session.clone(),
             signal,
         }
@@ -180,11 +194,11 @@ impl Plane {
         if active {
             emit(self.event(Signal::Stopped { source }));
         }
-        notify.then_some(Body::Video(Signal::Stopped { source }))
+        notify.then_some(self.body(Signal::Stopped { source }))
     }
     pub fn command(&mut self, cmd: Command, emit: &dyn Fn(Event)) -> Result<Option<Body>> {
         match cmd {
-            Command::Pick if self.primary && self.worker.is_none() => {
+            Command::Pick if !self.window && self.sending && self.worker.is_none() => {
                 self.source = self.source.checked_add(1).ok_or(Fault::Denied)?;
                 let source = self.source;
                 let tx = self.sender.clone();
@@ -197,16 +211,16 @@ impl Plane {
                 Ok(None)
             }
             Command::Start { source }
-                if self.primary && self.source == source && self.selected && !self.ready =>
+                if self.sending && self.source == source && self.selected && !self.ready =>
             {
                 self.ready = true;
                 let s = Signal::Ready { source };
                 emit(self.event(s.clone()));
-                Ok(Some(Body::Video(s)))
+                Ok(Some(self.body(s)))
             }
-            Command::Stop if self.primary => Ok(self.stop(emit)),
+            Command::Stop if self.sending => Ok(self.stop(emit)),
             Command::Viewer { signal }
-                if !self.primary
+                if !self.sending
                     && self.ready
                     && signal.source() == self.source
                     && signal.valid(false) =>
@@ -216,13 +230,13 @@ impl Plane {
                     Signal::Suspend { .. } => self.ticket = None,
                     _ => {}
                 }
-                Ok(Some(Body::Video(signal)))
+                Ok(Some(self.body(signal)))
             }
             _ => Err(Fault::Denied),
         }
     }
     pub fn receive(&mut self, s: Signal, emit: &dyn Fn(Event)) -> Result<()> {
-        if !s.valid(!self.primary) {
+        if !s.valid(!self.sending) {
             return Err(Fault::Denied);
         }
         if let Signal::Ready { source } = s {
@@ -235,7 +249,7 @@ impl Plane {
         if !self.ready || s.source() != self.source {
             return Ok(());
         }
-        if self.primary {
+        if self.sending {
             let work = match s {
                 Signal::Offer {
                     ticket,
@@ -326,7 +340,7 @@ impl Plane {
             });
             return stop;
         }
-        Some(Body::Video(s))
+        Some(self.body(s))
     }
 }
 
