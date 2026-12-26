@@ -41,7 +41,8 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches.Groups[1].Value
-          if ($version -cnotmatch '^\d+\.\d+\.\d+(-rc\.[1-9]\d*)?$' -or $version -ne $tauri -or $version -ne $cargo -or $version -ne (Get-Content package-lock.json -Raw | ConvertFrom-Json).version) {
+          $lock = Get-Content package-lock.json -Raw | ConvertFrom-Json -AsHashtable
+          if ($version -cnotmatch '^\d+\.\d+\.\d+(-rc\.[1-9]\d*)?$' -or $version -ne $tauri -or $version -ne $cargo -or $version -ne $lock.version -or $version -ne $lock.packages[''].version) {
             throw "Expected matching stable or RC versions in package.json, tauri.conf.json and Cargo.toml"
           }
           $tag = "v$version"
