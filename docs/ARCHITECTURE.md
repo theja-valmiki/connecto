@@ -1,41 +1,38 @@
-# DualConnect — Architecture
+# DualConnect architecture
 
-## 1. Architectural Pattern: Modular Monolith
+A single Tauri 2 desktop application runs on each Windows PC. The selected role determines the available screens. Rust checks roles, window identity and session permissions before privileged operations. See the [project blueprint](PROJECT_BLUEPRINT.md) for product goals.
 
-DualConnect uses a **Modular Monolith** split into a strict React + TypeScript frontend and a Rust Cargo Workspace backend:
+## Startup and roles
 
-- **Application Integration Layer (`src-tauri`):** Owns Tauri window management, least-privilege capabilities, managed `AppState`, typed IPC commands (`commands/`), and backend events (`events/`).
-- **Domain & Platform Crates (`crates/*`):** Pure Rust libraries with zero Tauri dependency so core logic remains testable, decoupled, and reusable.
+The main WebView loads [native preferences](PREFERENCES_SCHEMA.md) before mounting a role. First launch opens onboarding. COM 1 hosts the connection and approves screen and audio sharing. COM 2 connects, shares a selected window back and manages local recordings and diagnostics. The detached viewer is a separate window with limited controls. See [Windows behavior](WINDOWS_COMPATIBILITY.md) and the [design system](DESIGN_SYSTEM.md).
 
-## 2. Cargo Workspace Dependency Graph (Acyclic)
+## Ownership
 
-| Crate                   | Package Name                 | Responsibility                                                    | Heavy Media |
-| ----------------------- | ---------------------------- | ----------------------------------------------------------------- | ----------- |
-| `crates/core`           | `dualconnect-core`           | Shared `CoreError`, `ErrorCode`, `DeviceRole`, `ModuleDescriptor` | No          |
-| `crates/diagnostics`    | `dualconnect-diagnostics`    | Non-sensitive host snapshot & module readiness inventory          | No          |
-| `crates/windows-native` | `dualconnect-windows-native` | Isolated Windows native API boundary                              | No          |
-| `crates/security`       | `dualconnect-security`       | Six-digit pairing validation, auth, DPAPI contracts               | No          |
-| `crates/storage`        | `dualconnect-storage`        | Local SQLite persistence contracts                                | No          |
-| `crates/connection`     | `dualconnect-connection`     | mDNS LAN discovery & peer session signaling contracts             | No          |
-| `crates/screen`         | `dualconnect-screen`         | WGC screen/window capture contracts (lazy)                        | Yes         |
-| `crates/audio`          | `dualconnect-audio`          | WASAPI audio capture contracts (lazy)                             | Yes         |
-| `crates/media`          | `dualconnect-media`          | D3D11 / WebRTC media transport contracts (lazy)                   | Yes         |
-| `crates/recording`      | `dualconnect-recording`      | Consent-gated local recording contracts (lazy)                    | Yes         |
+| Code                                              | Responsibility                                                                                              |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| src/features and src/components                   | Role-specific routes, source selection, confirmations and viewer controls                                   |
+| src/services and src/stores                       | Zustand state, typed Tauri requests, native events, browser media playback and recording coordination       |
+| src-tauri                                         | Window lifecycle, IPC authorization, notifications and local diagnostic storage                             |
+| crates/core, diagnostics, storage, windows-native | Shared types, host information, validated preferences and platform integration                              |
+| crates/security and connection                    | Device identity, trust, discovery, authenticated [control messages](CONTROL_PROTOCOL.md) and session grants |
+| crates/screen, media and audio                    | [Capture, encoding and WebRTC](MEDIA_PIPELINE.md) with separate source lifetimes                            |
+| crates/recording                                  | [Local MP4 lifecycle and recovery](RECORDING_ARCHITECTURE.md) and [SQLite catalog](DATABASE_SCHEMA.md)      |
 
-## 3. Startup & IPC Design Rules
+## Data flow
 
-1. **Lazy Heavy Media:** `dualconnect-screen`, `dualconnect-audio`, `dualconnect-media`, and `dualconnect-recording` remain `UninitializedLazy` during startup.
-2. **No Raw Media Over Tauri IPC:** Future video/audio frames must stream directly over WebRTC/native media pipelines, never serialized through Tauri JSON IPC.
-3. **Strict Frontend Separation:** React features (`src/features/*`) communicate exclusively through typed wrappers in `src/services/tauriService.ts` and Zustand state in `src/stores/useAppStore.ts`.
+1. A native LAN event establishes the session. Each new session starts without sharing grants. Trust does not authorize capture.
+2. The source owner chooses and confirms content. The authenticated control connection carries signaling. WebRTC transports media. A viewer can close while an authorized recording continues.
+3. COM 2 coordinates local recording. Native commands validate the source and recording token before accepting binary chunks. Recording consent remains separate from playback.
+4. [Device management](DEVICE_MANAGEMENT_ARCHITECTURE.md) has independent grants for samples, diagnostic batches and configuration. Disconnect clears grants and pending work. See [security boundaries](SECURITY_DESIGN.md).
 
-## Phase 2.2 application shell
+## Preference state and lifecycle
 
-AppContent owns the sole theme provider and resolves the existing Zustand appearance preference against useSystemTheme. AppLayout owns the persistent title bar, error boundary and notification slot. MainLayout provides ConsoleLayout with footer status. The sidebar owns navigation configuration and ConsoleLayout owns its collapsed flag. The client preview bypasses the console. OnboardingLayout and ViewerLayout provide future content slots. Diagnostic reads remain event-driven through the typed Tauri service. No additional WebView, backend service or media initialization was introduced. See [design system](DESIGN_SYSTEM.md).
+The existing Zustand store owns the current validated preferences and transient diagnostics. Flat fields project into the native schema at the persistence boundary. Components subscribe to individual fields. No second theme provider or persistent frontend database was added.
 
-## Phase 2.3 role initialization
+1. Initialization moves from idle to loading and ends in ready or error. Calls made while loading or ready do not issue another native read. React StrictMode remounts are covered by tests.
+2. The role card choice and device name draft are component-local. Continue, Save and Confirm send a proposed snapshot together with the last saved snapshot. Cancel discards local edits.
+3. The saving flag suppresses overlapping submissions. Identical changes are skipped. A failed write leaves the saved view intact and exposes a sanitized retryable notice. The native file is authoritative.
+4. Role changes advance a generation counter. Slow diagnostic and ping responses from older generations are ignored. Existing messages, inventory snapshots and in-flight flags are cleared. Theme, device name and console rail preference remain available.
+5. Error boundaries suppress exception details in production. A production view reload retries lazy imports. Storage errors never render arbitrary OS text.
 
-The [role lifecycle](ROLE_BASED_ARCHITECTURE.md) supersedes the preview routing described above. The existing storage crate now owns validated versioned JSON persistence for device preferences. The earlier SQLite contract remains a placeholder. Tauri resolves the app directory and provides narrowly scoped commands. The [Zustand store](STATE_MANAGEMENT.md) uses the native [preferences schema](PREFERENCES_SCHEMA.md) and mounts one role entry only after validation.
-
-## Phase 2 delivery · 0.2.0
-
-A single Tauri process owns the role and primary WebView. A fixed second window is created for detached playback. BroadcastChannel carries simulated display state only. Local disk and process information comes from Rust commands. See [contracts](SERVICE_CONTRACTS.md).
+Performance marks preferences-start and preferences-ready cover the initial IPC load, legacy lookup and validation. Detailed collection is limited to visible Performance views. Diagnostic synchronization has its own consent and timer.

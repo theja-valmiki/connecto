@@ -32,6 +32,6 @@ Readers and writers take an exclusive OS lock on preferences.lock. Rust creates 
 
 Malformed JSON and invalid version 1 data are copied to a unique file ending in .corrupt.json before installing safe defaults. A failed backup stops replacement. A higher numeric schemaVersion blocks loading and saving without rewriting the source. Future migrations belong in the version dispatch before version 1 deserialization. No earlier native JSON schema exists. Backups can contain original user data and should remain private.
 
-## Phase 2 delivery · 0.2.0
+## Other local state
 
-The native schema stays at version 1 for identity, appearance and onboarding. Console draft defaults use local WebView key console.options.v1. Theme and sidebar preferences apply immediately. Trust metadata, events and library entries use separate demo keys. Browser storage and native saves are independent transactions. Session consent is never persisted.
+The native schema stays at version 1 for identity, appearance and onboarding. Console draft defaults use local WebView key console.options.v1. Theme and sidebar preferences apply immediately. Windows protects the local identity and peer pin. Diagnostics and recording metadata use separate SQLite stores. See [database schema](DATABASE_SCHEMA.md). Browser storage and native saves are independent transactions. Session consent is never persisted.
