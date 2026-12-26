@@ -106,6 +106,11 @@ pub enum Event {
         outgoing: bool,
         signal: super::video::Signal,
     },
+    Choices {
+        session: String,
+        source: u32,
+        labels: Vec<String>,
+    },
     Picked {
         session: String,
         source: u32,

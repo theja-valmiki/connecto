@@ -1,9 +1,10 @@
 use super::{
     Duration, Fault, Result,
-    protocol::{Action, Body, Event, Frame},
+    protocol::{Action, Body, Event, Frame, Permission},
     read, send,
     session::{Link, Session},
     timed, trust,
+    video::Signal,
 };
 use std::collections::HashMap;
 use tokio::{
@@ -31,12 +32,11 @@ impl Session {
         let mut outgoing_video = make_plane(true);
         let mut incoming_video = make_plane(false);
         if primary {
-            incoming_video = incoming_video.window()
+            incoming_video = incoming_video.window();
         } else {
-            outgoing_video = outgoing_video.window()
+            outgoing_video = outgoing_video.window();
         }
 
-        let mut grants = HashMap::new();
         let mut requests = HashMap::new();
         let mut pending = HashMap::new();
         let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
@@ -68,65 +68,95 @@ impl Session {
             tokio::pin!(frame);
             loop {
                 let mut consumed = false;
+                #[rustfmt::skip]
                 let body = tokio::select! {
-                                                               _=heartbeat.tick()=>{
-                                                               if last.elapsed()>=Duration::from_secs(15){return Err(Fault::Timeout)}
-                                                               unanswered.push_back(tx+1);Some(Body::Ping)
-                                                               }
-                                                               Some((source,r))=reports.recv()=>outgoing_video.report(source,r,&self.emit),
-                                                action=self.actions.recv()=>match action{
-                                                Some(Action::Video{session,command}) if session==link.id=>{
-                let target=if matches!(command,super::video::Command::Viewer{..}){&mut incoming_video}else{&mut outgoing_video};
-                match target.command(command,&self.emit){
-                                                Ok(out)=>{
-                                if matches!(&out,Some(Body::Video(super::video::Signal::Ready{..}))){
-                                let p=super::protocol::Permission::Screen;
-                                requests.remove(&p);(self.emit)(Event::Permission{permission:p,allow:false});
+                    _ = heartbeat.tick() => {
+                        if last.elapsed() >= Duration::from_secs(15) { return Err(Fault::Timeout); }
+                        unanswered.push_back(tx+1);
+                        Some(Body::Ping)
+                    }
+                    Some((source, report)) = reports.recv() => outgoing_video.report(source, report, &self.emit),
+                    action = self.actions.recv() => match action {
+                        Some(Action::Video { session, command }) if session == link.id => {
+                            let target = if matches!(command, super::video::Command::Viewer { .. }) {
+                                &mut incoming_video
+                            } else {
+                                &mut outgoing_video
+                            };
+                            match target.command(command, &self.emit) {
+                                Ok(out) => {
+                                    if matches!(&out, Some(Body::Video(Signal::Ready { .. }) | Body::WindowVideo(Signal::Ready { .. }))) {
+                                        let p = if primary { Permission::Screen } else { Permission::Window };
+                                        requests.remove(&p);
+                                        (self.emit)(Event::Permission { permission: p, allow: false });
+                                    }
+                                    out
                                 }
-                                out},Err(error)=>{(self.emit)(Event::Warning{error});None}
-                                                }},
-                                                               Some(Action::Disconnect)|None=>Some(Body::Disconnect),
-                                                               Some(Action::Remember)=>{
-                                                               self.identity=trust::remember(&self.identity,&self.cfg.profile,&link.peer,link.address.to_string())?;
-                                                               link.trusted=true;(self.emit)(Event::Remembered);None
-                                                               }
-                                                               Some(Action::Grant{permission:p,allow}) if p.primary()==primary=>{
-                                                               if matches!(p,super::protocol::Permission::Screen) && !allow && let Some(stop)=outgoing_video.stop(&self.emit){Some(stop)}else{
-                                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});
-                                                               Some(Body::Grant(p,allow,requests.remove(&p)))}
-                                                               }
-                                                               Some(Action::Request{permission:p}) if p.primary()!=primary&&!pending.contains_key(&p)=>{
-                                                               pending.insert(p,tx+1);Some(Body::Request(p))
-                                                               }
-                                                               _=>{(self.emit)(Event::Warning{error:Fault::Denied});None}
-                                                               },
-                                                               next=&mut frame=>{
-                                                               consumed=true;
-                                                               let msg=next?;
-                                                               rx+=1;msg.validate(&link.id,rx,!primary)?;
-                                                               match msg.body{
-                                                Body::WindowVideo(s)=>{
-                if primary{incoming_video.receive(s,&self.emit)?;}else{outgoing_video.receive(s,&self.emit)?;}
-                None}
-                Body::Video(s)=>{
-                                let ready=matches!(s,super::video::Signal::Ready{..});
-                                if primary { outgoing_video.receive(s,&self.emit)?; }else{incoming_video.receive(s,&self.emit)?;}
-                                if ready {pending.remove(&super::protocol::Permission::Screen);}
-                                None}
-                                                               Body::Ping=>Some(Body::Pong(rx)),
-                                                               Body::Pong(seq) if unanswered.pop_front()==Some(seq)=>{last=Instant::now();None}
-                                                               Body::Request(p) if requests.insert(p,rx).is_none()=>{(self.emit)(Event::Requested{permission:p});None}
-                                                               Body::Grant(p,allow,reply)=>{
-                                                               if let Some(n)=reply&& pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}
-                                                               grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
-                                                               }
-                                                               Body::Disconnect=>break 'control,
-                                                               Body::ConfigurationRequest(_)=>Some(Body::Error),
-                                                               Body::Error=>None,
-                                                               _=>return Err(Fault::Protocol)
-                                                               }
-                                                               }
-                                                               };
+                                Err(error) => { (self.emit)(Event::Warning { error }); None }
+                            }
+                        }
+                        Some(Action::Disconnect) | None => Some(Body::Disconnect),
+                        Some(Action::Remember) => {
+                            self.identity = trust::remember(&self.identity, &self.cfg.profile, &link.peer, link.address.to_string())?;
+                            link.trusted = true;
+                            (self.emit)(Event::Remembered);
+                            None
+                        }
+                        Some(Action::Grant { permission: p, allow }) if p.primary() == primary => {
+                            if matches!(p, Permission::Screen | Permission::Window) && !allow
+                                && let Some(stop) = outgoing_video.stop(&self.emit) {
+                                Some(stop)
+                            } else {
+                                (self.emit)(Event::Permission { permission: p, allow });
+                                Some(Body::Grant(p, allow, requests.remove(&p)))
+                            }
+                        }
+                        Some(Action::Request { permission: p }) if p.primary() != primary && !pending.contains_key(&p) => {
+                            pending.insert(p, tx+1);
+                            Some(Body::Request(p))
+                        }
+                        _ => { (self.emit)(Event::Warning { error: Fault::Denied }); None }
+                    },
+                    next = &mut frame => {
+                        consumed = true;
+                        let msg = next?;
+                        rx += 1;
+                        msg.validate(&link.id, rx, !primary)?;
+                        match msg.body {
+                            Body::WindowVideo(s) | Body::Video(s) => {
+                                // Frame validation already checked the sender role against the direction.
+                                if s.valid(true) {
+                                    if matches!(s, Signal::Ready { .. }) {
+                                        pending.remove(&if primary { Permission::Window } else { Permission::Screen });
+                                    }
+                                    incoming_video.receive(s, &self.emit)?;
+                                    None
+                                } else {
+                                    match outgoing_video.receive(s, &self.emit) {
+                                        Ok(()) => None,
+                                        Err(Fault::Busy) => outgoing_video.stop(&self.emit),
+                                        Err(error) => return Err(error),
+                                    }
+                                }
+                            }
+                            Body::Ping => Some(Body::Pong(rx)),
+                            Body::Pong(seq) if unanswered.pop_front() == Some(seq) => { last = Instant::now(); None }
+                            Body::Request(p) if requests.insert(p, rx).is_none() => {
+                                (self.emit)(Event::Requested { permission: p });
+                                None
+                            }
+                            Body::Grant(p, allow, reply) => {
+                                if let Some(n) = reply && pending.remove(&p) != Some(n) { return Err(Fault::Protocol); }
+                                (self.emit)(Event::Permission { permission: p, allow });
+                                None
+                            }
+                            Body::Disconnect => break 'control,
+                            Body::ConfigurationRequest(_) => Some(Body::Error),
+                            Body::Error => None,
+                            _ => return Err(Fault::Protocol),
+                        }
+                    }
+                };
                 if let Some(body) = body {
                     let closing = matches!(body, Body::Disconnect);
                     tx += 1;

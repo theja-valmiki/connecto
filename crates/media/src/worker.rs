@@ -7,7 +7,7 @@ use crate::{
 };
 use dualconnect_screen::{
     capture::{Capture, Stop},
-    source::Source,
+    source::{Choice, Source},
 };
 use std::{
     net::IpAddr,
@@ -31,6 +31,7 @@ impl Worker {
     /// # Errors
     /// A worker thread could not be allocated.
     pub fn pick(
+        window: bool,
         local: IpAddr,
         peer: IpAddr,
         notify: impl Fn(Report) -> bool + Send + 'static,
@@ -43,7 +44,7 @@ impl Worker {
             .stack_size(4 * 1024 * 1024)
             .spawn(move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    serve(&rx, &cancel, local, peer, &notify)
+                    serve(&rx, &cancel, window, local, peer, &notify)
                 }));
                 if let Err(e) = result.unwrap_or(Err(Failure::Encoder))
                     && !cancel.stopped()
@@ -63,22 +64,53 @@ impl Worker {
 fn serve(
     rx: &Receiver<Work>,
     stop: &Stop,
+    window: bool,
     local: IpAddr,
     peer: IpAddr,
     notify: &impl Fn(Report) -> bool,
 ) -> Result<(), Failure> {
-    let source = Source::pick()
-        .map_err(|_| Failure::Unsupported)?
-        .ok_or(Failure::Cancelled)?;
+    let source = if window {
+        let choices = Choice::list();
+        if !notify(Report::Choices(choices.iter().map(Choice::label).collect())) {
+            return Ok(());
+        }
+        let Ok(Work::Select(index)) = rx.recv() else {
+            return Ok(());
+        };
+        choices
+            .into_iter()
+            .nth(index)
+            .ok_or(Failure::SourceClosed)?
+            .bind()
+            .map_err(|_| Failure::Unsupported)?
+            .ok_or(Failure::SourceClosed)?
+    } else {
+        Source::pick()
+            .map_err(|_| Failure::Unsupported)?
+            .ok_or(Failure::Cancelled)?
+    };
     if stop.stopped() || !notify(Report::Selected(source.label())) {
         return Ok(());
     }
     let mut active = None;
+    let mut minimized = false;
+    let mut checked = Instant::now();
     while !stop.stopped() {
-        if source.closed() {
-            return Err(Failure::SourceClosed);
+        if checked.elapsed() >= Duration::from_millis(200) {
+            checked = Instant::now();
+            if source.closed() {
+                return Err(Failure::SourceClosed);
+            }
+            let paused = source.minimized();
+            if paused != minimized {
+                minimized = paused;
+                if !notify(Report::Minimized(paused)) {
+                    return Ok(());
+                }
+            }
         }
         match rx.try_recv() {
+            Ok(Work::Select(_)) => return Err(Failure::Cancelled),
             Ok(Work::Suspend) => active = None,
             Ok(Work::Offer {
                 ticket,
@@ -101,7 +133,7 @@ fn serve(
             Err(TryRecvError::Empty) => {}
         }
         if let Some(v) = &mut active {
-            v.step(&source, stop, notify)?;
+            v.step(&source, stop, minimized, notify)?;
             thread::sleep(Duration::from_millis(3));
         } else {
             thread::sleep(Duration::from_millis(60));
@@ -150,9 +182,16 @@ impl Video {
         &mut self,
         source: &Source,
         stop: &Stop,
+        minimized: bool,
         notify: &impl Fn(Report) -> bool,
     ) -> Result<(), Failure> {
         if !self.rtc.poll()? {
+            return Ok(());
+        }
+        if minimized {
+            if self.capture.take().is_some() {
+                self.restart();
+            }
             return Ok(());
         }
         if self.capture.is_none() {

@@ -17,6 +17,8 @@ use tokio::sync::mpsc::Sender;
 #[allow(missing_docs, reason = "Typed IPC video commands")]
 pub enum Command {
     Pick,
+    Select { source: u32, index: usize },
+    Configure { source: u32, quality: Quality },
     Start { source: u32 },
     Stop,
     Viewer { signal: Signal },
@@ -27,6 +29,10 @@ pub enum Command {
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Versioned signaling fields")]
 pub enum Signal {
+    Minimized {
+        source: u32,
+        paused: bool,
+    },
     Ready {
         source: u32,
     },
@@ -63,7 +69,8 @@ pub enum Signal {
 impl Signal {
     fn source(&self) -> u32 {
         match self {
-            Self::Ready { source }
+            Self::Minimized { source, .. }
+            | Self::Ready { source }
             | Self::Offer { source, .. }
             | Self::Answer { source, .. }
             | Self::Quality { source, .. }
@@ -75,7 +82,7 @@ impl Signal {
     pub(super) fn valid(&self, sending: bool) -> bool {
         self.source() != 0
             && match self {
-                Self::Ready { .. } | Self::Stopped { .. } => sending,
+                Self::Minimized { .. } | Self::Ready { .. } | Self::Stopped { .. } => sending,
                 Self::Live {
                     width,
                     height,
@@ -127,6 +134,12 @@ fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
     }
     found
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Consent {
+    Idle,
+    Selected,
+    Ready,
+}
 pub(super) struct Plane {
     pub session: String,
     sending: bool,
@@ -135,8 +148,10 @@ pub(super) struct Plane {
     peer: IpAddr,
     source: u32,
     worker: Option<Worker>,
-    selected: bool,
-    ready: bool,
+    consent: Consent,
+    choices: usize,
+    quality: Quality,
+
     ticket: Option<u32>,
     sender: Sender<(u32, Report)>,
 }
@@ -156,8 +171,10 @@ impl Plane {
             peer,
             source: 0,
             worker: None,
-            selected: false,
-            ready: false,
+            consent: Consent::Idle,
+            choices: 0,
+            quality: Quality::default(),
+
             ticket: None,
             sender,
         }
@@ -173,11 +190,15 @@ impl Plane {
             Body::Video(signal)
         }
     }
+    fn ready(&self) -> bool {
+        self.consent == Consent::Ready
+    }
     fn clear(&mut self) {
         self.worker = None;
-        self.ready = false;
+        self.consent = Consent::Idle;
         self.ticket = None;
-        self.selected = false;
+
+        self.choices = 0;
     }
     fn event(&self, signal: Signal) -> Event {
         Event::Video {
@@ -188,7 +209,7 @@ impl Plane {
     }
     pub fn stop(&mut self, emit: &dyn Fn(Event)) -> Option<Body> {
         let source = self.source;
-        let notify = self.ready;
+        let notify = self.ready();
         let active = self.worker.is_some() || notify;
         self.clear();
         if active {
@@ -196,24 +217,47 @@ impl Plane {
         }
         notify.then_some(self.body(Signal::Stopped { source }))
     }
+    fn submit(&self, work: Work) -> Result<()> {
+        if self.worker.as_ref().is_some_and(|w| w.submit(work)) {
+            Ok(())
+        } else {
+            Err(Fault::Busy)
+        }
+    }
     pub fn command(&mut self, cmd: Command, emit: &dyn Fn(Event)) -> Result<Option<Body>> {
         match cmd {
-            Command::Pick if !self.window && self.sending && self.worker.is_none() => {
+            Command::Pick if self.sending && self.worker.is_none() => {
                 self.source = self.source.checked_add(1).ok_or(Fault::Denied)?;
                 let source = self.source;
                 let tx = self.sender.clone();
                 self.worker = Some(
-                    Worker::pick(self.local, self.peer, move |report| {
+                    Worker::pick(self.window, self.local, self.peer, move |report| {
                         tx.try_send((source, report)).is_ok()
                     })
                     .map_err(|_| Fault::Busy)?,
                 );
                 Ok(None)
             }
-            Command::Start { source }
-                if self.sending && self.source == source && self.selected && !self.ready =>
+            Command::Select { source, index }
+                if self.window && self.sending && self.source == source && index < self.choices =>
             {
-                self.ready = true;
+                self.submit(Work::Select(index))?;
+                self.choices = 0;
+                Ok(None)
+            }
+            Command::Configure { source, quality }
+                if self.window && self.sending && self.source == source && quality.valid() =>
+            {
+                if self.ticket.is_some() {
+                    self.submit(Work::Quality(quality))?;
+                }
+                self.quality = quality;
+                Ok(None)
+            }
+            Command::Start { source }
+                if self.sending && self.source == source && self.consent == Consent::Selected =>
+            {
+                self.consent = Consent::Ready;
                 let s = Signal::Ready { source };
                 emit(self.event(s.clone()));
                 Ok(Some(self.body(s)))
@@ -221,7 +265,7 @@ impl Plane {
             Command::Stop if self.sending => Ok(self.stop(emit)),
             Command::Viewer { signal }
                 if !self.sending
-                    && self.ready
+                    && self.ready()
                     && signal.source() == self.source
                     && signal.valid(false) =>
             {
@@ -240,13 +284,13 @@ impl Plane {
             return Err(Fault::Denied);
         }
         if let Signal::Ready { source } = s {
-            if self.ready || source <= self.source {
+            if self.ready() || source <= self.source {
                 return Err(Fault::Protocol);
             }
             self.source = source;
-            self.ready = true;
+            self.consent = Consent::Ready;
         }
-        if !self.ready || s.source() != self.source {
+        if !self.ready() || s.source() != self.source {
             return Ok(());
         }
         if self.sending {
@@ -261,7 +305,7 @@ impl Plane {
                     Work::Offer {
                         ticket,
                         sdp,
-                        quality,
+                        quality: if self.window { self.quality } else { quality },
                     }
                 }
                 Signal::Suspend { .. } => {
@@ -269,7 +313,8 @@ impl Plane {
                     emit(self.event(s));
                     Work::Suspend
                 }
-                Signal::Quality { quality, .. } => Work::Quality(quality),
+                Signal::Quality { quality, .. } if !self.window => Work::Quality(quality),
+                Signal::Quality { .. } => return Ok(()),
                 _ => return Err(Fault::Denied),
             };
             if !self.worker.as_ref().is_some_and(|w| w.submit(work)) {
@@ -299,8 +344,25 @@ impl Plane {
         }
         let session = self.session.clone();
         let s = match r {
+            Report::Choices(labels) => {
+                self.choices = labels.len();
+                emit(Event::Choices {
+                    session,
+                    source,
+                    labels,
+                });
+                return None;
+            }
+            Report::Minimized(paused) => {
+                let signal = Signal::Minimized { source, paused };
+                emit(self.event(signal.clone()));
+                if !self.ready() {
+                    return None;
+                }
+                signal
+            }
             Report::Selected(name) => {
-                self.selected = true;
+                self.consent = Consent::Selected;
                 emit(Event::Picked {
                     session,
                     source,
@@ -378,5 +440,5 @@ fn viewer_cannot_pick_or_replay_authorization() {
             .is_ok()
     );
     assert!(plane.receive(Signal::Ready { source: 1 }, &|_| {}).is_err());
-    assert!(!plane.ready);
+    assert!(!plane.ready());
 }
