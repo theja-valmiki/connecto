@@ -189,3 +189,5 @@ pub use session::{Config, run};
 mod integration;
 
 mod video;
+
+mod audio;

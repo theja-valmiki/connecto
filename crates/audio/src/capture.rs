@@ -20,8 +20,8 @@ pub fn clock() -> Duration {
     let (mut ticks, mut hz) = (0, 0);
     // SAFETY: both output pointers refer to live local integers.
     unsafe {
-        if QueryPerformanceFrequency(&mut hz).is_err()
-            || QueryPerformanceCounter(&mut ticks).is_err()
+        if QueryPerformanceFrequency(&raw mut hz).is_err()
+            || QueryPerformanceCounter(&raw mut ticks).is_err()
             || hz <= 0
         {
             return Duration::ZERO;
@@ -123,8 +123,8 @@ impl Catalog {
         Ok((
             catalog,
             Sources {
-                labels,
                 build,
+                labels,
                 endpoints,
             },
         ))
@@ -267,8 +267,8 @@ impl Stream<'_> {
                     Duration::from_nanos(info.timestamp.saturating_mul(100))
                 };
             }
-            for bytes in self.input[..frames as usize * 8].chunks_exact(4) {
-                let f = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            for bytes in self.input[..frames as usize * 8].as_chunks::<4>().0 {
+                let f = f32::from_le_bytes(*bytes);
                 if self.queue.len() == SAMPLES * 3 {
                     self.queue.drain(..SAMPLES);
                     self.time += FRAME;
@@ -313,4 +313,28 @@ impl Stream<'_> {
         packet.truncate(len);
         Ok(Some((stamp, packet)))
     }
+}
+
+#[test]
+fn silent_opus_packet_decodes_to_twenty_ms() -> Result<(), Error> {
+    let mut encoder = opus::Encoder::new(48_000, opus::Channels::Stereo, opus::Application::Audio)
+        .map_err(|_| Error::Encoder)?;
+    let mut decoder =
+        opus::Decoder::new(48_000, opus::Channels::Stereo).map_err(|_| Error::Encoder)?;
+    for profile in [Profile::High, Profile::Balanced, Profile::Performance] {
+        encoder
+            .set_bitrate(opus::Bitrate::Bits(profile.rate().cast_signed()))
+            .map_err(|_| Error::Encoder)?;
+        let mut bytes = [0; 1275];
+        let len = encoder
+            .encode_float(&[0.; SAMPLES], &mut bytes)
+            .map_err(|_| Error::Encoder)?;
+        assert_eq!(
+            decoder
+                .decode_float(&bytes[..len], &mut [0.; SAMPLES], false)
+                .map_err(|_| Error::Encoder)?,
+            960
+        );
+    }
+    Ok(())
 }

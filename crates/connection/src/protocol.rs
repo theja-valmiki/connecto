@@ -33,6 +33,7 @@ pub(super) enum Decision {
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub(super) enum Body {
+    Audio(dualconnect_audio::protocol::Signal),
     Video(super::video::Signal),
     WindowVideo(super::video::Signal),
     Ping,
@@ -61,6 +62,7 @@ impl Frame {
             return Err(Fault::Protocol);
         }
         match self.body {
+            Body::Audio(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::WindowVideo(ref s) if !s.valid(!primary) => Err(Fault::Denied),
             Body::Video(ref s) if !s.valid(primary) => Err(Fault::Denied),
             Body::Grant(p, _, _) if p.primary() != primary => Err(Fault::Denied),
@@ -76,6 +78,10 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    Audio {
+        session: String,
+        command: dualconnect_audio::protocol::Command,
+    },
     #[serde(skip)]
     Preview {
         session: String,
@@ -107,6 +113,19 @@ pub enum Action {
 #[serde(tag = "type", rename_all = "camelCase")]
 #[allow(missing_docs, reason = "State transition events")]
 pub enum Event {
+    Audio {
+        session: String,
+        signal: dualconnect_audio::protocol::Signal,
+    },
+    AudioError {
+        session: String,
+        error: dualconnect_audio::Error,
+    },
+    AudioSources {
+        session: String,
+        source: u32,
+        sources: dualconnect_audio::Sources,
+    },
     Video {
         session: String,
         outgoing: bool,
