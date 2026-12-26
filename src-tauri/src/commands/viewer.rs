@@ -39,6 +39,7 @@ pub fn close_viewer(app: AppHandle) {
 /// Query only the calling window on its UI apartment. None means Task View only.
 #[tauri::command]
 #[allow(clippy::needless_pass_by_value, unsafe_code)]
+#[must_use]
 pub fn current_desktop(window: WebviewWindow) -> Option<bool> {
     #[cfg(windows)]
     {
@@ -54,7 +55,7 @@ pub fn current_desktop(window: WebviewWindow) -> Option<bool> {
             desktops
                 .IsWindowOnCurrentVirtualDesktop(hwnd)
                 .ok()
-                .map(|value| value.as_bool())
+                .map(windows::core::BOOL::as_bool)
         }
     }
     #[cfg(not(windows))]

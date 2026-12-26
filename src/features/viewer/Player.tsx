@@ -33,7 +33,8 @@ export default function Player({
     m = useMedia();
   useEffect(() => viewerBridge(client), [client]);
   const indicators = viewIndicators(),
-    full=desktop(s=>s.full), { screens, current, primary, error: issue, viewer } = desktop();
+    full = desktop((s) => s.full),
+    { screens, current, primary, error: issue, viewer } = desktop();
 
   const [paused, pause] = useState(false),
     [zoom, setZoom] = useState(0),

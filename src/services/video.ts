@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { desktop } from "./windows";
 import { useAudio, audioCommand } from "./audio";
 import { alignPlayout } from "./audio";
@@ -298,6 +299,8 @@ export function viewerBridge(client = false) {
           if (a.authorized !== b.authorized) indicators();
         }),
       ];
+  const closed =
+    !detached && "__TAURI_INTERNALS__" in window ? listen("viewer-closed", release) : null;
   channel.onmessage = ({ data }) => {
     if (detached) {
       if (data.kind === "indicators")
@@ -336,6 +339,7 @@ export function viewerBridge(client = false) {
     }
     unsubs.forEach((off) => off());
     desktop.setState({ viewer: false });
+    void closed?.then((fn) => fn());
     channel.close();
     bus = undefined;
     release();
