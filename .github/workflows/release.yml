@@ -41,7 +41,23 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches.Groups[1].Value
-          if ($version -notmatch '^\d+\.\d+\.\d+
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $tauri -or $version -ne $cargo) {
+            throw "Expected a matching X.Y.Z version in package.json, tauri.conf.json and Cargo.toml"
+          }
+          $tag = "v$version"
+          $commit = git rev-parse HEAD
+          if ($env:PUBLISH -eq 'true') {
+            if ($env:GITHUB_REF -cne 'refs/heads/main' -and $env:GITHUB_REF -cne "refs/tags/$tag") {
+              throw "Publish from main or the matching version tag"
+            }
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE) { throw "Release commit must be on main" }
+            if ((git tag --list $tag) -and (git rev-list -1 $tag) -ne $commit) {
+              throw "This version tag already points to another commit"
+            }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
 
       - name: Setup Node.js LTS
         uses: actions/setup-node@v5
