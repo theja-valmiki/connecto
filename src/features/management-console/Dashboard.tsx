@@ -1,3 +1,4 @@
+import { AudioPlayback } from "@components/AudioControls";
 import { useVideo, useOutgoing } from "@services/video";
 import { useMedia, quality } from "@services/media";
 import { Button, Stack, Box, Typography } from "@mui/material";
@@ -41,6 +42,7 @@ export function Dashboard() {
               {connected && <Duration since={s.started} />}
             </Stack>
             <Preview />
+            <AudioPlayback />
             <Typography variant="body2">
               {video.status} · {video.stats || video.effective}
             </Typography>

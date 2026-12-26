@@ -44,7 +44,7 @@ export function Lifecycle() {
   }, []);
   return (
     <>
-      {role && update && String(version) !== "0.4.1" && !notice && (
+      {role && update && String(version) !== "0.5.0" && !notice && (
         <Alert
           sx={{ maxWidth: 330 }}
           severity="info"

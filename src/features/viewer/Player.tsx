@@ -1,3 +1,4 @@
+import { AudioPlayback, AudioStop } from "@components/AudioControls";
 import { viewerBridge, useVideo, useOutgoing, callVideo } from "@services/video";
 import { VideoSurface } from "@components/VideoSurface";
 
@@ -91,6 +92,7 @@ export default function Player({
               {client ? "COM 2 · Shared application window" : "COM 1 · Shared screen"} · View only ·{" "}
               {paused ? "Paused" : video.status} · {video.stats}
             </Typography>
+            {!detached && (client ? <AudioStop /> : <AudioPlayback compact />)}
             {!detached && outgoing.authorized && (
               <Button color="error" onClick={() => callVideo({ kind: "stop" })}>
                 Stop sharing · {outgoing.name}
