@@ -19,3 +19,7 @@ WindowVideo adds the COM 2 sender direction alongside Video. Frame validation ch
 ## Phase 6 audio
 
 The main window sends session-bound audio actions list, start, stop and viewer through lan_command. The local audioSources event contains build and source labels. Peer Audio messages carry only source generation, scope category, offer ticket, SDP, profile and lifecycle as appropriate. The lan-state audio and audioError events update the UI. No endpoint identifier or application name travels to the companion.
+
+## Phase 8 recording
+
+The authenticated session carries record and recordAudio grants from COM 1 and a windowRecord grant from COM 2. The COM 2 Recording status reports screen, included audio and window activity to COM 1. Status conveys no rights. Local tap requests never deserialize from the network. Both endpoints must use the same app version.

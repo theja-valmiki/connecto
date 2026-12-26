@@ -82,24 +82,24 @@ Resolve essential prerequisites before implementing actual recording.
 
 Preserve the existing stack.
 
-| Layer | Technology |
-|---|---|
-| Desktop framework | Tauri 2 |
-| Frontend | React + TypeScript |
-| UI | Material UI |
-| State management | Zustand |
-| Native backend | Rust |
-| Async runtime | Tokio |
-| Windows APIs | windows-rs |
-| Video codec | H.264 |
-| Recording audio codec | AAC |
-| Recording container | MP4 |
-| Media transport | Existing WebRTC implementation |
-| Media processing | Windows Media Foundation or compatible maintained implementation |
-| Recording metadata | SQLite |
-| Session metadata | JSON |
-| Storage | COM 2 local filesystem |
-| Diagnostics | Existing tracing infrastructure |
+| Layer                 | Technology                                                       |
+| --------------------- | ---------------------------------------------------------------- |
+| Desktop framework     | Tauri 2                                                          |
+| Frontend              | React + TypeScript                                               |
+| UI                    | Material UI                                                      |
+| State management      | Zustand                                                          |
+| Native backend        | Rust                                                             |
+| Async runtime         | Tokio                                                            |
+| Windows APIs          | windows-rs                                                       |
+| Video codec           | H.264                                                            |
+| Recording audio codec | AAC                                                              |
+| Recording container   | MP4                                                              |
+| Media transport       | Existing WebRTC implementation                                   |
+| Media processing      | Windows Media Foundation or compatible maintained implementation |
+| Recording metadata    | SQLite                                                           |
+| Session metadata      | JSON                                                             |
+| Storage               | COM 2 local filesystem                                           |
+| Diagnostics           | Existing tracing infrastructure                                  |
 
 Evaluate maintained libraries for MP4 multiplexing, fragmented MP4, audio transcoding and recovery.
 
@@ -109,20 +109,20 @@ Do not introduce cloud storage, external recording servers or unnecessary Node.j
 
 ## 5. Phase 8 development roadmap
 
-| Step | Feature |
-|---|---|
-| 8.1 | Native recording foundation |
-| 8.2 | Recording authorization |
-| 8.3 | Automatic recording coordinator |
-| 8.4 | COM 1 incoming video and audio recording |
-| 8.5 | COM 2 outgoing window recording |
-| 8.6 | MP4 multiplexing and finalization |
-| 8.7 | Session storage and SQLite metadata |
-| 8.8 | Storage management and disk protection |
-| 8.9 | Recording interruption and crash recovery |
-| 8.10 | Recording library and playback |
-| 8.11 | UI integration and resource cleanup |
-| 8.12 | Functional validation and closure |
+| Step | Feature                                   |
+| ---- | ----------------------------------------- |
+| 8.1  | Native recording foundation               |
+| 8.2  | Recording authorization                   |
+| 8.3  | Automatic recording coordinator           |
+| 8.4  | COM 1 incoming video and audio recording  |
+| 8.5  | COM 2 outgoing window recording           |
+| 8.6  | MP4 multiplexing and finalization         |
+| 8.7  | Session storage and SQLite metadata       |
+| 8.8  | Storage management and disk protection    |
+| 8.9  | Recording interruption and crash recovery |
+| 8.10 | Recording library and playback            |
+| 8.11 | UI integration and resource cleanup       |
+| 8.12 | Functional validation and closure         |
 
 Implement all steps sequentially.
 
@@ -427,22 +427,22 @@ Do not add COM 2 audio or microphone capture.
 
 ## 14. Default recording configuration
 
-| Setting | Default |
-|---|---|
-| Container | MP4 |
-| Video codec | H.264 |
-| Audio codec | AAC |
-| Audio sample rate | 48 kHz where supported |
-| Audio bitrate | 128 kbps initial target |
-| Video resolution | Effective stream resolution |
-| Frame rate | Effective stream frame rate |
-| Quality profile | Balanced |
-| Recording mode | Automatic after authorization |
-| Segmentation | Per session |
-| Recording location | COM 2 |
-| Retention | Until manually deleted |
-| Playback | External Windows media player |
-| Minimum free disk space | 2 GB |
+| Setting                 | Default                       |
+| ----------------------- | ----------------------------- |
+| Container               | MP4                           |
+| Video codec             | H.264                         |
+| Audio codec             | AAC                           |
+| Audio sample rate       | 48 kHz where supported        |
+| Audio bitrate           | 128 kbps initial target       |
+| Video resolution        | Effective stream resolution   |
+| Frame rate              | Effective stream frame rate   |
+| Quality profile         | Balanced                      |
+| Recording mode          | Automatic after authorization |
+| Segmentation            | Per session                   |
+| Recording location      | COM 2                         |
+| Retention               | Until manually deleted        |
+| Playback                | External Windows media player |
+| Minimum free disk space | 2 GB                          |
 
 Do not unnecessarily upscale or re-encode incoming video.
 
@@ -746,10 +746,10 @@ Calculate estimated recording time using available storage and actual or configu
 Example:
 
 | Recording configuration | Approximate size per hour |
-|---|---:|
-| One video at 3 Mbps | 1.35 GB |
-| Audio at 128 kbps | 57.6 MB |
-| Two videos plus audio | 2.76 GB |
+| ----------------------- | ------------------------: |
+| One video at 3 Mbps     |                   1.35 GB |
+| Audio at 128 kbps       |                   57.6 MB |
+| Two videos plus audio   |                   2.76 GB |
 
 These are approximate decimal storage estimates excluding container overhead, temporary files and bitrate variation.
 
@@ -759,19 +759,19 @@ Do not display estimates as guaranteed final file sizes.
 
 Recording must remain independent from viewer playback.
 
-| Action | Expected behavior |
-|---|---|
-| Pause COM 2 viewer | Authorized recording continues |
-| Mute COM 2 playback | Authorized audio recording continues |
-| Close COM 2 viewer | Authorized recording continues |
-| Minimize COM 2 | Authorized recording continues |
+| Action                      | Expected behavior                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| Pause COM 2 viewer          | Authorized recording continues                                                    |
+| Mute COM 2 playback         | Authorized audio recording continues                                              |
+| Close COM 2 viewer          | Authorized recording continues                                                    |
+| Minimize COM 2              | Authorized recording continues                                                    |
 | Close COM 1 incoming viewer | Authorized COM 2 recording continues where its outgoing stream remains authorized |
-| Stop COM 1 screen sharing | Stop recording COM 1 video |
-| Stop COM 1 audio sharing | Stop recording COM 1 audio |
-| Stop COM 2 window sharing | Stop recording COM 2 window |
-| Revoke recording permission | Stop affected recording |
-| Disconnect | Finalize active recordings |
-| Exit application | Finalize active recordings |
+| Stop COM 1 screen sharing   | Stop recording COM 1 video                                                        |
+| Stop COM 1 audio sharing    | Stop recording COM 1 audio                                                        |
+| Stop COM 2 window sharing   | Stop recording COM 2 window                                                       |
+| Revoke recording permission | Stop affected recording                                                           |
+| Disconnect                  | Finalize active recordings                                                        |
+| Exit application            | Finalize active recordings                                                        |
 
 Requirements:
 
@@ -1385,26 +1385,26 @@ Do not claim recordings are encrypted at rest unless encryption is actually impl
 
 ## 41. Error handling
 
-| Error | Expected behavior |
-|---|---|
-| Recording authorization denied | Do not initialize recording |
-| Recording source unavailable | Wait for authorized stream or stop affected recording |
-| Storage directory invalid | Request valid directory |
-| Storage permission denied | Display actionable error |
-| Insufficient disk space | Prevent recording or finalize safely |
-| Storage disconnected | Stop affected recording and preserve recoverable data |
-| MP4 initialization failed | Release recording resources |
-| Video format incompatible | Use supported recording conversion or report error |
-| Audio conversion failed | Preserve valid video recording where possible |
-| Recording queue overloaded | Preserve valid segments and report interruption |
-| Recording finalization failed | Preserve recovery segments |
-| Database operation failed | Preserve media files and report metadata error |
-| Network interrupted | Preserve completed segments |
-| Recording authorization revoked | Immediately stop affected recording |
-| Application crashed | Attempt recovery on next COM 2 launch |
-| Recording file missing | Mark file unavailable |
-| Export failed | Preserve original recording |
-| Deletion failed | Preserve accurate metadata |
+| Error                           | Expected behavior                                     |
+| ------------------------------- | ----------------------------------------------------- |
+| Recording authorization denied  | Do not initialize recording                           |
+| Recording source unavailable    | Wait for authorized stream or stop affected recording |
+| Storage directory invalid       | Request valid directory                               |
+| Storage permission denied       | Display actionable error                              |
+| Insufficient disk space         | Prevent recording or finalize safely                  |
+| Storage disconnected            | Stop affected recording and preserve recoverable data |
+| MP4 initialization failed       | Release recording resources                           |
+| Video format incompatible       | Use supported recording conversion or report error    |
+| Audio conversion failed         | Preserve valid video recording where possible         |
+| Recording queue overloaded      | Preserve valid segments and report interruption       |
+| Recording finalization failed   | Preserve recovery segments                            |
+| Database operation failed       | Preserve media files and report metadata error        |
+| Network interrupted             | Preserve completed segments                           |
+| Recording authorization revoked | Immediately stop affected recording                   |
+| Application crashed             | Attempt recovery on next COM 2 launch                 |
+| Recording file missing          | Mark file unavailable                                 |
+| Export failed                   | Preserve original recording                           |
+| Deletion failed                 | Preserve accurate metadata                            |
 
 Use structured errors and actionable messages.
 

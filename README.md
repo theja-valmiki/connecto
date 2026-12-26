@@ -2,9 +2,9 @@
 
 DualConnect is a lightweight Windows desktop application (built with **Tauri 2**, **React**, **TypeScript**, and a **Rust Cargo Workspace** modular monolith) designed for secure peer-to-peer LAN screen, window, and audio sharing between a Primary Windows device (**COM 1**) and a Companion Windows device (**COM 2**).
 
-**Windows desktop · 0.5.0**
+**Windows desktop · 0.7.0**
 
-Pair two Windows computers over a private LAN. COM 1 can authorize screen sharing and, separately, audio from a playback endpoint or supported process tree. COM 2 can authorize a single application window and choose whether to play received audio. Recording and remote input are unavailable. See the [Phase 6 report](docs/PHASE_6_REPORT.md) for validation limits.
+Pair two Windows computers over a private LAN. COM 1 can authorize screen sharing and, separately, audio from a playback endpoint or supported process tree. COM 2 can authorize a single application window and choose whether to play received audio. With separate session grants, COM 2 can save local MP4 files. Remote input is unavailable. See the [Phase 8 report](docs/PHASE_8_REPORT.md) for validation limits.
 
 ![Management console](docs/phase-2-console.png)
 
