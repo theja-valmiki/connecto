@@ -55,4 +55,6 @@ npm run tauri:build
 
 ## Documentation
 
+[Browse all guides, test evidence and release procedures](docs/README.md)
+
 [Architecture](docs/ARCHITECTURE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

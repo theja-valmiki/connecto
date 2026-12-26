@@ -1,6 +1,6 @@
-# DualConnect | Phase 1–7 progress and test results
+# DualConnect | Historical test evidence
 
-> Historical snapshot of 0.6.0. See [Phase 1–10 final testing](PHASE_WISE_FINAL_TESTING.md) for current implementation status and outstanding checks.
+> The original Phase 1–7 review below describes 0.6.0. See [Phase 1–10 final testing](PHASE_WISE_FINAL_TESTING.md) for current implementation status and outstanding checks.
 
 **26 December 2026 · Windows x64 · Version 0.6.0 · Commit [6914179](https://github.com/theja-valmiki/connecto/commit/6914179)**
 
@@ -12,17 +12,17 @@ DualConnect now supports local device approval, encrypted LAN sessions, video sh
 
 Counts are checkpoints for the whole suite at each milestone. Tests carry forward between phases, so adding the rows would count the same tests repeatedly. The links open the original reports.
 
-| Phase                  | Version | Delivered                                    | Frontend | Rust |
-| ---------------------- | ------- | -------------------------------------------- | -------: | ---: |
-| [1](PHASE_1_REPORT.md) | 0.0.1   | Desktop foundation                           |        6 |  16* |
-| [2](PHASE_2_REPORT.md) | 0.2.0   | Role-based interface and simulated workflows |       44 |   25 |
-| [3](PHASE_3_REPORT.md) | 0.3.0   | Authenticated LAN control                    |       47 |   34 |
-| [4](PHASE_4_REPORT.md) | 0.4.0   | COM 1 screen to COM 2                        |       48 |   39 |
-| [5](PHASE_5_REPORT.md) | 0.4.1   | COM 2 application window to COM 1            |       52 |   41 |
-| [6](PHASE_6_REPORT.md) | 0.5.0   | COM 1 audio to COM 2                         |       56 |   45 |
-| [7](PHASE_7_REPORT.md) | 0.6.0   | Windows viewer and session lifecycle         |       62 |   46 |
+| Phase                                                                                                               | Version | Delivered                                    | Frontend | Rust |
+| ------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------- | -------: | ---: |
+| [1](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_1_REPORT.md) | 0.0.1   | Desktop foundation                           |        6 |  16* |
+| [2](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_REPORT.md) | 0.2.0   | Role-based interface and simulated workflows |       44 |   25 |
+| [3](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_3_REPORT.md) | 0.3.0   | Authenticated LAN control                    |       47 |   34 |
+| [4](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_4_REPORT.md) | 0.4.0   | COM 1 screen to COM 2                        |       48 |   39 |
+| [5](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_5_REPORT.md) | 0.4.1   | COM 2 application window to COM 1            |       52 |   41 |
+| [6](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_6_REPORT.md) | 0.5.0   | COM 1 audio to COM 2                         |       56 |   45 |
+| [7](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_7_REPORT.md) | 0.6.0   | Windows viewer and session lifecycle         |       62 |   46 |
 
-\* The original Phase 1 summary lists 15 Rust passes. [Phase 2.1](PHASE_2_1_REPORT.md) counted 16 in the original breakdown and confirmed 16 on rerun.
+\* The original Phase 1 summary lists 15 Rust passes. [Phase 2.1](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_1_REPORT.md) counted 16 in the original breakdown and confirmed 16 on rerun.
 
 ## What the phase tests established
 
@@ -32,9 +32,9 @@ The Tauri desktop shell connects React and TypeScript to the Rust workspace. The
 
 ### 2. Interface and device roles
 
-- [2.1](PHASE_2_1_REPORT.md) established the Windows baseline. [2.2](PHASE_2_2_REPORT.md) introduced the design system and shell. [2.3](PHASE_2_3_REPORT.md) added explicit role selection and saved preferences.
+- [2.1](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_1_REPORT.md) established the Windows baseline. [2.2](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_2_REPORT.md) introduced the design system and shell. [2.3](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_3_REPORT.md) added explicit role selection and saved preferences.
 - Steps 2.4–2.7 added client controls, console dashboards, simulated pairing and the viewer. Steps 2.8–2.12 added the recording library model, diagnostics, settings, guarded exit and validation.
-- [UI tests](PHASE_2_TEST_REPORT.md) exercised both roles. The [performance baseline](PHASE_2_PERFORMANCE_REPORT.md) exceeded the 150 MB process-tree target. Those measurements describe 0.2.0. Current memory usage needs a new measurement.
+- [UI tests](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_TEST_REPORT.md) exercised both roles. The [performance baseline](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_2_PERFORMANCE_REPORT.md) exceeded the 150 MB process-tree target. Those measurements describe 0.2.0. Current memory usage needs a new measurement.
 
 ### 3. LAN authentication and permissions
 
@@ -88,7 +88,7 @@ The recording and recovery tests check modeled behavior. They do not establish t
 
 The earlier [branch CI run](https://github.com/theja-valmiki/connecto/actions/runs/51933064315) and [PR CI run](https://github.com/theja-valmiki/connecto/actions/runs/51933073824) passed on this commit, including the Windows debug build. Neither run published an installer.
 
-## Acceptance checklist
+## Phase 7 acceptance checklist
 
 | Priority | Test to run                                                                 | Pass condition                                                                             |
 | -------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -98,4 +98,14 @@ The earlier [branch CI run](https://github.com/theja-valmiki/connecto/actions/ru
 | 4        | Switch desktops, change DPI and unplug the selected monitor                 | Viewer stays accessible and returns to a valid display                                     |
 | 5        | Measure startup, resource use, A/V drift and repeated viewer closure        | Record results for both roles and check for growing resource use or orphan windows         |
 
-See [Phase 8 readiness](PHASE_8_READINESS.md) for the handoff. Phase 8 implementation is outside this report.
+See [Phase 8 readiness](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_8_READINESS.md) for the handoff. The later milestones are summarized below.
+
+## Later milestones
+
+| Phase                                                                                                               | Version    | Frontend | Rust | Evidence                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------- | ---------- | -------: | ---: | -------------------------------------------------------------------------------------------------------- |
+| [8](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_8_REPORT.md) | 0.7.0      |       67 |   50 | Separate recording grants, local MP4 files, SQLite catalog, recovery tests and synthetic window playback |
+| [9](https://github.com/theja-valmiki/connecto/blob/8ce7ee9190872e27a42d1403936409508ea68b9c/docs/PHASE_9_REPORT.md) | 0.8.0      |       70 |   54 | Two local roles, telemetry, log acknowledgments and approved configuration persistence                   |
+| [10](PHASE_10_REPORT.md)                                                                                            | 1.0.0-rc.1 |       72 |   54 | [Windows installer checks and smoke test](TEST_REPORT.md)                                                |
+
+For the full baseline, [open the documentation snapshot](https://github.com/theja-valmiki/connecto/tree/8ce7ee9190872e27a42d1403936409508ea68b9c/docs). It contains original reports, screenshots, readiness handoffs and superseded implementation plans. Use the [current checklist](PHASE_WISE_FINAL_TESTING.md) for new tests.
