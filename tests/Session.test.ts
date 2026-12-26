@@ -1,5 +1,5 @@
 import { beforeEach, it, expect, vi } from "vitest";
-import { session, recording } from "@services/session";
+import { session, recording } from "./sessionMock";
 beforeEach(() => session().disconnect());
 function pair() {
   session().create();

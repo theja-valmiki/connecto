@@ -1,15 +1,14 @@
-$ErrorActionPreference = "Stop"
-
-Write-Host "=== Frontend Checks ==="
-npm run typecheck
-npm run lint
-npm run format:check
-npm run test:run
-
-Write-Host "`n=== Rust Workspace Checks ==="
+$ErrorActionPreference = 'Stop'
+foreach ($task in 'typecheck', 'lint', 'format:check', 'test:run', 'build') {
+    npm.cmd run $task
+    if ($LASTEXITCODE) { throw "Frontend check failed ($task)" }
+}
 cargo fmt --all -- --check
-cargo check --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-
-Write-Host "`nAll checks completed."
+if ($LASTEXITCODE) { throw 'Rust formatting failed' }
+cargo check --workspace --locked
+if ($LASTEXITCODE) { throw 'Workspace check failed' }
+cargo clippy --workspace --locked --all-targets -- -D warnings
+if ($LASTEXITCODE) { throw 'Clippy failed' }
+cargo test --workspace --locked
+if ($LASTEXITCODE) { throw 'Workspace tests failed' }
+Write-Host 'All checks completed.'

@@ -1,5 +1,5 @@
 import { expect, it, afterEach, vi } from "vitest";
-import { session } from "@services/session";
+import { session } from "./sessionMock";
 afterEach(() => {
   session().disconnect();
   vi.useRealTimers();

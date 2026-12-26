@@ -165,6 +165,7 @@ pub fn handle_ping(
         );
     }
 
+    #[cfg(any(debug_assertions, test))]
     if trimmed == "__simulate_error__" {
         return Err(CoreError::invalid_input(
             "dualconnect-ipc",

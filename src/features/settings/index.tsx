@@ -166,7 +166,7 @@ export function SettingsPage({ role }: { role: Role }) {
         </>
       )}
       {role === "COM1" && <Trust />}
-      <Typography>About · Developer Diagnostics</Typography>
+      <Typography>About · Diagnostics</Typography>
       <Stack
         direction="row"
         sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}

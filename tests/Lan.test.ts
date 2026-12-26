@@ -157,3 +157,24 @@ it("releases the receiver on last close and keeps authorization for a new offer"
     vi.unstubAllGlobals();
   }
 });
+
+it("ships a native session projection without synthetic pairing or grant shortcuts", () => {
+  for (const name of ["join", "approve", "grant", "start", "discover", "interrupt", "request"])
+    expect(session()).not.toHaveProperty(name);
+});
+it("clears management scopes on a new native session", () => {
+  const connect = (id: string) =>
+    receive({
+      type: "connected",
+      id,
+      peer: { id: "peer", primary: true, name: "PC" },
+      trusted: true,
+      started: 1,
+    });
+  connect("first");
+  for (const permission of ["metrics", "configuration", "logs"] as const)
+    receive({ type: "permission", permission, allow: true });
+  expect(session().allowed.metrics).toBe(true);
+  connect("second");
+  expect(Object.values(session().allowed).some(Boolean)).toBe(false);
+});
