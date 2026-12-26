@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { session } from "@services/session";
-import { library, checkStorage, fail } from "@services/recordings";
+import { library, checkStorage, fail } from "./recordingMock";
 import { useOptions, defaults, saveOptions } from "@services/options";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 beforeEach(() => {

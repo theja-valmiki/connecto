@@ -89,10 +89,10 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
           <summary>Recording and Storage</summary>
           <Stack spacing={2}>
             <Storage {...o} change={(path) => set({ ...o, path })} />
-            {field("minimum", "Minimum free GiB (1–10000)")}
+            {field("minimum", "Minimum free GiB (2–10000)")}
             {field("automatic", "Automatically record authorized streams")}New sessions use the
-            saved folder. Separate simulated MP4s per session. External playback for local files.
-            Manual retention.
+            saved folder. Separate MP4s per session. External playback for local files. Manual
+            retention.
           </Stack>
         </details>
       </AppCard>

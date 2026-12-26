@@ -25,6 +25,7 @@ function load() {
     const result = { ...defaults };
     for (const k of Object.keys(defaults) as (keyof Options)[])
       if (typeof raw[k] === typeof defaults[k]) Object.assign(result, { [k]: raw[k] });
+    result.minimum = Math.max(2, result.minimum);
     return validOptions(result) ? result : defaults;
   } catch {
     return defaults;
@@ -37,7 +38,8 @@ export function validOptions(o: Options) {
     ["720p", "1080p", "1440p", "Original"].includes(o.resolution) &&
     ["Balanced", "Performance", "High quality"].includes(o.profile) &&
     ["System", "Dark"].includes(o.remote) &&
-    o.minimum >= 1 &&
+    Number.isInteger(o.minimum) &&
+    o.minimum >= 2 &&
     o.minimum <= 10000 &&
     Number.isInteger(o.timeout) &&
     o.timeout > 0 &&

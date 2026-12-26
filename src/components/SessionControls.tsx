@@ -1,3 +1,4 @@
+import { RecordingStatus } from "./RecordingControls";
 import { AudioStop } from "./AudioControls";
 import { useOutgoing, callVideo } from "@services/video";
 import { control, useLan, command } from "@services/lan";
@@ -128,6 +129,7 @@ export function SessionStrip() {
   return (
     <Box sx={{ display: "flex", gap: 2, px: 2, alignItems: "center", flexWrap: "wrap" }}>
       <strong>LAN · {lan.phase}</strong>
+      <RecordingStatus primary={primary} />
       {primary && <AudioStop />}
       {video.authorized && (
         <>

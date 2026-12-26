@@ -16,6 +16,18 @@ import { desktop, editable, openViewer, watchWindow } from "@services/windows";
 const Player = lazy(() => import("@features/viewer/Player"));
 function AuthorizedRole({ client }: { client: boolean }) {
   useEffect(bindLan, [client]);
+  useEffect(() => {
+    if (client || !("__TAURI_INTERNALS__" in window)) return;
+    let live = true,
+      stop: (() => void) | undefined;
+    void import("@services/coordinator").then((m) => {
+      if (live) stop = m.runRecordings();
+    });
+    return () => {
+      live = false;
+      stop?.();
+    };
+  }, [client]);
   const nav = useNavigate(),
     path = useLocation().pathname;
   const active = useVideo((s) => s.authorized);

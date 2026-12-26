@@ -296,10 +296,7 @@ pub async fn recording_library(
                     {
                         return Err("Choose a local MP4 filename");
                     }
-                    let mut src = std::fs::File::open(e.path).map_err(|_| "Source unavailable")?;
-                    let mut out =
-                        std::fs::File::create_new(dest).map_err(|_| "Choose a new filename")?;
-                    std::io::copy(&mut src, &mut out).map_err(|_| "Export incomplete")?;
+                    c.export(&id, &dest)?;
                 }
             }
             _ => return Err("Invalid operation"),

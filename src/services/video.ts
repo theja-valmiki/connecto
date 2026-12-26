@@ -1,4 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
+import { library } from "./recordings";
 import { desktop } from "./windows";
 import { useAudio, audioCommand } from "./audio";
 import { alignPlayout } from "./audio";
@@ -228,6 +229,9 @@ export async function startReceiver() {
       e.track.onended = () => {
         if (pc === receiver) playbackFailed();
       };
+      e.track.onunmute = () => {
+        if (pc === receiver) clearTimeout(alarm);
+      };
       set({ media: new MediaStream([e.track]), status: "Waiting for first frame" });
     };
     const transceiver = pc.addTransceiver("video", { direction: "recvonly" });
@@ -274,16 +278,49 @@ useSession.subscribe((s, p) => {
 export function viewerBridge(client = false) {
   const channel = new BroadcastChannel("dualconnect-video");
   bus = channel;
+  let mirror = 0,
+    copying = false;
+  let canvas: HTMLCanvasElement | undefined;
+  function mirrorReceiver() {
+    const player = document.querySelector<HTMLVideoElement>(
+      "video[aria-label='Incoming shared video']",
+    );
+    if (!player || player.readyState < 2 || copying || !useVideo.getState().authorized) return;
+    copying = true;
+    void createImageBitmap(player)
+      .then((frame) => {
+        try {
+          if (mirror && useVideo.getState().authorized)
+            channel.postMessage({ kind: "mirror", frame });
+        } finally {
+          frame.close();
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        copying = false;
+      });
+  }
   function release() {
-    if (!detach) return;
+    clearInterval(mirror);
+    mirror = 0;
+    if (!detach) {
+      desktop.setState({ viewer: false });
+      return;
+    }
     detach = false;
     desktop.setState({ viewer: false });
     void startReceiver();
   }
   function indicators() {
-    if (detach)
+    if (detach || mirror)
       channel.postMessage({
         kind: "indicators",
+        recording:
+          library.getState().screen ||
+          library.getState().window ||
+          useSession.getState().allowed.record ||
+          useSession.getState().allowed.windowRecord,
         client,
         sharing: useOutgoing.getState().authorized,
         audio: client && useAudio.getState().authorized,
@@ -292,6 +329,8 @@ export function viewerBridge(client = false) {
   const unsubs = detached
     ? []
     : [
+        library.subscribe(indicators),
+        useSession.subscribe(indicators),
         useOutgoing.subscribe((a, b) => {
           if (a.authorized !== b.authorized) indicators();
         }),
@@ -303,8 +342,31 @@ export function viewerBridge(client = false) {
     !detached && "__TAURI_INTERNALS__" in window ? listen("viewer-closed", release) : null;
   channel.onmessage = ({ data }) => {
     if (detached) {
+      if (data.kind === "mirror") {
+        const frame = data.frame as ImageBitmap;
+        try {
+          if (!canvas) {
+            canvas = document.createElement("canvas");
+            canvas.width = frame.width;
+            canvas.height = frame.height;
+            set({ media: canvas.captureStream(20), status: "Playing", authorized: true });
+          }
+          if (canvas.width !== frame.width || canvas.height !== frame.height) {
+            canvas.width = frame.width;
+            canvas.height = frame.height;
+          }
+          canvas.getContext("2d")?.drawImage(frame, 0, 0);
+        } finally {
+          frame.close();
+        }
+      }
       if (data.kind === "indicators")
-        viewIndicators.setState({ client: data.client, sharing: data.sharing, audio: data.audio });
+        viewIndicators.setState({
+          recording: data.recording,
+          client: data.client,
+          sharing: data.sharing,
+          audio: data.audio,
+        });
       if (data.kind === "answer") answer(data.signal);
       if (data.kind === "reset") resetVideo();
       if (data.kind === "bind") {
@@ -312,12 +374,19 @@ export function viewerBridge(client = false) {
         void startReceiver();
       }
     } else if (data.kind === "open" && useVideo.getState().authorized) {
+      if (!client && useSession.getState().allowed.record) {
+        clearInterval(mirror);
+        mirror = window.setInterval(mirrorReceiver, 66);
+        desktop.setState({ viewer: true });
+        indicators();
+        return;
+      }
       detach = true;
       desktop.setState({ viewer: true });
       indicators();
       closeReceiver(true);
       channel.postMessage({ kind: "bind", source: useVideo.getState().source });
-    } else if (data.kind === "stopLocal" && detach) callVideo({ kind: "stop" });
+    } else if (data.kind === "stopLocal" && (detach || mirror)) callVideo({ kind: "stop" });
     else if (data.kind === "stopAudio" && detach && client) audioCommand({ kind: "stop" });
     else if (data.kind === "closed") release();
     else if (data.kind === "send" && detach && data.signal?.source === useVideo.getState().source) {
@@ -340,13 +409,21 @@ export function viewerBridge(client = false) {
     unsubs.forEach((off) => off());
     desktop.setState({ viewer: false });
     void closed?.then((fn) => fn());
+    canvas = undefined;
+    clearInterval(mirror);
+    mirror = 0;
     channel.close();
     bus = undefined;
     release();
   };
 }
 
-export const viewIndicators = create(() => ({ client: false, sharing: false, audio: false }));
+export const viewIndicators = create(() => ({
+  recording: false,
+  client: false,
+  sharing: false,
+  audio: false,
+}));
 export function stopLocal(audio = false) {
   bus?.postMessage({ kind: audio ? "stopAudio" : "stopLocal" });
 }

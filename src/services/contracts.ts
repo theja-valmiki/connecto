@@ -1,6 +1,6 @@
 export type Phase =
   "disconnected" | "discovering" | "waiting" | "approval" | "connected" | "reconnecting" | "failed";
-export type Source = "screen" | "audio" | "record" | "window" | "windowRecord";
+export type Source = "screen" | "audio" | "record" | "recordAudio" | "window" | "windowRecord";
 export type Channel = "screen" | "audio" | "window";
 export interface SessionService {
   disconnect(): void;

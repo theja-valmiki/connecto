@@ -11,6 +11,7 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
   | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
   | { type: "approval"; peer: Peer; request: string }
   | { type: "connected"; peer: Peer; id: string; started: number; trusted: boolean }
@@ -46,6 +47,7 @@ const idle = () => ({
   remaining: 0,
   advertised: false,
   trusted: false,
+  recording: { screen: false, audio: false, window: false },
   requested: [] as Source[],
   devices: [] as Candidate[],
 });
@@ -63,6 +65,9 @@ export async function devices() {
 }
 export function receive(e: Event) {
   switch (e.type) {
+    case "recording":
+      set({ recording: { screen: e.screen, audio: e.audio, window: e.window } });
+      break;
     case "failed":
       session().disconnect();
       set({ ...idle(), error: messages[e.error] });

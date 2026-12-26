@@ -1,3 +1,4 @@
+import { library } from "@services/recordings";
 import { AudioPlayback } from "@components/AudioControls";
 import { useVideo, useOutgoing } from "@services/video";
 import { useMedia, quality } from "@services/media";
@@ -76,7 +77,7 @@ export function Dashboard() {
             </Button>
             <SectionHeader>Recording storage</SectionHeader>
             <Typography variant="body2" color="text.secondary">
-              Check storage before recording.
+              <RecordingSummary />
             </Typography>
             <Button component={Link} to="/console/recordings">
               Manage recordings
@@ -85,5 +86,15 @@ export function Dashboard() {
         </AppCard>
       </Box>
     </Stack>
+  );
+}
+
+function RecordingSummary() {
+  const l = library();
+  return (
+    <>
+      {l.screen || l.window ? "Recording" : "Idle"} · {l.items.length} entries ·{" "}
+      {(l.items.reduce((sum, e) => sum + e.bytes, 0) / 1048576).toFixed(1)} MiB
+    </>
   );
 }

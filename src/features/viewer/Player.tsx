@@ -129,6 +129,11 @@ export default function Player({
                 Stop sharing · {outgoing.name}
               </Button>
             )}
+            {detached && indicators.recording && (
+              <Button color="error" onClick={exit}>
+                Recording permission · Return to manage
+              </Button>
+            )}
             {detached && indicators.sharing && (
               <Button color="error" onClick={() => stopLocal()}>
                 Stop video sharing

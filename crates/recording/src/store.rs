@@ -399,6 +399,18 @@ impl Catalog {
             .map_err(|_| DB)?;
         self.metadata(&e.session)
     }
+    pub fn export(&self, id: &str, dest: &Path) -> Result<()> {
+        let entry = self.file(id)?;
+        safe(dest)?;
+        let parent = dest.parent().ok_or(IO)?;
+        capacity(parent, 2 << 30, entry.bytes)?;
+        let mut src = File::open(&entry.path).map_err(|_| IO)?;
+        let mut out = File::create_new(dest).map_err(|_| "Choose a new filename")?;
+        if std::io::copy(&mut src, &mut out).map_err(|_| "Export incomplete")? != entry.bytes {
+            return Err("Export incomplete");
+        }
+        out.sync_all().map_err(|_| "Export incomplete")
+    }
     pub fn delete(&self, id: &str) -> Result<()> {
         let e = self.file(id)?;
         fs::remove_file(e.path).map_err(|_| IO)?;
@@ -559,6 +571,12 @@ mod tests {
         assert_eq!(c.list()?.len(), 1);
         c.rename("id", "Test session")?;
         assert_eq!(c.file("id")?.name, "Test session");
+        let copy = root.join("copy.mp4");
+        assert!(c.export("id", &path).is_err());
+        if fs2::available_space(&root)? > 3 << 30 {
+            c.export("id", &copy)?;
+            assert_eq!(fs::read(copy)?, data);
+        }
         c.delete("id")?;
         assert!(partial.exists());
         drop(c);
