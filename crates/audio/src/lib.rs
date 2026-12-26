@@ -86,3 +86,8 @@ pub struct Sources {
     /// Number of entries representing system playback.
     pub endpoints: usize,
 }
+
+#[cfg(windows)]
+mod capture;
+#[cfg(windows)]
+pub use capture::{Catalog, clock};
