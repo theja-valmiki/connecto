@@ -108,6 +108,25 @@ fn description(s: &str, direction: &str) -> bool {
         && s.contains("H264/90000")
         && s.lines().any(|v| v.strip_prefix("a=") == Some(direction))
 }
+fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
+    let mut found = false;
+    for line in sdp
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.to_ascii_lowercase().starts_with("a=candidate:"))
+    {
+        let fields: Vec<_> = line.split_ascii_whitespace().collect();
+        if fields.len() < 8
+            || !fields[2].eq_ignore_ascii_case("udp")
+            || fields[4].parse::<IpAddr>() != Ok(peer)
+            || fields[6..8] != ["typ", "host"]
+        {
+            return false;
+        }
+        found = true;
+    }
+    found
+}
 pub(super) struct Plane {
     pub session: String,
     primary: bool,
@@ -245,6 +264,11 @@ impl Plane {
             {
                 return Ok(());
             }
+            if let Signal::Answer { sdp, .. } = &s
+                && !peer_candidates(sdp, self.peer)
+            {
+                return Err(Fault::Denied);
+            }
             if matches!(s, Signal::Stopped { .. }) {
                 self.clear()
             }
@@ -301,4 +325,41 @@ impl Plane {
         }
         Some(Body::Video(s))
     }
+}
+
+#[test]
+fn candidates_are_bound_to_control_peer() {
+    let ip = std::net::Ipv4Addr::LOCALHOST.into();
+    let valid = "a=candidate:1 1 udp 100 127.0.0.1 5555 typ host";
+    assert!(peer_candidates(valid, ip));
+    assert!(!peer_candidates("", ip));
+    assert!(!peer_candidates(
+        &format!("{valid}\r\na=candidate:2 1 udp 90 192.168.1.1 5123 typ host"),
+        ip
+    ));
+}
+#[test]
+fn viewer_cannot_pick_or_replay_authorization() {
+    let ip = std::net::Ipv4Addr::LOCALHOST.into();
+    let mut plane = Plane::new(
+        String::new(),
+        false,
+        ip,
+        ip,
+        tokio::sync::mpsc::channel(2).0,
+    );
+    assert!(plane.command(Command::Pick, &|_| {}).is_err());
+    assert!(
+        plane
+            .command(Command::Start { source: 1 }, &|_| {})
+            .is_err()
+    );
+    assert!(plane.receive(Signal::Ready { source: 1 }, &|_| {}).is_ok());
+    assert!(
+        plane
+            .receive(Signal::Stopped { source: 1 }, &|_| {})
+            .is_ok()
+    );
+    assert!(plane.receive(Signal::Ready { source: 1 }, &|_| {}).is_err());
+    assert!(!plane.ready);
 }

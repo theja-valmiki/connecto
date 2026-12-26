@@ -1,3 +1,4 @@
+import { videoEvent, useVideo } from "@services/video";
 import { afterEach, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { command, endpoint, receive, useLan } from "@services/lan";
@@ -29,4 +30,24 @@ it("projects authorization separately from active media and clears it on link lo
   receive({ type: "reconnecting" });
   expect(session().allowed.screen).toBe(false);
   expect(session().id).toBe("");
+});
+
+it("requires confirmation and discards authorization on reconnect", () => {
+  receive({
+    type: "connected",
+    peer: { id: "other", primary: false, name: "PC" },
+    id: "new",
+    started: 1,
+    trusted: true,
+  });
+  videoEvent({ session: "new", type: "picked", name: "Display", source: 1 });
+  expect(useVideo.getState().authorized).toBe(false);
+  const signal = { kind: "ready" as const, source: 1 };
+  videoEvent({ session: "old", type: "video", signal });
+  expect(useVideo.getState().authorized).toBe(false);
+  videoEvent({ session: "new", type: "video", signal });
+  expect(useVideo.getState().authorized).toBe(true);
+  receive({ type: "reconnecting" });
+  expect(useVideo.getState().source).toBe(0);
+  expect(useVideo.getState().authorized).toBe(false);
 });

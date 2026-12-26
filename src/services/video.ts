@@ -73,10 +73,15 @@ function closeReceiver(suspend: boolean) {
     .forEach((t) => t.stop());
   const { source, authorized } = useVideo.getState();
   if (suspend && pc && authorized) sendSignal({ kind: "suspend", source });
-  set({ media: null, stats: "" });
+  set({
+    media: null,
+    stats: "",
+    ...(suspend && authorized ? { status: "Authorized · viewer suspended" } : {}),
+  });
 }
 export function resetVideo() {
   closeReceiver(false);
+  detach = false;
   set(initial());
   if (!detached) bus?.postMessage({ kind: "reset" });
 }
@@ -111,7 +116,7 @@ export function videoEvent(e: VideoEvent) {
   } else if (s.source === useVideo.getState().source) {
     if (s.kind === "live")
       set({
-        status: "Sending video",
+        status: useVideo.getState().name ? "Sending video" : useVideo.getState().status,
         effective:
           s.width +
           " × " +
@@ -148,8 +153,10 @@ export async function startReceiver() {
   const { source, authorized } = useVideo.getState();
   if (!authorized || !users || receiver || detach) return;
   set({ status: "Negotiating video", error: "" });
+  let attempt: RTCPeerConnection | undefined;
   try {
     const pc = new RTCPeerConnection({ iceServers: [], bundlePolicy: "max-bundle" });
+    attempt = pc;
     receiver = pc;
     ticket = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     alarm = window.setTimeout(() => {
@@ -183,7 +190,7 @@ export async function startReceiver() {
     if (!sdp || sdp.length > 12000) throw Error();
     sendSignal({ kind: "offer", sdp, source, ticket, quality: requested() });
   } catch {
-    if (useVideo.getState().source === source) playbackFailed();
+    if (receiver === attempt && useVideo.getState().source === source) playbackFailed();
   }
 }
 export function presented() {
