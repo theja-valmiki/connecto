@@ -78,19 +78,19 @@ Resolve essential prerequisites before proceeding.
 
 Preserve the existing stack.
 
-| Layer | Technology |
-|---|---|
-| Desktop framework | Tauri 2 |
-| Frontend | React + TypeScript |
-| UI | Material UI |
-| State management | Zustand |
-| Native backend | Rust |
-| Windows integration | windows-rs |
-| Native window management | Tauri Window APIs |
-| Virtual desktop compatibility | Documented Windows APIs |
-| Graphics integration | Existing Direct3D 11 implementation |
-| Media transport | Existing WebRTC implementation |
-| Audio | Existing WASAPI implementation |
+| Layer                         | Technology                          |
+| ----------------------------- | ----------------------------------- |
+| Desktop framework             | Tauri 2                             |
+| Frontend                      | React + TypeScript                  |
+| UI                            | Material UI                         |
+| State management              | Zustand                             |
+| Native backend                | Rust                                |
+| Windows integration           | windows-rs                          |
+| Native window management      | Tauri Window APIs                   |
+| Virtual desktop compatibility | Documented Windows APIs             |
+| Graphics integration          | Existing Direct3D 11 implementation |
+| Media transport               | Existing WebRTC implementation      |
+| Audio                         | Existing WASAPI implementation      |
 
 Prefer official Windows and Tauri APIs.
 
@@ -98,20 +98,20 @@ Do not introduce unnecessary dependencies, system services, kernel drivers or ex
 
 ## 5. Phase 7 development roadmap
 
-| Step | Feature |
-|---|---|
-| 7.1 | Native window management foundation |
-| 7.2 | Windows virtual desktop compatibility |
-| 7.3 | COM 1 viewer window management |
-| 7.4 | Fullscreen and detached viewer |
-| 7.5 | Multiple monitor support |
-| 7.6 | Keyboard shortcuts |
-| 7.7 | Window preferences and restoration |
-| 7.8 | Background media lifecycle |
-| 7.9 | Windows notifications |
-| 7.10 | Sleep, wake and display recovery |
-| 7.11 | Security and resource cleanup |
-| 7.12 | Functional validation and closure |
+| Step | Feature                               |
+| ---- | ------------------------------------- |
+| 7.1  | Native window management foundation   |
+| 7.2  | Windows virtual desktop compatibility |
+| 7.3  | COM 1 viewer window management        |
+| 7.4  | Fullscreen and detached viewer        |
+| 7.5  | Multiple monitor support              |
+| 7.6  | Keyboard shortcuts                    |
+| 7.7  | Window preferences and restoration    |
+| 7.8  | Background media lifecycle            |
+| 7.9  | Windows notifications                 |
+| 7.10 | Sleep, wake and display recovery      |
+| 7.11 | Security and resource cleanup         |
+| 7.12 | Functional validation and closure     |
 
 Implement all steps sequentially.
 
@@ -176,10 +176,7 @@ Responsibilities:
 Suggested window types:
 
 ```typescript
-type WindowType =
-  | "main"
-  | "viewer"
-  | "detached-viewer";
+type WindowType = "main" | "viewer" | "detached-viewer";
 ```
 
 Suggested window state:
@@ -223,13 +220,13 @@ Supported user workflows:
 
 Standard Windows shortcuts:
 
-| Shortcut | Action |
-|---|---|
-| Win + Tab | Open Task View |
-| Win + Ctrl + D | Create virtual desktop |
-| Win + Ctrl + Left | Switch to previous desktop |
-| Win + Ctrl + Right | Switch to next desktop |
-| Win + Ctrl + F4 | Close current virtual desktop |
+| Shortcut           | Action                        |
+| ------------------ | ----------------------------- |
+| Win + Tab          | Open Task View                |
+| Win + Ctrl + D     | Create virtual desktop        |
+| Win + Ctrl + Left  | Switch to previous desktop    |
+| Win + Ctrl + Right | Switch to next desktop        |
+| Win + Ctrl + F4    | Close current virtual desktop |
 
 Requirements:
 
@@ -503,16 +500,16 @@ Do not modify Windows global DPI settings.
 
 Preserve application-scoped shortcuts.
 
-| Shortcut | Action |
-|---|---|
-| F11 | Toggle fullscreen |
-| Esc | Exit fullscreen |
-| Ctrl + Plus | Zoom in |
-| Ctrl + Minus | Zoom out |
-| Ctrl + 0 | Reset zoom |
-| Ctrl + Shift + V | Open or focus viewer |
-| Space | Pause or resume local playback |
-| Alt + F4 | Standard window close |
+| Shortcut         | Action                         |
+| ---------------- | ------------------------------ |
+| F11              | Toggle fullscreen              |
+| Esc              | Exit fullscreen                |
+| Ctrl + Plus      | Zoom in                        |
+| Ctrl + Minus     | Zoom out                       |
+| Ctrl + 0         | Reset zoom                     |
+| Ctrl + Shift + V | Open or focus viewer           |
+| Space            | Pause or resume local playback |
+| Alt + F4         | Standard window close          |
 
 Requirements:
 
@@ -606,12 +603,12 @@ When launching DualConnect:
 
 Default dimensions:
 
-| Setting | Value |
-|---|---|
-| Main window | 1100 × 720 |
-| Minimum window | 800 × 500 |
-| COM 1 viewer | Fullscreen on user request |
-| COM 2 viewer | Embedded |
+| Setting        | Value                      |
+| -------------- | -------------------------- |
+| Main window    | 1100 × 720                 |
+| Minimum window | 800 × 500                  |
+| COM 1 viewer   | Fullscreen on user request |
+| COM 2 viewer   | Embedded                   |
 
 Do not automatically reopen active media sessions or fullscreen viewers after application restart.
 
@@ -619,16 +616,16 @@ Do not automatically reopen active media sessions or fullscreen viewers after ap
 
 Separate window visibility from media authorization and connection state.
 
-| Window action | Expected behavior |
-|---|---|
-| Minimize main window | Preserve valid authorized session |
-| Switch virtual desktop | Preserve session where supported |
-| Close incoming viewer | Release unnecessary viewer resources |
-| Reopen viewer | Revalidate session and resume authorized playback |
-| Stop sharing | Stop affected capture |
-| Revoke authorization | Stop affected transmission |
-| Disconnect | Stop all media |
-| Exit application | Release all resources |
+| Window action          | Expected behavior                                 |
+| ---------------------- | ------------------------------------------------- |
+| Minimize main window   | Preserve valid authorized session                 |
+| Switch virtual desktop | Preserve session where supported                  |
+| Close incoming viewer  | Release unnecessary viewer resources              |
+| Reopen viewer          | Revalidate session and resume authorized playback |
+| Stop sharing           | Stop affected capture                             |
+| Revoke authorization   | Stop affected transmission                        |
+| Disconnect             | Stop all media                                    |
+| Exit application       | Release all resources                             |
 
 Requirements:
 
@@ -940,22 +937,22 @@ Virtual desktops must not be presented as a mechanism for hiding application act
 
 ## 32. Error handling
 
-| Error | Expected behavior |
-|---|---|
+| Error                           | Expected behavior                       |
+| ------------------------------- | --------------------------------------- |
 | Virtual desktop API unavailable | Use standard Windows Task View workflow |
-| Viewer creation failed | Display error and preserve session |
-| Viewer already exists | Focus existing viewer |
-| Selected monitor unavailable | Offer available monitor selection |
-| Monitor disconnected | Restore viewer to accessible monitor |
-| Invalid saved window bounds | Restore safe default bounds |
-| Fullscreen transition failed | Restore previous window state |
-| Shortcut registration failed | Preserve normal application controls |
-| Notifications unavailable | Use in-app notifications |
-| Graphics device lost | Attempt safe media recovery |
-| Computer suspended | Suspend affected media |
-| Session locked | Suspend affected capture |
-| Reconnection failed | Release affected resources |
-| Authorization revoked | Stop affected transmission |
+| Viewer creation failed          | Display error and preserve session      |
+| Viewer already exists           | Focus existing viewer                   |
+| Selected monitor unavailable    | Offer available monitor selection       |
+| Monitor disconnected            | Restore viewer to accessible monitor    |
+| Invalid saved window bounds     | Restore safe default bounds             |
+| Fullscreen transition failed    | Restore previous window state           |
+| Shortcut registration failed    | Preserve normal application controls    |
+| Notifications unavailable       | Use in-app notifications                |
+| Graphics device lost            | Attempt safe media recovery             |
+| Computer suspended              | Suspend affected media                  |
+| Session locked                  | Suspend affected capture                |
+| Reconnection failed             | Release affected resources              |
+| Authorization revoked           | Stop affected transmission              |
 
 Use structured errors and actionable messages.
 

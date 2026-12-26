@@ -1,8 +1,6 @@
 {
   "identifier": "viewer",
-  "windows": [
-    "viewer"
-  ],
+  "windows": ["viewer"],
   "permissions": [
     "core:window:allow-close",
     "core:window:allow-set-fullscreen",
