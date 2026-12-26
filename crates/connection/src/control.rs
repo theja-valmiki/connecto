@@ -8,7 +8,7 @@ use super::{
 use std::collections::HashMap;
 use tokio::{
     io::AsyncWriteExt,
-    time::{Instant, interval},
+    time::{Instant, interval_at},
 };
 impl Session {
     #[expect(
@@ -31,7 +31,10 @@ impl Session {
         let mut pending = HashMap::new();
         let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
         let (mut tx, mut rx) = (0_u64, 0_u64);
-        let mut heartbeat = interval(Duration::from_secs(5));
+        // Tokio intervals tick immediately by default. Give a newly authenticated
+        // peer a full period before the first ping, including after reconnect.
+        let period = Duration::from_secs(5);
+        let mut heartbeat = interval_at(Instant::now() + period, period);
         heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         let mut unanswered = std::collections::VecDeque::new();
         let mut last = Instant::now();
@@ -49,7 +52,7 @@ impl Session {
             started: trust::now(),
             trusted: link.trusted,
         });
-        loop {
+        'control: loop {
             // Keep any partially read frame alive across outbound traffic.
             let frame = read::<_, Frame>(&mut incoming);
             tokio::pin!(frame);
@@ -102,7 +105,7 @@ impl Session {
                                                if let Some(n)=reply&& pending.remove(&p)!=Some(n){return Err(Fault::Protocol)}
                                                grants.insert(p,allow);(self.emit)(Event::Permission{permission:p,allow});None
                                                }
-                                               Body::Disconnect=>return Ok(()),
+                                               Body::Disconnect=>break 'control,
                                                Body::ConfigurationRequest(_)=>Some(Body::Error),
                                                Body::Error=>None,
                                                _=>return Err(Fault::Protocol)
@@ -126,8 +129,7 @@ impl Session {
                     )
                     .await?;
                     if closing {
-                        outgoing.shutdown().await?;
-                        return Ok(());
+                        break 'control;
                     }
                 }
                 if consumed {
@@ -135,5 +137,15 @@ impl Session {
                 }
             }
         }
+        // A disconnect was flushed or received. Stop capture before closing TLS.
+        // Drain in-flight traffic so Windows does not reset a socket with unread
+        // data. A peer closing first must not turn intentional exit into retry.
+        drop(plane);
+        let _ = tokio::time::timeout(Duration::from_secs(1), async {
+            let _ = outgoing.shutdown().await;
+            let _ = tokio::io::copy(&mut incoming, &mut tokio::io::sink()).await;
+        })
+        .await;
+        Ok(())
     }
 }
