@@ -1,3 +1,6 @@
+import { listen } from "@tauri-apps/api/event";
+import { desktop } from "./windows";
+import { useAudio, audioCommand } from "./audio";
 import { alignPlayout } from "./audio";
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
@@ -268,16 +271,40 @@ useSession.subscribe((s, p) => {
   if (s.id !== p.id || (s.phase !== "connected" && p.phase === "connected")) resetVideo();
 });
 
-export function viewerBridge() {
+export function viewerBridge(client = false) {
   const channel = new BroadcastChannel("dualconnect-video");
   bus = channel;
   function release() {
     if (!detach) return;
     detach = false;
+    desktop.setState({ viewer: false });
     void startReceiver();
   }
+  function indicators() {
+    if (detach)
+      channel.postMessage({
+        kind: "indicators",
+        client,
+        sharing: useOutgoing.getState().authorized,
+        audio: client && useAudio.getState().authorized,
+      });
+  }
+  const unsubs = detached
+    ? []
+    : [
+        useOutgoing.subscribe((a, b) => {
+          if (a.authorized !== b.authorized) indicators();
+        }),
+        useAudio.subscribe((a, b) => {
+          if (a.authorized !== b.authorized) indicators();
+        }),
+      ];
+  const closed =
+    !detached && "__TAURI_INTERNALS__" in window ? listen("viewer-closed", release) : null;
   channel.onmessage = ({ data }) => {
     if (detached) {
+      if (data.kind === "indicators")
+        viewIndicators.setState({ client: data.client, sharing: data.sharing, audio: data.audio });
       if (data.kind === "answer") answer(data.signal);
       if (data.kind === "reset") resetVideo();
       if (data.kind === "bind") {
@@ -286,9 +313,13 @@ export function viewerBridge() {
       }
     } else if (data.kind === "open" && useVideo.getState().authorized) {
       detach = true;
+      desktop.setState({ viewer: true });
+      indicators();
       closeReceiver(true);
       channel.postMessage({ kind: "bind", source: useVideo.getState().source });
-    } else if (data.kind === "closed") release();
+    } else if (data.kind === "stopLocal" && detach) callVideo({ kind: "stop" });
+    else if (data.kind === "stopAudio" && detach && client) audioCommand({ kind: "stop" });
+    else if (data.kind === "closed") release();
     else if (data.kind === "send" && detach && data.signal?.source === useVideo.getState().source) {
       const signal = data.signal;
       sendSignal(signal.kind === "offer" ? { ...signal, quality: requested() } : signal);
@@ -306,8 +337,16 @@ export function viewerBridge() {
       window.removeEventListener("pagehide", closing);
       closing();
     }
+    unsubs.forEach((off) => off());
+    desktop.setState({ viewer: false });
+    void closed?.then((fn) => fn());
     channel.close();
     bus = undefined;
     release();
   };
+}
+
+export const viewIndicators = create(() => ({ client: false, sharing: false, audio: false }));
+export function stopLocal(audio = false) {
+  bus?.postMessage({ kind: audio ? "stopAudio" : "stopLocal" });
 }

@@ -41,3 +41,7 @@ COM 2 preview refreshes on encoded keyframes during delivery. It requires WebCod
 ## Phase 6 audio
 
 Process capture depends on Windows build and activation support. An application may render through an unrelated broker outside the selected process tree. Protected or inactive content can produce silence. Output selection depends on WebView2 permissions. Independent jitter buffers can introduce residual A/V skew.
+
+## Windows integration
+
+Desktop membership depends on documented COM support and window events. A lock or suspend ends the active session. Windows may suppress native notifications. Physical-device validation is tracked in [Phase 8 readiness](PHASE_8_READINESS.md).

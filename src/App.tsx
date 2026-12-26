@@ -12,9 +12,7 @@ import { useSystemTheme } from "@hooks/useSystemTheme";
 import { useAppStore } from "@stores/useAppStore";
 import { createAppTheme } from "@themes/theme";
 
-import { useMedia } from "@services/media";
-
-import { invoke } from "@tauri-apps/api/core";
+import { desktop, editable, openViewer, watchWindow } from "@services/windows";
 const Player = lazy(() => import("@features/viewer/Player"));
 function AuthorizedRole({ client }: { client: boolean }) {
   useEffect(bindLan, [client]);
@@ -31,19 +29,20 @@ function AuthorizedRole({ client }: { client: boolean }) {
         e.shiftKey &&
         e.key.toLowerCase() === "v" &&
         useVideo.getState().authorized &&
-        !(e.target as HTMLElement)?.closest("input,select,textarea,[contenteditable=true]")
+        !e.altKey &&
+        !e.metaKey &&
+        !e.repeat &&
+        !editable(e.target)
       ) {
         e.preventDefault();
-        nav(home + "/viewer");
+        if (desktop.getState().viewer) void openViewer();
+        else nav(home + "/viewer");
       }
     };
     window.addEventListener("keydown", open);
     return () => window.removeEventListener("keydown", open);
   }, [nav, home]);
-  useEffect(() => {
-    if (viewer && active && !client && useMedia.getState().viewerMode === "Detached")
-      void invoke("open_viewer").catch(() => {});
-  }, [viewer, active, client]);
+
   if (viewer)
     return active ? (
       <Player client={client} close={() => nav(home)} />
@@ -143,6 +142,7 @@ export function AppContent() {
   );
 }
 export function App() {
+  useEffect(watchWindow, []);
   if (location.search === "?detached")
     return (
       <ThemeProvider theme={createAppTheme("dark")}>

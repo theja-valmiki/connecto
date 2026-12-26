@@ -8,6 +8,7 @@ use tokio::{sync::mpsc, task::JoinHandle};
 
 #[derive(Default)]
 struct Jobs {
+    restricted: u8,
     scan: Option<JoinHandle<()>>,
     task: Option<JoinHandle<()>>,
     tx: Option<mpsc::Sender<Action>>,
@@ -27,6 +28,20 @@ impl Jobs {
 #[derive(Default)]
 pub struct Network(Mutex<Jobs>);
 impl Network {
+    #[cfg(windows)]
+    pub(crate) fn restrict(&self, flag: u8, blocked: bool) -> bool {
+        let Ok(mut jobs) = self.0.lock() else {
+            return false;
+        };
+        if !blocked {
+            jobs.restricted &= !flag;
+            return false;
+        }
+        jobs.restricted |= flag;
+        let active = jobs.task.is_some() || jobs.scan.is_some();
+        jobs.cancel();
+        active
+    }
     pub(crate) fn stop(&self) {
         if let Ok(mut j) = self.0.lock() {
             j.cancel();
@@ -90,6 +105,9 @@ pub async fn lan_command(
     let profile = window.app_handle().config().identifier.clone();
     let net = window.state::<Network>();
     let mut jobs = net.0.lock().map_err(|_| Fault::Busy)?;
+    if jobs.restricted != 0 && !matches!(request, Request::Cancel | Request::StopBrowse) {
+        return Err(Fault::Denied);
+    }
     let busy = jobs.task.as_ref().is_some_and(|t| !t.is_finished());
     match request {
         Request::Devices => {

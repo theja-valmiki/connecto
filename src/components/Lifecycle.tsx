@@ -1,3 +1,10 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { desktop, native, persist } from "@services/windows";
+import { useOutgoing, useVideo } from "@services/video";
+import { useAudio } from "@services/audio";
+import { useSession } from "@services/session";
+import { log } from "@services/events";
 import { useEffect, useState } from "react";
 import { Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -14,26 +21,63 @@ export function Lifecycle() {
   const role = useAppStore((s) => s.role);
   const notice = events((s) => s.banner);
   useEffect(() => {
-    if (
-      notice &&
-      useOptions.getState().notifications &&
-      "Notification" in window &&
-      Notification.permission === "granted"
-    ) {
-      try {
-        new Notification(
-          notice.module === "Connection" ? "DualConnect LAN" : "DualConnect simulation",
-          { body: notice.message },
-        );
-      } catch {
-        /* In-app alert remains available. */
-      }
+    if (!native) return;
+    let last = 0;
+    function notify(kind: string) {
+      if (!useOptions.getState().notifications || Date.now() - last < 3000) return;
+      last = Date.now();
+      void invoke("desktop_notice", { kind }).catch(() => {
+        /* keep in-app state visible */
+      });
     }
-  }, [notice]);
+    const off = listen("session-interrupted", () =>
+      log(
+        "Connection",
+        "Windows interrupted the session. Reconnect and authorize sharing again.",
+        "warning",
+      ),
+    );
+    const subscriptions = [
+      useSession.subscribe((s, p) => {
+        if (s.phase === p.phase) return;
+        if (s.phase === "connected") notify(p.phase === "reconnecting" ? "restored" : "connected");
+        else if (s.phase === "reconnecting" || (s.phase === "disconnected" && p.started))
+          notify(s.phase);
+      }),
+      useOutgoing.subscribe((s, p) => {
+        if (s.error && !p.error) notify("source");
+        else if (s.authorized !== p.authorized) notify(s.authorized ? "video" : "videoOff");
+      }),
+      useVideo.subscribe((s, p) => {
+        if (s.authorized && !p.authorized) notify("incoming");
+      }),
+      useAudio.subscribe((s, p) => {
+        if (s.error && !p.error) notify("source");
+        else if (s.authorized !== p.authorized) notify(s.authorized ? "audio" : "audioOff");
+      }),
+      desktop.subscribe((s, p) => {
+        if (s.error && s.error !== p.error) {
+          log("Window", s.error, "warning");
+          notify("display");
+        }
+      }),
+    ];
+    return () => {
+      subscriptions.forEach((fn) => fn());
+      void off.then((fn) => fn());
+    };
+  }, []);
   useEffect(() => {
     if (!("__TAURI_INTERNALS__" in window)) return;
     const off = getCurrentWindow().onCloseRequested((e) => {
-      if (session().started || draftState.dirty) {
+      persist();
+      if (
+        session().started ||
+        draftState.dirty ||
+        useAudio.getState().authorized ||
+        useOutgoing.getState().authorized ||
+        useVideo.getState().authorized
+      ) {
         e.preventDefault();
         ask(true);
       }
@@ -44,7 +88,7 @@ export function Lifecycle() {
   }, []);
   return (
     <>
-      {role && update && String(version) !== "0.5.0" && !notice && (
+      {role && update && String(version) !== "0.6.0" && !notice && (
         <Alert
           sx={{ maxWidth: 330 }}
           severity="info"
@@ -57,11 +101,14 @@ export function Lifecycle() {
       )}
       <Dialog open={exit} onClose={() => ask(false)}>
         <DialogTitle>Exit DualConnect?</DialogTitle>
-        <DialogContent>Exit closes the LAN session and discards unsaved changes.</DialogContent>
+        <DialogContent>
+          Exit stops sharing, closes the viewer and LAN session and discards unsaved changes.
+        </DialogContent>
         <DialogActions>
           <Button onClick={() => ask(false)}>Cancel</Button>
           <Button
             onClick={() => {
+              persist();
               session().disconnect();
               void getCurrentWindow().destroy();
             }}

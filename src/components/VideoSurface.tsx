@@ -1,3 +1,4 @@
+import { desktop } from "@services/windows";
 import { useEffect, useRef, useState } from "react";
 import { Stack, Typography, Button } from "@mui/material";
 import {
@@ -17,6 +18,14 @@ export function VideoSurface({
   zoom?: number;
   preview?: boolean;
 }) {
+  const [hidden, hide] = useState(document.hidden);
+  const away = desktop((s) => s.onDesktop === false);
+  useEffect(() => {
+    const sync = () => hide(document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+  const suspended = paused || hidden || away;
   const ref = useRef<HTMLVideoElement>(null);
   const { media, status, error, authorized } = useVideo();
   const [width, size] = useState(0);
@@ -32,14 +41,14 @@ export function VideoSurface({
   useEffect(() => {
     const el = ref.current;
     if (!el || !media) return;
-    if (paused) el.pause();
+    if (suspended) el.pause();
     else
       void el.play().catch((e) => {
         if (el.srcObject === media && e.name !== "AbortError") playbackFailed();
       });
-  }, [media, paused]);
+  }, [media, suspended]);
   useEffect(() => {
-    if (!media || paused) return;
+    if (!media || suspended) return;
     const pc = statsPeer();
     if (!pc) return;
     let bytes = 0,
@@ -80,7 +89,7 @@ export function VideoSurface({
       live = false;
       clearInterval(timer);
     };
-  }, [media, paused]);
+  }, [media, suspended]);
   return (
     <Stack
       sx={{

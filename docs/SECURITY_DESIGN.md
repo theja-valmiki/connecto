@@ -48,3 +48,7 @@ Window titles and handles stay on COM 2. Only local window indices are selectabl
 ## Phase 6 audio
 
 Only COM 1 can select and authorize a source. Pairing, saved trust, video and recording permissions do not grant audio. COM 2 may listen, suspend or request quality within a valid generation. The selected application scope includes child processes. System capture includes all sounds on the chosen render endpoint. No microphone, persistence of samples or automatic expansion of capture scope.
+
+## Windows session boundaries
+
+Local Windows lock, sleep or session detachment cancels LAN jobs. Recovery requires a fresh session and explicit sharing permission. The detached viewer can request local stops and cannot authorize capture. Notifications accept fixed event categories only.
