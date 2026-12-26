@@ -12,3 +12,10 @@ workspace = true
 [dependencies]
 dualconnect-core.workspace = true
 serde.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+wasapi = "0.28"
+opus = "0.4"
+windows-capture = "2.0.1"
+windows = {version="0.62",features=["Win32_System_Threading","Win32_System_Performance","Win32_System_Com"]}
+sysinfo = "0.37"
