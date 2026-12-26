@@ -95,7 +95,8 @@ pub enum Report {
     Minimized(bool),
     Selected(String),
     Answer(u32, String),
-    Live(u32, u32, u32, u32, bool),
+    Suspended(u32),
+    Live(u32, u32, u32, u32, u32, bool),
     Failed(Failure),
 }
 #[cfg(test)]

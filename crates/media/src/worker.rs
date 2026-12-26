@@ -127,7 +127,7 @@ fn serve(
                 if !notify(Report::Answer(ticket, answer)) {
                     return Ok(());
                 }
-                active = Some(Video::new(rtc, quality));
+                active = Some(Video::new(ticket, rtc, quality));
             }
             Ok(Work::Quality(q)) => {
                 if let Some(v) = &mut active {
@@ -138,7 +138,18 @@ fn serve(
             Err(TryRecvError::Empty) => {}
         }
         if let Some(v) = &mut active {
-            v.step(&source, stop, minimized, notify)?;
+            // WebView2 may close DTLS before its TLS suspend signal arrives.
+            // Release this receiver's capture and encoder, retaining local consent.
+            match v.step(&source, stop, minimized, notify) {
+                Err(Failure::Interrupted | Failure::Negotiation) => {
+                    let ticket = v.ticket;
+                    active = None;
+                    if !notify(Report::Suspended(ticket)) {
+                        return Ok(());
+                    }
+                }
+                result => result?,
+            }
             thread::sleep(Duration::from_millis(3));
         } else {
             thread::sleep(Duration::from_millis(60));
@@ -148,6 +159,7 @@ fn serve(
 }
 
 struct Video {
+    ticket: u32,
     rtc: Sender,
     encoder: Encoder,
     capture: Option<Capture>,
@@ -160,9 +172,10 @@ struct Video {
     preview: Option<Box<dyn FnOnce(Vec<u8>) + Send>>,
 }
 impl Video {
-    fn new(rtc: Sender, q: Quality) -> Self {
+    fn new(ticket: u32, rtc: Sender, q: Quality) -> Self {
         let now = Instant::now();
         Self {
+            ticket,
             rtc,
             encoder: Encoder::default(),
             capture: None,
@@ -255,7 +268,14 @@ impl Video {
             if !self.reported
                 && let Some((c, hw)) = stats
             {
-                if !notify(Report::Live(c.width, c.height, c.fps, c.bitrate, hw)) {
+                if !notify(Report::Live(
+                    self.ticket,
+                    c.width,
+                    c.height,
+                    c.fps,
+                    c.bitrate,
+                    hw,
+                )) {
                     return Err(Failure::Interrupted);
                 }
                 self.reported = true;

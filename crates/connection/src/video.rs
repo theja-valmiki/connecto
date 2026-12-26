@@ -425,7 +425,14 @@ impl Plane {
                 ticket,
                 sdp,
             },
-            Report::Live(width, height, fps, rate, hardware) if self.ticket.is_some() => {
+            Report::Suspended(ticket) if self.ticket == Some(ticket) => {
+                self.ticket = None;
+                emit(self.event(Signal::Suspend { source }));
+                return None;
+            }
+            Report::Live(ticket, width, height, fps, rate, hardware)
+                if self.ticket == Some(ticket) =>
+            {
                 let v = Signal::Live {
                     source,
                     width,

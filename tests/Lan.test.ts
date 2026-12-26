@@ -121,3 +121,39 @@ it("configures the outgoing window without changing incoming quality", () => {
   expect(requested()).toEqual(previous);
   useWindowQuality.setState(orig);
 });
+
+it("releases the receiver on last close and keeps authorization for a new offer", async () => {
+  connectBoth();
+  const closePeer = vi.fn();
+  class Receiver {
+    close = closePeer;
+    addTransceiver() {
+      return { setCodecPreferences: vi.fn() };
+    }
+    async createOffer() {
+      return { sdp: "v=0\r\n" };
+    }
+    async setLocalDescription() {}
+  }
+  vi.stubGlobal("RTCPeerConnection", Receiver);
+  vi.stubGlobal("RTCRtpReceiver", {
+    getCapabilities: () => ({ codecs: [{ mimeType: "video/H264" }] }),
+  });
+  vi.mocked(invoke).mockResolvedValue(undefined);
+  try {
+    const close = watchVideo();
+    await Promise.resolve();
+    close();
+    await Promise.resolve();
+    expect(closePeer).toHaveBeenCalledTimes(1);
+    expect(useVideo.getState().authorized).toBe(true);
+    expect(useOutgoing.getState().authorized).toBe(true);
+    const reopen = watchVideo();
+    expect(useVideo.getState().status).toBe("Negotiating video");
+    reopen();
+    await Promise.resolve();
+    expect(closePeer).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

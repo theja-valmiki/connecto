@@ -89,7 +89,9 @@ function closeReceiver(suspend: boolean) {
   set({
     media: null,
     stats: "",
-    ...(suspend && authorized ? { status: "Authorized · viewer suspended" } : {}),
+    ...(suspend && authorized
+      ? { rate: 0, effective: "", status: "Authorized · viewer suspended" }
+      : {}),
   });
 }
 export function resetVideo() {
