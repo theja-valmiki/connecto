@@ -2,7 +2,7 @@
 
 The initial frontend run passed 72 tests in 17 files, type checking and ESLint. New regression tests verify that the production session has no synthetic connection, grant or media shortcuts and that a new native session clears management permissions. Older deterministic pairing and recording models now run in test fixtures.
 
-The initial SQLite dependency upgrade exposed incompatible direct unsigned database conversions. Recording sizes and event timestamps now use checked integer conversions. See PHASE_10_REPORT.md for the final workspace run and packaging evidence.
+The initial SQLite dependency upgrade exposed incompatible direct unsigned database conversions. Recording sizes and event timestamps now use checked integer conversions.
 
 Earlier 0.8.0 evidence covers same-host profile pairing, session grants, diagnostic synchronization, configuration persistence, and playback of a 12.99-second test MP4. These are baseline observations. Physical two-PC acceptance, live media quality, signed updates and installation lifecycle tests remain pending. Use PHASE_WISE_FINAL_TESTING.md to record each manual result.
 
@@ -12,7 +12,7 @@ Earlier 0.8.0 evidence covers same-host profile pairing, session grants, diagnos
 - Cargo formatting, locked workspace check, Clippy with warnings denied, 54 Rust tests and doc-test execution passed with the updated SQLite bindings.
 - Two independently configured 1.0.0-rc.1 debug profiles connected on loopback. All nine grants were initially false. A heartbeat arrived. COM 2 obtained the approved sample and acknowledged three diagnostic events. Rejection kept the period at 3 seconds. Approval changed it to 5 seconds. Two readings arrived 4.996 seconds apart. Revocation cleared the remote sample. Leaving Performance cleared its data. Both clients disconnected and the test applications and server were shut down.
 - WebView2 played an existing synthetic 31,924-byte MP4 at 356 × 366. Playback advanced 1.50 seconds into 12.99 seconds with seven decoded frames at inspection. This verifies playback of the earlier file only. No new live recording was made.
-- The [Windows CI run](https://github.com/theja-valmiki/connecto/actions/runs/52015068434) passed on 67c809d. See the Phase 10 report for the separate installer result.
+- The [Windows CI run](https://github.com/theja-valmiki/connecto/actions/runs/52015068434) passed on 67c809d. The installer result follows below.
 
 ## Verified installer artifacts
 

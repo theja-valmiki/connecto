@@ -9,27 +9,11 @@
 
 ## 2. Tauri 2 Capability Review (`src-tauri/capabilities/default.json`)
 
-Phase 1 uses least-privilege window capabilities:
+The main window has scoped Tauri window controls. The viewer uses a separate capability. Review both files in `src-tauri/capabilities/` when changing IPC. Check roles and window identity in Rust. Navigation alone does not authorize a request.
 
-- Granted: `core:default` for window `"main"`.
-- Excluded: No `shell:allow-execute`, no unrestricted `fs:*` scopes, no arbitrary command runners.
+The application uses the download bootstrapper when WebView2 is missing. Keep Windows security controls enabled. See the [security report](SECURITY_REPORT.md) for current dependency findings and signing status.
 
-## 3. Rust Safety & IPC Hardening
-
-- Workspace lints enforce `unsafe_code = "deny"`, `unwrap_used = "deny"`, `expect_used = "deny"`, and `panic = "deny"`.
-- IPC commands accept strongly typed DTOs and return structured `CommandError` payloads (`code`, `message`, `recoverable`, `sourceModule`).
-- Future pairing secrets and trust tokens will be encrypted at rest using Windows DPAPI (`dualconnect-security`).
-
-## 4. Distribution & Installer Security Strategy
-
-- **WebView2 Strategy:** Tauri 2 uses the Windows default WebView2 Evergreen Bootstrapper (`embedBootstrapper` / `downloadBootstrapper` depending on distribution config; the default Evergreen Bootstrapper requires internet access during installation only if Edge WebView2 Runtime is not already present on the target machine; offline fixed-runtime or offline bootstrapper strategies can be evaluated in Phase 10).
-- **Code Signing:** Production Authenticode code signing (EV/OV certificate or Trusted Signing) is a **required future distribution milestone** before public Windows EXE/MSI distribution to satisfy Windows SmartScreen and Smart App Control trust checks. Windows security warnings and protections must never be disabled.
-
-## Phase 2 delivery · 0.2.0
-
-The recording picker requires an explicit selection. Playback accepts only a user-selected existing MP4 with a local drive path. The check rejects direct UNC and device paths. Drive mapping and junctions are not a storage sandbox. Diagnostic events exclude codes, captured material and file paths. Demo metadata is unencrypted and unsuitable for confidential data.
-
-## Phase 3 · 0.3.0
+## Pairing and trust
 
 The Windows application uses dpapi-store with its native Windows CurrentUser backend for one per-profile device credential and one optional peer pin. Private PKCS#8 keys are never sent over IPC. A local user account compromise remains outside this protection. Back up neither pairing codes nor decrypted key material in logs. A lost identity requires an explicit trust reset on the counterpart.
 
@@ -47,7 +31,7 @@ Window titles and handles stay on COM 2. Only local window indices are selectabl
 
 ## Phase 6 audio
 
-Only COM 1 can select and authorize a source. Pairing, saved trust, video and recording permissions do not grant audio. COM 2 may listen, suspend or request quality within a valid generation. The selected application scope includes child processes. System capture includes all sounds on the chosen render endpoint. No microphone, persistence of samples or automatic expansion of capture scope.
+Only COM 1 can select and authorize a source. Pairing, saved trust, video and recording permissions do not grant audio. COM 2 may listen, suspend or request quality within a valid generation. The selected application scope includes child processes. System capture includes all sounds on the chosen render endpoint. The source excludes microphones. Saving audio requires separate recording consent.
 
 ## Windows session boundaries
 
@@ -59,4 +43,4 @@ Only COM 2 main-window commands may open the SQLite catalog or accept binary MP4
 
 ## Phase 9 boundaries
 
-Management uses the established encrypted link, with independent session grants and local role checks. Paired identity alone grants no diagnostics. Native code checks the sender, envelope sequence, response ID, payload type, interval and event count. Raw messages never enter the diagnostic transport. Only the main window can request diagnostic storage. The console alone can import remote rows. Storage uses fixed paths and parameterized values. Local files inherit Windows profile protection. See [security review](PHASE_9_SECURITY_REPORT.md).
+Management uses the established encrypted link, with independent session grants and local role checks. Paired identity alone grants no diagnostics. Native code checks the sender, envelope sequence, response ID, payload type, interval and event count. Raw messages never enter the diagnostic transport. Only the main window can request diagnostic storage. The console alone can import remote rows. Storage uses fixed paths and parameterized values. Local files inherit Windows profile protection. See [security review](SECURITY_REPORT.md).

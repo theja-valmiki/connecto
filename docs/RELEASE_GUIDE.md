@@ -9,3 +9,9 @@ Use the release branch from develop for validation. Keep the stable production b
 5. Test clean install, upgrade and uninstall on disposable Windows machines. Verify stored preferences, pairing identity, library metadata and media backups. Record actual results. Sign the executable and both installers with approved Authenticode tooling before final checksums or obtain an explicit exception. This candidate has no signing credentials. Updater signatures require separate key management and a verified feed.
 6. After explicit approval of the release and the production merge, create the reviewed matching tag on main. A tag trigger or a manual draft job requires an existing matching tag. Choose a single route. Draft generation verifies the commit, refuses existing releases and checks hashes again. Only the draft job has write permission. Publication remains a separate manual decision. Do not use earlier workflow revisions that automatically publish.
 7. Review dependencies, the issue queue, installer signatures and Windows compatibility with each maintenance release. If a build regresses, halt distribution, preserve evidence and restore the previous reviewed package and backed-up data on a test machine first. Do not downgrade a live database without a migration plan.
+
+## Update trust and rollback checks
+
+Signed update checks are blocked. No verified feed and pinned update public key are configured. About shows the installed package version and explains that checks are unavailable. The simulated update prompt has been removed. The application does not download or execute an update.
+
+Before enabling checks, provision a signing key outside the repository, pin its public key in the client, publish signed artifacts and a versioned HTTPS manifest, and test invalid signatures, downgrade rejection, cancellation, offline use and rollback on Windows. The installer workflow alone does not provide an update trust chain.
