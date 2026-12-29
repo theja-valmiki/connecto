@@ -25,7 +25,30 @@ impl Quality {
     /// Reject invalid settings before allocating any graphics resources.
     #[must_use]
     pub fn valid(self) -> bool {
-        matches!(self.height, 0 | 720 | 1080 | 1440) && matches!(self.fps, 15 | 30 | 60)
+        matches!(self.height, 0 | 540 | 720 | 1080 | 1440) && matches!(self.fps, 15 | 30 | 60)
+    }
+    /// Select a temporary encoder cap without overwriting the viewer preference.
+    #[must_use]
+    pub fn effective(mut self, rate: u32) -> Self {
+        if !self.adaptive {
+            return self;
+        }
+        let cap = if rate < 800_000 {
+            540
+        } else if rate < 1_600_000 {
+            720
+        } else {
+            0
+        };
+        if cap != 0 && (self.height == 0 || self.height > cap) {
+            self.height = cap;
+        }
+        if rate < 1_100_000 {
+            self.fps = self.fps.min(15);
+        } else if rate < 3_000_000 {
+            self.fps = self.fps.min(30);
+        }
+        self
     }
     /// Fit an even-sized NV12 image without enlarging or stretching it.
     #[must_use]
@@ -46,6 +69,7 @@ impl Quality {
     #[must_use]
     pub fn bitrate(self) -> u32 {
         match (self.height, self.fps) {
+            (540, _) => 850_000,
             (720, _) => 1_500_000,
             (_, 60) => 6_000_000,
             _ => 3_000_000,
@@ -138,4 +162,20 @@ fn congestion_has_hysteresis() {
     assert_eq!(adapt(3_000_000, 3_000_000, 2_900_000), 3_000_000);
     assert_eq!(adapt(3_000_000, 3_000_000, 500_000), 500_000);
     assert_eq!(adapt(1_000_000, 3_000_000, 4_000_000), 1_125_000);
+}
+
+#[test]
+fn adaptive_caps_preserve_manual_limits_and_recover() {
+    let q = Quality::default();
+    let low = q.effective(500_000);
+    assert_eq!((low.height, low.fps), (540, 15));
+    assert_eq!(low.size(640, 360), Some((640, 360)));
+    assert_eq!(q.effective(1_300_000).height, 720);
+    assert_eq!(q.effective(3_000_000), q);
+    let manual = Quality {
+        adaptive: false,
+        ..q
+    };
+    assert_eq!(manual.effective(400_000), manual);
+    assert_eq!(low.effective(1_400_000), low);
 }
