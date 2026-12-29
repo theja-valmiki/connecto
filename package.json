@@ -14,6 +14,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "tauri": "tauri",
+    "tauri:build:signed": "powershell.exe -NoProfile -File scripts/build-signed.ps1",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
