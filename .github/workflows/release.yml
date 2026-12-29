@@ -6,6 +6,10 @@ on:
       - "v*.*.*"
   workflow_dispatch:
     inputs:
+      signing_inputs:
+        description: "Save unsigned Tauri build inputs for offline development signing"
+        type: boolean
+        default: false
       draft:
         description: "Create an unpublished draft from main for an existing approved version tag"
         type: boolean
@@ -94,6 +98,28 @@ jobs:
 
       - name: Build Windows production installers
         run: npm run tauri build -- --target x86_64-pc-windows-msvc
+
+      - name: Collect Tauri inputs for local signing
+        if: github.event_name == 'workflow_dispatch' && inputs.signing_inputs && !inputs.draft
+        shell: pwsh
+        run: |
+          $root = Resolve-Path target/x86_64-pc-windows-msvc/release
+          New-Item -ItemType Directory signing-inputs | Out-Null
+          foreach ($item in 'dualconnect.exe','nsis','wix','resources') {
+            Copy-Item -LiteralPath (Join-Path $root $item) -Destination signing-inputs -Recurse
+          }
+          git rev-parse HEAD | Set-Content signing-inputs/commit.txt -Encoding ascii
+          $root.Path | Set-Content signing-inputs/build-root.txt -Encoding ascii
+          (Resolve-Path src-tauri).Path | Set-Content signing-inputs/tauri-root.txt -Encoding ascii
+
+      - name: Upload unsigned build inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.signing_inputs && !inputs.draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-development-inputs
+          path: signing-inputs/
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Stage both installers and checksums
         shell: pwsh
