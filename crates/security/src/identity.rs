@@ -26,6 +26,26 @@ pub struct Pin {
     /// Most recent connection in Unix seconds.
     pub last: u64,
 }
+/// Operator-provided ICE endpoints stored alongside the local DPAPI identity.
+#[derive(Default, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ice {
+    /// Optional STUN endpoint.
+    pub stun: String,
+    /// Optional authenticated TURN endpoint.
+    pub turn: String,
+    /// Short-lived account.
+    pub username: String,
+    /// TURN password, never sent over signaling.
+    pub credential: String,
+    /// Explicitly approved UDP relay address on the sender.
+    pub relay: Option<std::net::IpAddr>,
+}
+impl Drop for Ice {
+    fn drop(&mut self) {
+        self.credential.zeroize();
+    }
+}
 #[derive(Serialize, Deserialize)]
 struct Secrets {
     cert: Vec<u8>,
@@ -33,6 +53,8 @@ struct Secrets {
     pin: Option<Pin>,
     #[serde(default)]
     others: Vec<Pin>,
+    #[serde(default)]
+    ice: Ice,
 }
 impl Drop for Secrets {
     fn drop(&mut self) {
@@ -51,6 +73,7 @@ pub fn fingerprint(cert: &[u8]) -> String {
 enum Change<'a> {
     Save(Option<Pin>),
     Revoke(&'a str),
+    Configure(Ice),
 }
 impl Identity {
     /// Make a new self-signed TLS device. First use requires OPAQUE.
@@ -64,6 +87,7 @@ impl Identity {
             key: c.signing_key.serialize_der(),
             pin: None,
             others: Vec::new(),
+            ice: Ice::default(),
         }))
     }
     /// Device TLS certificate.
@@ -75,6 +99,16 @@ impl Identity {
     #[must_use]
     pub fn pkcs8(&self) -> &[u8] {
         &self.0.key
+    }
+    /// ICE credentials for the local WebRTC engine only.
+    #[must_use]
+    pub fn ice(&self) -> &Ice {
+        &self.0.ice
+    }
+    /// Replace the encrypted ICE configuration.
+    #[must_use]
+    pub fn configure(&self, profile: &str, ice: Ice) -> Option<Self> {
+        Self::transaction(profile, Some((self.cert(), Change::Configure(ice))))
     }
     /// Previously approved peer.
     #[must_use]
@@ -165,6 +199,7 @@ impl Identity {
                     store.others.clear();
                     store.pin = None;
                 }
+                Change::Configure(ice) => store.ice = ice,
                 Change::Revoke(id) => {
                     store.others.retain(|p| p.peer.id != id);
                     if store.pin.as_ref().is_some_and(|p| p.peer.id == id) {
@@ -187,6 +222,27 @@ mod tests {
         let a = Identity::load(&profile).ok_or("DPAPI")?;
         let b = Identity::load(&profile).ok_or("DPAPI")?;
         assert_eq!(a.cert(), b.cert());
+        let b = b.update(&profile, None).ok_or("clear")?;
+        for id in ["one", "two"] {
+            b.update(
+                &profile,
+                Some(Pin {
+                    peer: Peer {
+                        id: id.into(),
+                        primary: true,
+                        name: id.into(),
+                    },
+                    address: "127.0.0.1:47921".into(),
+                    since: 1,
+                    last: 2,
+                }),
+            )
+            .ok_or("pin")?;
+        }
+        let saved = Identity::load(&profile).ok_or("load")?;
+        assert_eq!(saved.pins().count(), 2);
+        let after = saved.revoke(&profile, "one").ok_or("revoke")?;
+        assert!(after.find("two").is_some() && after.find("one").is_none());
         Ok(())
     }
 }

@@ -17,6 +17,7 @@ pub(super) struct Sender {
     rtc: Rtc,
     socket: UdpSocket,
     peer: IpAddr,
+    relay: Option<IpAddr>,
     mid: Option<Mid>,
     pub estimate: Option<u64>,
     pub keyframe: bool,
@@ -74,6 +75,7 @@ impl Sender {
                 rtc,
                 socket,
                 peer,
+                relay: crate::relay(),
                 mid: None,
                 estimate: None,
                 keyframe: false,
@@ -87,7 +89,9 @@ impl Sender {
         for _ in 0..64 {
             match self.rtc.poll_output().map_err(|_| err)? {
                 Output::Transmit(t) => {
-                    if t.destination.ip().to_canonical() != self.peer {
+                    if t.destination.ip().to_canonical() != self.peer
+                        && Some(t.destination.ip().to_canonical()) != self.relay
+                    {
                         return Err(err);
                     }
                     if let Err(e) = self.socket.send_to(&t.contents, t.destination)
@@ -112,7 +116,9 @@ impl Sender {
                     let mut buf = [0; 2048];
                     let input = match self.socket.recv_from(&mut buf) {
                         Ok((n, source)) => {
-                            if source.ip().to_canonical() != self.peer {
+                            if source.ip().to_canonical() != self.peer
+                                && Some(source.ip().to_canonical()) != self.relay
+                            {
                                 continue;
                             }
                             let Ok(contents) = buf[..n].try_into() else {

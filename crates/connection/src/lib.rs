@@ -148,6 +148,32 @@ pub fn manual(address: &str) -> std::result::Result<SocketAddr, Fault> {
     let a: SocketAddr = address.parse().map_err(|_| Fault::Address)?;
     endpoint(a.ip(), a.port())
 }
+/// Validate a user-entered numeric route. Off-LAN connections additionally
+/// require an exact previously paired device on both ends.
+/// # Errors
+/// Reject unsuitable addresses and system ports.
+pub fn routed(address: &str) -> std::result::Result<SocketAddr, Fault> {
+    let addr: SocketAddr = address.parse().map_err(|_| Fault::Address)?;
+    let ip = addr.ip().to_canonical();
+    if addr.port() < 1024
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || matches!(ip,IpAddr::V4(v) if v.is_broadcast() || v.octets()[0]==0)
+    {
+        return Err(Fault::Address);
+    }
+    Ok(SocketAddr::new(ip, addr.port()))
+}
+/// Candidate local addresses. This does not imply public reachability.
+#[must_use]
+pub fn interfaces() -> Vec<IpAddr> {
+    if_addrs::get_if_addrs()
+        .unwrap_or_default()
+        .iter()
+        .filter(|a| !a.is_loopback())
+        .map(if_addrs::Interface::ip)
+        .collect()
+}
 struct Listeners(TcpListener, Option<TcpListener>);
 impl Listeners {
     async fn open(port: u16) -> Result<Self> {
@@ -157,14 +183,14 @@ impl Listeners {
             .ok();
         Ok(Self(v4, v6))
     }
-    async fn accept(&self) -> Result<(TcpStream, SocketAddr)> {
+    async fn accept(&self, remote: bool) -> Result<(TcpStream, SocketAddr)> {
         loop {
             let pair = if let Some(v6) = &self.1 {
                 tokio::select! {a=self.0.accept()=>a?,b=v6.accept()=>b?}
             } else {
                 self.0.accept().await?
             };
-            if local(pair.1.ip()) {
+            if remote || local(pair.1.ip()) {
                 return Ok(pair);
             }
         }

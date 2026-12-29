@@ -72,3 +72,18 @@ pub mod worker;
 
 #[cfg(windows)]
 pub mod audio;
+
+/// A sender accepts ICE from its signaling peer or one locally approved TURN
+/// allocation IP. A remote offer cannot add addresses to this allowlist.
+static RELAY: std::sync::RwLock<Option<std::net::IpAddr>> = std::sync::RwLock::new(None);
+/// Configure the sole active session before creating any media workers.
+pub fn set_relay(ip: Option<std::net::IpAddr>) {
+    if let Ok(mut relay) = RELAY.write() {
+        *relay = ip;
+    }
+}
+/// Capture the route policy when opening a sender.
+#[must_use]
+pub fn relay() -> Option<std::net::IpAddr> {
+    RELAY.read().ok().and_then(|r| *r)
+}

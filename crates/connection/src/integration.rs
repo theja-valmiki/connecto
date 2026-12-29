@@ -79,6 +79,8 @@ async fn exercise() -> Result<()> {
                 port,
                 code: String::new().into(),
                 retry: 15,
+                selected: None,
+                remote: false,
             },
             rx1,
             move |e| {
@@ -97,6 +99,8 @@ async fn exercise() -> Result<()> {
                 port,
                 code: if remembered { String::new() } else { code }.into(),
                 retry: 0,
+                selected: None,
+                remote: false,
             },
             rx2,
             move |e| {
@@ -159,6 +163,8 @@ async fn exercise() -> Result<()> {
                     port,
                     code: String::new().into(),
                     retry: 0,
+                    selected: None,
+                    remote: false,
                 },
                 rx,
                 |_| {},

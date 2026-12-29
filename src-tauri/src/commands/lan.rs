@@ -72,6 +72,11 @@ pub enum Request {
     Devices,
     Forget,
     Peers,
+    Interfaces,
+    Ice,
+    ConfigureIce {
+        ice: lan::trust::Ice,
+    },
     Revoke {
         id: String,
     },
@@ -82,12 +87,18 @@ pub enum Request {
         port: u16,
         name: String,
         retry: u64,
+        selected: Option<String>,
+        #[serde(default)]
+        remote: bool,
     },
     Join {
         address: String,
         name: String,
         code: String,
         retry: u64,
+        selected: Option<String>,
+        #[serde(default)]
+        remote: bool,
     },
     Control {
         action: Action,
@@ -142,7 +153,37 @@ pub async fn lan_command(
         return Err(Fault::Denied);
     }
     let busy = jobs.task.as_ref().is_some_and(|t| !t.is_finished());
+    dispatch(&window, request, role, profile, &mut jobs, busy)
+}
+fn browse(window: &WebviewWindow, jobs: &mut Jobs) {
+    jobs.cancel();
+    let view = window.clone();
+    jobs.scan = Some(tokio::spawn(async move {
+        if let Err(error) = lan::discovery::browse(|items| {
+            let _ = view.emit_to("main", "lan-devices", items);
+        })
+        .await
+        {
+            let _ = view.emit_to("main", "lan-state", Event::Failed { error });
+        }
+    }));
+}
+fn dispatch(
+    window: &WebviewWindow,
+    request: Request,
+    role: DeviceRole,
+    profile: String,
+    jobs: &mut Jobs,
+    busy: bool,
+) -> Result<serde_json::Value, Fault> {
     match request {
+        Request::Ice => {
+            return serde_json::to_value(lan::trust::ice(&profile)?).map_err(|_| Fault::Storage);
+        }
+        Request::ConfigureIce { ice } if !busy => lan::trust::configure(&profile, ice)?,
+        Request::Interfaces => {
+            return serde_json::to_value(lan::interfaces()).map_err(|_| Fault::Address);
+        }
         Request::Peers => {
             return serde_json::to_value(lan::trust::list(&profile)?).map_err(|_| Fault::Storage);
         }
@@ -174,24 +215,18 @@ pub async fn lan_command(
             }
         }
         _ if busy => return Err(Fault::Busy),
-        Request::Browse if role == DeviceRole::Primary => {
-            jobs.cancel();
-            let view = window.clone();
-            jobs.scan = Some(tokio::spawn(async move {
-                if let Err(error) = lan::discovery::browse(|items| {
-                    let _ = view.emit_to("main", "lan-devices", items);
-                })
-                .await
-                {
-                    let _ = view.emit_to("main", "lan-state", Event::Failed { error });
-                }
-            }));
-        }
-        Request::Host { port, name, retry } if role == DeviceRole::Companion => {
+        Request::Browse if role == DeviceRole::Primary => browse(window, jobs),
+        Request::Host {
+            port,
+            name,
+            retry,
+            selected,
+            remote,
+        } if role == DeviceRole::Companion => {
             jobs.cancel();
             start(
                 window.clone(),
-                &mut jobs,
+                jobs,
                 lan::Config {
                     primary: false,
                     name,
@@ -200,6 +235,8 @@ pub async fn lan_command(
                     target: None,
                     code: String::new().into(),
                     retry,
+                    selected,
+                    remote,
                 },
             );
         }
@@ -208,15 +245,21 @@ pub async fn lan_command(
             name,
             code,
             retry,
+            selected,
+            remote,
         } if role == DeviceRole::Primary => {
-            let target = lan::manual(&address)?;
+            let target = if remote {
+                lan::routed(&address)?
+            } else {
+                lan::manual(&address)?
+            };
             if !code.is_empty() && (code.len() != 6 || !code.bytes().all(|b| b.is_ascii_digit())) {
                 return Err(Fault::Authentication);
             }
             jobs.cancel();
             start(
                 window.clone(),
-                &mut jobs,
+                jobs,
                 lan::Config {
                     primary: true,
                     name,
@@ -225,6 +268,8 @@ pub async fn lan_command(
                     target: Some(target),
                     code: code.into(),
                     retry,
+                    selected,
+                    remote,
                 },
             );
         }

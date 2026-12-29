@@ -16,6 +16,11 @@ impl Session {
     )]
     pub(super) async fn control(&mut self, link: &mut Link) -> Result<()> {
         let primary = self.local.primary;
+        dualconnect_media::set_relay(if link.trusted && self.cfg.remote {
+            self.identity.ice().relay
+        } else {
+            None
+        });
         let (video_tx, mut reports) = tokio::sync::mpsc::channel(12);
         let local = link.wire.get_ref().0.local_addr()?.ip().to_canonical();
         let make_plane = |sending| {
