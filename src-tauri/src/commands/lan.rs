@@ -71,6 +71,10 @@ impl Network {
 pub enum Request {
     Devices,
     Forget,
+    Peers,
+    Revoke {
+        id: String,
+    },
     Browse,
     StopBrowse,
     Cancel,
@@ -139,6 +143,14 @@ pub async fn lan_command(
     }
     let busy = jobs.task.as_ref().is_some_and(|t| !t.is_finished());
     match request {
+        Request::Peers => {
+            return serde_json::to_value(lan::trust::list(&profile)?).map_err(|_| Fault::Storage);
+        }
+        Request::Revoke { id } => {
+            jobs.cancel();
+            let _ = window.emit_to("main", "lan-state", Event::Disconnected);
+            lan::trust::revoke(&profile, &id)?;
+        }
         Request::Devices => {
             return serde_json::to_value(lan::trust::devices(&profile)?)
                 .map_err(|_| Fault::Storage);
@@ -162,7 +174,7 @@ pub async fn lan_command(
             }
         }
         _ if busy => return Err(Fault::Busy),
-        Request::Browse if role == DeviceRole::Companion => {
+        Request::Browse if role == DeviceRole::Primary => {
             jobs.cancel();
             let view = window.clone();
             jobs.scan = Some(tokio::spawn(async move {
@@ -175,13 +187,13 @@ pub async fn lan_command(
                 }
             }));
         }
-        Request::Host { port, name, retry } if role == DeviceRole::Primary => {
+        Request::Host { port, name, retry } if role == DeviceRole::Companion => {
             jobs.cancel();
             start(
                 window.clone(),
                 &mut jobs,
                 lan::Config {
-                    primary: true,
+                    primary: false,
                     name,
                     profile,
                     port,
@@ -196,7 +208,7 @@ pub async fn lan_command(
             name,
             code,
             retry,
-        } if role == DeviceRole::Companion => {
+        } if role == DeviceRole::Primary => {
             let target = lan::manual(&address)?;
             if !code.is_empty() && (code.len() != 6 || !code.bytes().all(|b| b.is_ascii_digit())) {
                 return Err(Fault::Authentication);
@@ -206,7 +218,7 @@ pub async fn lan_command(
                 window.clone(),
                 &mut jobs,
                 lan::Config {
-                    primary: false,
+                    primary: true,
                     name,
                     profile,
                     port: target.port(),

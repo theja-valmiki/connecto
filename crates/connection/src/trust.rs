@@ -28,6 +28,25 @@ pub fn devices(profile: &str) -> std::result::Result<(String, Option<Pin>), Faul
         id.pin().cloned(),
     ))
 }
+/// List trusted devices without exposing key material.
+/// # Errors
+/// Credential storage is unavailable.
+pub fn list(profile: &str) -> std::result::Result<Vec<Pin>, Fault> {
+    Ok(Identity::load(profile)
+        .ok_or(Fault::Storage)?
+        .pins()
+        .cloned()
+        .collect())
+}
+/// Revoke one stored device after cancellation.
+/// # Errors
+/// No such device or storage failure.
+pub fn revoke(profile: &str, id: &str) -> std::result::Result<(), Fault> {
+    Identity::load(profile)
+        .and_then(|i| i.revoke(profile, id))
+        .ok_or(Fault::Storage)?;
+    Ok(())
+}
 /// Caller must first shut down the session task.
 /// # Errors
 /// Fails closed on storage errors.
@@ -43,11 +62,11 @@ pub(super) fn remember(
     peer: &Peer,
     address: String,
 ) -> Result<Identity> {
-    matches(id.pin(), peer)?;
+    matches(id.find(&peer.id), peer)?;
     let pin = Pin {
         peer: peer.clone(),
         address,
-        since: id.pin().map_or_else(now, |p| p.since),
+        since: id.find(&peer.id).map_or_else(now, |p| p.since),
         last: now(),
     };
     id.update(profile, Some(pin)).ok_or(Fault::Storage)

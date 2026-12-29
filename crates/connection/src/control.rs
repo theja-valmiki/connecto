@@ -1,16 +1,14 @@
 use super::{
     Duration, Fault, Result,
     protocol::{Action, Body, Event, Frame, Permission},
-    read, send,
     session::{Link, Session},
+    signaling::{read, send, upgrade},
     timed, trust,
     video::Signal,
 };
+use futures_util::{SinkExt, StreamExt};
 use std::collections::HashMap;
-use tokio::{
-    io::AsyncWriteExt,
-    time::{Instant, interval_at},
-};
+use tokio::time::{Instant, interval_at};
 impl Session {
     #[expect(
         clippy::too_many_lines,
@@ -47,7 +45,8 @@ impl Session {
         );
         let mut requests = HashMap::new();
         let mut pending = HashMap::new();
-        let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
+        let (mut outgoing, mut incoming) =
+            timed(6, upgrade(&mut link.wire, primary)).await?.split();
         let (mut tx, mut rx) = (0_u64, 0_u64);
         // Tokio intervals tick immediately by default. Give a newly authenticated
         // peer a full period before the first ping, including after reconnect.
@@ -74,7 +73,7 @@ impl Session {
         let (result, mut samples) = tokio::sync::mpsc::channel(1);
         'control: loop {
             // Keep any partially read frame alive across outbound traffic.
-            let frame = read::<_, Frame>(&mut incoming);
+            let frame = read(&mut incoming);
             tokio::pin!(frame);
             loop {
                 let mut consumed = false;
@@ -224,8 +223,8 @@ None
         drop(outgoing_video);
         drop(incoming_video);
         let _ = tokio::time::timeout(Duration::from_secs(1), async {
-            let _ = outgoing.shutdown().await;
-            let _ = tokio::io::copy(&mut incoming, &mut tokio::io::sink()).await;
+            let _ = outgoing.close().await;
+            while let Some(Ok(_)) = incoming.next().await {}
         })
         .await;
         Ok(())

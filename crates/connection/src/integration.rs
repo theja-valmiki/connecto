@@ -72,7 +72,7 @@ async fn exercise() -> Result<()> {
         let (b, mut remote) = mpsc::unbounded_channel();
         let host = tokio::spawn(run(
             Config {
-                primary: true,
+                primary: false,
                 name: "Host".into(),
                 profile: one.into(),
                 target: None,
@@ -90,7 +90,7 @@ async fn exercise() -> Result<()> {
         };
         let mut join = tokio::spawn(run(
             Config {
-                primary: false,
+                primary: true,
                 name: "Peer".into(),
                 profile: two.into(),
                 target: Some(SocketAddr::from(([127, 0, 0, 1], port))),
@@ -127,7 +127,7 @@ async fn exercise() -> Result<()> {
             assert!(matches!(events.recv().await, Some(Event::Remembered)));
             assert!(matches!(remote.recv().await, Some(Event::Remembered)));
         }
-        let permission = Permission::Screen;
+        let permission = Permission::Window;
         tx2.send(Action::Request { permission })
             .await
             .map_err(|_| Fault::Disconnected)?;
@@ -152,7 +152,7 @@ async fn exercise() -> Result<()> {
             let (_keep, rx) = mpsc::channel(8);
             join = tokio::spawn(run(
                 Config {
-                    primary: false,
+                    primary: true,
                     name: "Peer".into(),
                     profile: two.into(),
                     target: Some(SocketAddr::from(([127, 0, 0, 1], port))),

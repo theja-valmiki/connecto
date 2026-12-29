@@ -31,6 +31,8 @@ struct Secrets {
     cert: Vec<u8>,
     key: Vec<u8>,
     pin: Option<Pin>,
+    #[serde(default)]
+    others: Vec<Pin>,
 }
 impl Drop for Secrets {
     fn drop(&mut self) {
@@ -45,6 +47,11 @@ pub struct Identity(Secrets);
 pub fn fingerprint(cert: &[u8]) -> String {
     hex::encode(Sha256::digest(cert))
 }
+#[cfg_attr(not(windows), allow(dead_code))]
+enum Change<'a> {
+    Save(Option<Pin>),
+    Revoke(&'a str),
+}
 impl Identity {
     /// Make a new self-signed TLS device. First use requires OPAQUE.
     /// # Errors
@@ -56,6 +63,7 @@ impl Identity {
             cert: c.cert.der().to_vec(),
             key: c.signing_key.serialize_der(),
             pin: None,
+            others: Vec::new(),
         }))
     }
     /// Device TLS certificate.
@@ -73,6 +81,21 @@ impl Identity {
     pub fn pin(&self) -> Option<&Pin> {
         self.0.pin.as_ref()
     }
+    /// Includes records written by the original single-peer store.
+    pub fn pins(&self) -> impl Iterator<Item = &Pin> {
+        self.0.pin.iter().chain(&self.0.others)
+    }
+    /// Look up a previously approved TLS fingerprint.
+    #[must_use]
+    pub fn find(&self, id: &str) -> Option<&Pin> {
+        self.pins().find(|p| p.peer.id == id)
+    }
+    /// Remove only the chosen credential while holding the same store lock.
+    #[must_use]
+    pub fn revoke(&self, profile: &str, id: &str) -> Option<Self> {
+        self.find(id)?;
+        Self::transaction(profile, Some((self.cert(), Change::Revoke(id))))
+    }
     /// Read or initialize an entry while holding the DPAPI store lock.
     #[must_use]
     pub fn load(profile: &str) -> Option<Self> {
@@ -81,14 +104,14 @@ impl Identity {
     /// Replace the trust record only for this identity.
     #[must_use]
     pub fn update(&self, profile: &str, pin: Option<Pin>) -> Option<Self> {
-        Self::transaction(profile, Some((self.cert(), pin)))
+        Self::transaction(profile, Some((self.cert(), Change::Save(pin))))
     }
     #[cfg(not(windows))]
-    fn transaction(_: &str, _: Option<(&[u8], Option<Pin>)>) -> Option<Self> {
+    fn transaction(_: &str, _: Option<(&[u8], Change<'_>)>) -> Option<Self> {
         None
     }
     #[cfg(windows)]
-    fn transaction(profile: &str, change: Option<(&[u8], Option<Pin>)>) -> Option<Self> {
+    fn transaction(profile: &str, change: Option<(&[u8], Change<'_>)>) -> Option<Self> {
         use dpapi_store::{Binding, BindingFields, Lookup, Origin, Store, Timing, WindowsOptions};
         let store = Store::windows(WindowsOptions::default());
         let binding = Binding::windows(BindingFields {
@@ -126,7 +149,29 @@ impl Identity {
             if cert != identity.cert() {
                 return None;
             }
-            identity.0.pin = pin;
+            let store = &mut identity.0;
+            match pin {
+                Change::Save(Some(next)) => {
+                    if let Some(old) = store.pin.take() {
+                        store.others.push(old);
+                    }
+                    store.others.retain(|p| p.peer.id != next.peer.id);
+                    if store.others.len() >= 32 {
+                        return None;
+                    }
+                    store.pin = Some(next);
+                }
+                Change::Save(None) => {
+                    store.others.clear();
+                    store.pin = None;
+                }
+                Change::Revoke(id) => {
+                    store.others.retain(|p| p.peer.id != id);
+                    if store.pin.as_ref().is_some_and(|p| p.peer.id == id) {
+                        store.pin = store.others.pop();
+                    }
+                }
+            }
         }
         let bytes = zeroize::Zeroizing::new(serde_json::to_vec(&identity.0).ok()?);
         store.set(&mut lock, &bytes).ok()?;

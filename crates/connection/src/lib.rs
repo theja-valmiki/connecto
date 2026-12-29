@@ -184,6 +184,7 @@ mod control;
 pub mod management;
 mod protocol;
 mod session;
+mod signaling;
 pub use protocol::{Action, Event, Permission};
 pub use session::{Config, run};
 #[cfg(test)]

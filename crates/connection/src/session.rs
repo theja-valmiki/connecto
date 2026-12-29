@@ -46,16 +46,22 @@ impl Session {
         resuming: bool,
     ) -> Result<(Wire, Peer, bool)> {
         let primary = self.local.primary;
-        let mut link = transport::negotiate(socket, &self.identity, primary).await?;
+        let mut link = transport::negotiate(socket, &self.identity, !primary).await?;
+        if resuming && !self.identity.pin().is_some_and(|p| p.peer.id == link.peer) {
+            return Err(Fault::Identity);
+        }
         let hello = Hello {
-            peer: self.local.clone(),
-            trusted: self.identity.pin().is_some(),
-            version: 1,
+            peer: Peer {
+                name: "Device".into(),
+                ..self.local.clone()
+            },
+            trusted: self.identity.find(&link.peer).is_some(),
+            version: 2,
             app: env!("CARGO_PKG_VERSION").into(),
         };
         send(&mut link.wire, &hello).await?;
-        let other: Hello = read(&mut link.wire).await?;
-        if other.version != 1 || other.app != hello.app {
+        let mut other: Hello = read(&mut link.wire).await?;
+        if other.version != 2 || other.app != hello.app {
             return Err(Fault::Version);
         }
         if other.peer.id != link.peer
@@ -64,12 +70,17 @@ impl Session {
         {
             return Err(Fault::Identity);
         }
-        let trusted = trust::matches(self.identity.pin(), &other.peer)? && other.trusted;
+        let trusted = trust::matches(self.identity.find(&link.peer), &other.peer)? && other.trusted;
         if !trusted {
             if resuming {
                 return Err(Fault::Identity);
             }
-            pairing::prove(&mut link, &self.local.id, primary, code).await?;
+            pairing::prove(&mut link, &self.local.id, !primary, code).await?;
+        }
+        send(&mut link.wire, &self.local.name).await?;
+        other.peer.name = read(&mut link.wire).await?;
+        if !super::valid_name(&other.peer.name) {
+            return Err(Fault::Identity);
         }
         Ok((link.wire, other.peer, trusted))
     }
@@ -179,7 +190,7 @@ pub async fn run(
     actions: Receiver<Action>,
     emit: impl Fn(Event) + Send + Sync + 'static,
 ) -> std::result::Result<(), Fault> {
-    if !super::valid_name(&cfg.name) || cfg.retry > 60 || cfg.primary == cfg.target.is_some() {
+    if !super::valid_name(&cfg.name) || cfg.retry > 60 || cfg.primary != cfg.target.is_some() {
         return Err(Fault::Denied);
     }
     let identity = Identity::load(&cfg.profile).ok_or(Fault::Storage)?;
@@ -195,7 +206,7 @@ pub async fn run(
         actions,
         emit: Box::new(emit),
     };
-    let listeners = if state.cfg.primary {
+    let listeners = if !state.cfg.primary {
         Some(Listeners::open(state.cfg.port).await?)
     } else {
         None
