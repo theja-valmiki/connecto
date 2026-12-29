@@ -1,3 +1,6 @@
+import { observeTransport } from "./mediaLifecycle";
+import { routes } from "./ice";
+import { sampleReader } from "./rtpMetrics";
 import { mediaPeer } from "./ice";
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
@@ -38,6 +41,7 @@ const initial = () => ({
   recordOnly: false,
   listening: false,
   level: null as number | null,
+  stats: "",
   effective: "",
   sink: "",
 });
@@ -48,6 +52,7 @@ export const useAudio = create(() => ({
 }));
 const set = useAudio.setState,
   get = useAudio.getState;
+let unwatch: (() => void) | undefined;
 let pc: RTCPeerConnection | undefined,
   player: HTMLAudioElement | undefined,
   ticket = 0,
@@ -71,8 +76,14 @@ function release() {
   clearInterval(timer);
   const old = pc;
   pc = undefined;
+  unwatch?.();
+  unwatch = undefined;
+  routes.setState({ audio: "" });
   old?.close();
+  get().track?.stop();
   if (player) {
+    player.onerror = null;
+    player.onplaying = null;
     player.pause();
     player.srcObject = null;
     player = undefined;
@@ -104,12 +115,14 @@ export function stopListening(error = "") {
     status: error ? "Interrupted" : "Available",
     level: null,
     error,
+    stats: "",
     effective: "",
     sink: "",
   });
 }
 function failed(current: RTCPeerConnection) {
-  if (pc === current) stopListening("Check your playback device and private LAN, then play again.");
+  if (pc === current)
+    stopListening("Check your playback device and network route, then play again.");
 }
 export function audioEvent(e: AudioEvent) {
   if (e.session !== session().id || session().phase !== "connected") return;
@@ -190,6 +203,7 @@ export function activity(level: number) {
   return level === 0 ? 0 : Math.max(0.01, Math.round(10000 * Math.min(level, 1)) / 100);
 }
 function measure(current: RTCPeerConnection) {
+  const read = sampleReader("audio");
   let busy = false;
   timer = window.setInterval(async () => {
     if (document.hidden || busy || current !== pc || !document.querySelector("[data-audio-meter]"))
@@ -203,9 +217,9 @@ function measure(current: RTCPeerConnection) {
         if (v.type === "inbound-rtp" && v.kind === "audio" && typeof v.audioLevel === "number")
           level = activity(v.audioLevel);
       });
-      set({ level });
+      set({ level, stats: read(stats) });
     } catch {
-      if (pc === current) set({ level: null });
+      if (pc === current) set({ level: null, stats: "" });
     } finally {
       busy = false;
     }
@@ -215,7 +229,7 @@ export async function listenAudio(recordOnly = false) {
   const { authorized, source, index } = get();
   if (pc && get().recordOnly && !recordOnly && player) {
     player.muted = get().muted;
-    set({ recordOnly: false, listening: true });
+    set({ recordOnly: false, listening: true, status: "Playing" });
     return;
   }
   if (!authorized || index >= 0 || pc) return;
@@ -227,9 +241,22 @@ export async function listenAudio(recordOnly = false) {
     set({ status: "Negotiating Opus", listening: !recordOnly, recordOnly: recordOnly, error: "" });
     ticket = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     deadline = window.setTimeout(() => failed(receiver), 20000);
-    receiver.onconnectionstatechange = () => {
-      if (["disconnected", "failed", "closed"].includes(receiver.connectionState)) failed(receiver);
-    };
+    unwatch = observeTransport(
+      receiver,
+      () => failed(receiver),
+      (active) => {
+        if (pc === receiver)
+          set({
+            status: active
+              ? "Recovering audio"
+              : get().recordOnly
+                ? "Recording audio"
+                : player
+                  ? "Playing"
+                  : "Negotiating Opus",
+          });
+      },
+    );
     receiver.ontrack = ({ track, receiver: rtp }) => {
       if (pc !== receiver || track.kind !== "audio" || player) return;
       track.onended = () => failed(receiver);
@@ -244,7 +271,7 @@ export async function listenAudio(recordOnly = false) {
       el.onplaying = () => {
         if (pc === receiver) {
           clearTimeout(deadline);
-          set({ status: "Playing", error: "" });
+          set({ status: get().recordOnly ? "Recording audio" : "Playing", error: "" });
         }
       };
       measure(receiver);

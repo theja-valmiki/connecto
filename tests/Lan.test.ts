@@ -142,8 +142,13 @@ it("releases the receiver on last close and keeps authorization for a new offer"
   vi.mocked(invoke).mockResolvedValue(undefined);
   try {
     const close = watchVideo();
+    const recorder = watchVideo();
     await Promise.resolve();
     close();
+    close();
+    await Promise.resolve();
+    expect(closePeer).not.toHaveBeenCalled();
+    recorder();
     await Promise.resolve();
     expect(closePeer).toHaveBeenCalledTimes(1);
     expect(useVideo.getState().authorized).toBe(true);

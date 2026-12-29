@@ -191,13 +191,43 @@ export function receive(e: Event) {
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
   const cleanup = bindManagement();
-  const monitorMedia = (s: { authorized: boolean }, p: { authorized: boolean }) => {
-    if (s.authorized !== p.authorized) record(s.authorized ? "MediaStarted" : "MediaStopped");
+  type State = { authorized: boolean; status: string; effective: string; error: string };
+  const monitor = (audio: boolean) => (s: State, p: State) => {
+    if (s.authorized !== p.authorized)
+      record(
+        audio
+          ? s.authorized
+            ? "AudioAuthorized"
+            : "AudioStopped"
+          : s.authorized
+            ? "ScreenAuthorized"
+            : "ScreenStopped",
+      );
+    if (s.error && s.error !== p.error) record(audio ? "AudioFailure" : "VideoFailure");
+    if (s.effective && s.effective !== p.effective) record("QualityChanged");
+    if (s.status !== p.status) {
+      if (s.status.startsWith("Recovering")) record("MediaInterrupted");
+      else if (s.status === "Playing")
+        record(
+          p.status.startsWith("Recovering")
+            ? "MediaRecovered"
+            : audio
+              ? "AudioPlaybackStarted"
+              : "VideoPlaybackStarted",
+        );
+    }
   };
   const observers = [
-    useVideo.subscribe(monitorMedia),
-    useOutgoing.subscribe(monitorMedia),
-    useAudio.subscribe(monitorMedia),
+    useVideo.subscribe(monitor(false)),
+    useOutgoing.subscribe(monitor(false)),
+    useAudio.subscribe(monitor(true)),
+    useAudio.subscribe((s, p) => {
+      if (s.sink !== p.sink && s.listening) record("PlaybackDeviceChanged");
+      if (!s.track && p.track) record("MediaReleased");
+    }),
+    useVideo.subscribe((s, p) => {
+      if (!s.media && p.media) record("MediaReleased");
+    }),
   ];
   const off = [
     listen<Event | VideoEvent | AudioEvent>("lan-state", ({ payload }) =>

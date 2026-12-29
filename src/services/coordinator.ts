@@ -1,3 +1,4 @@
+import { recordingInputs } from "./mediaLifecycle";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useSession, session } from "./session";
@@ -127,12 +128,12 @@ export function runRecordings() {
       a = useAudio.getState(),
       v = (out ? useOutgoing : useVideo).getState();
     if (!valid(out)) return;
-    const video = v.media?.getVideoTracks()[0];
-    if (!out && (!video || video.readyState !== "live")) return;
-    const audio =
-      !out && !videoOnly && s.allowed.recordAudio && a.authorized && a.track?.readyState === "live"
-        ? a.track
-        : undefined;
+    const inputs = out
+      ? undefined
+      : recordingInputs(v.media, a.track, !videoOnly && s.allowed.recordAudio && a.authorized);
+    if (!out && !inputs) return;
+    const video = inputs?.video,
+      audio = inputs?.audio;
     return {
       key: [s.id, v.source, video?.id, audio?.id].join("/"),
       audio,

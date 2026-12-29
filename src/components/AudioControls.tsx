@@ -156,6 +156,7 @@ export function AudioPlayback({ compact = false }: { compact?: boolean }) {
           <Typography variant="caption">
             Signal · {a.level === null ? "Unavailable" : a.level === 0 ? "Silent" : a.level + "%"}
           </Typography>
+          {a.stats && <Typography variant="caption">{a.stats}</Typography>}
           <LinearProgress
             data-audio-meter
             aria-label="Incoming audio activity"

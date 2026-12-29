@@ -1,3 +1,6 @@
+import { record } from "./events";
+import { observeTransport } from "./mediaLifecycle";
+import { routes } from "./ice";
 import { mediaPeer } from "./ice";
 import { listen } from "@tauri-apps/api/event";
 import { library } from "./recordings";
@@ -49,6 +52,7 @@ export const useOutgoing = create(initial);
 export const useWindowQuality = create(() => ({ ...mediaDefaults }));
 const set = useVideo.setState;
 const sendState = useOutgoing.setState;
+let unwatch: (() => void) | undefined;
 let receiver: RTCPeerConnection | undefined,
   ticket = 0,
   alarm = 0,
@@ -84,6 +88,9 @@ export function sendSignal(signal: Signal) {
 function closeReceiver(suspend: boolean) {
   const pc = receiver;
   receiver = undefined;
+  unwatch?.();
+  unwatch = undefined;
+  routes.setState({ video: "" });
   clearTimeout(alarm);
   pc?.close();
   useVideo
@@ -169,7 +176,9 @@ export function videoEvent(e: VideoEvent) {
         effective: "",
       });
     }
-    if (s.kind === "live")
+    if (s.kind === "live") {
+      if (!current.effective || current.effective.includes("Hardware") !== s.hardware)
+        record(s.hardware ? "HardwareEncoder" : "SoftwareEncoder");
       update({
         status: e.outgoing ? "Sending video" : current.status,
         minimized: false,
@@ -183,8 +192,9 @@ export function videoEvent(e: VideoEvent) {
           " FPS target · " +
           (s.rate / 1e6).toFixed(2) +
           " Mbps target · " +
-          (s.hardware ? "Hardware preferred" : "Software"),
+          (s.hardware ? "Hardware" : "Software"),
       });
+    }
     if (s.kind === "suspend")
       update({ status: "Authorized · viewer suspended", effective: "", rate: 0 });
     if (s.kind === "answer") {
@@ -204,7 +214,7 @@ export function playbackFailed() {
   closeReceiver(true);
   set({
     status: "Interrupted",
-    error: "Video failed. Check H.264 support and private LAN access, then retry.",
+    error: "Video failed. Check H.264 support and the selected network route, then retry.",
   });
 }
 export async function startReceiver() {
@@ -220,10 +230,22 @@ export async function startReceiver() {
     alarm = window.setTimeout(() => {
       if (receiver === pc) playbackFailed();
     }, 20000);
-    pc.onconnectionstatechange = () => {
-      if (receiver === pc && ["failed", "closed", "disconnected"].includes(pc.connectionState))
-        playbackFailed();
-    };
+    unwatch = observeTransport(
+      pc,
+      () => {
+        if (receiver === pc) playbackFailed();
+      },
+      (active) => {
+        if (receiver === pc)
+          set({
+            status: active
+              ? "Recovering video"
+              : useVideo.getState().media
+                ? "Playing"
+                : "Waiting for video",
+          });
+      },
+    );
     pc.ontrack = (e) => {
       if (pc !== receiver || e.track.kind !== "video") return;
       alignPlayout(e.receiver);
@@ -261,8 +283,11 @@ export function presented() {
 }
 export function watchVideo() {
   users++;
+  let released = false;
   void startReceiver();
   return () => {
+    if (released) return;
+    released = true;
     users--;
     queueMicrotask(() => {
       if (!users) closeReceiver(true);
