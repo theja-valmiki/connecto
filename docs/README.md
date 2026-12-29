@@ -12,11 +12,15 @@
 
 | Question                                               | Reference                                                                    |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| What is complete and what still needs a physical test? | [Phase 1–10 checklist](PHASE_WISE_FINAL_TESTING.md)                          |
+| What is complete and what still needs a physical test? | [Phase 1–11 checklist](PHASE_WISE_FINAL_TESTING.md)                          |
 | Which packages were built and verified?                | [Test results and hashes](TEST_REPORT.md#verified-installer-artifacts)       |
 | Which targets were missed?                             | [Performance measurements](PERFORMANCE_REPORT.md)                            |
 | Which advisories and signing issues remain?            | [Security report](SECURITY_REPORT.md)                                        |
 | What changed for this candidate?                       | [Release notes](RELEASE_NOTES.md) and [Phase 10 summary](PHASE_10_REPORT.md) |
+
+## Development signing
+
+See the [Phase 11 report](PHASE_11_REPORT.md), [baseline](PHASE_11_BASELINE_REPORT.md), [signed artifact evidence](PHASE_11_SIGNING_REPORT.md) and [Phase 12 plan](PHASE_12_READINESS.md). Follow the [key guide](DEVELOPMENT_SIGNING_GUIDE.md), [build instructions](SIGNED_BUILD_GUIDE.md) and [test computer trust procedure](CERTIFICATE_TRUST_GUIDE.md).
 
 ## Develop and maintain
 

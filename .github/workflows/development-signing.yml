@@ -1,0 +1,63 @@
+name: Sign Windows development build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    environment: development-signing
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Provision approved development certificate
+        shell: powershell
+        env:
+          PFX_DATA: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
+          PIN: ${{ secrets.WINDOWS_SIGNING_CERT_THUMBPRINT }}
+        run: |
+          if ($env:PIN -notmatch '^[0-9a-f]{40}$' -or !$env:PFX_DATA -or !$env:PFX_PASSWORD) { throw 'Missing signing credentials' }
+          if (Test-Path "Cert:\CurrentUser\My\$env:PIN") { throw 'Use a fresh runner' }
+          $file = Join-Path $env:RUNNER_TEMP 'development.pfx'
+          try {
+            [IO.File]::WriteAllBytes($file,[Convert]::FromBase64String($env:PFX_DATA))
+            $password = ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force
+            $data = Get-PfxData -FilePath $file -Password $password
+            if ($data.EndEntityCertificates.Count -ne 1 -or $data.OtherCertificates.Count -or $data.EndEntityCertificates[0].Thumbprint -ne $env:PIN) { throw 'Expected only the approved development certificate' }
+            New-Item -ItemType File "$env:RUNNER_TEMP/signing-import" | Out-Null
+            Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password $password | Out-Null
+          } finally {
+            if (Test-Path $file) { Remove-Item -LiteralPath $file }
+          }
+      - name: Build and verify
+        id: build
+        shell: powershell
+        env:
+          DUALCONNECT_SIGNER: ${{ secrets.WINDOWS_SIGNING_CERT_THUMBPRINT }}
+        run: |
+          ./scripts/build-signed.ps1
+      - name: Remove temporary signing key
+        if: always()
+        shell: powershell
+        env:
+          PIN: ${{ secrets.WINDOWS_SIGNING_CERT_THUMBPRINT }}
+        run: |
+          if ((Test-Path "$env:RUNNER_TEMP/signing-import") -and $env:PIN -match '^[0-9a-f]{40}$' -and (Test-Path "Cert:\CurrentUser\My\$env:PIN")) {
+            Remove-Item -LiteralPath "Cert:\CurrentUser\My\$env:PIN" -DeleteKey
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-windows-x64
+          path: ${{ steps.build.outputs.directory }}
+          if-no-files-found: error
+          retention-days: 7

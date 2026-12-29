@@ -57,6 +57,8 @@ Thumbs.db
 *.pfx
 *.p12
 *.jks
+*.pvk
+*.snk
 
 # Local IDE / machine-specific config
 .vscode/*

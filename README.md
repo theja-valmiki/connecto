@@ -58,3 +58,7 @@ npm run tauri:build
 [Browse all guides, test evidence and release procedures](docs/README.md)
 
 [Architecture](docs/ARCHITECTURE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+## Windows development signing
+
+See the [Phase 11 status](docs/PHASE_11_REPORT.md) and [signed build guide](docs/SIGNED_BUILD_GUIDE.md) for internal testing. Existing release artifacts retain their original signatures and hashes.
