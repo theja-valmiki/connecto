@@ -23,6 +23,8 @@ pub struct Config {
     pub target: Option<SocketAddr>,
     pub code: Zeroizing<String>,
     pub retry: u64,
+    pub selected: Option<String>,
+    pub remote: bool,
 }
 pub(super) struct Session {
     pub cfg: Config,
@@ -46,16 +48,30 @@ impl Session {
         resuming: bool,
     ) -> Result<(Wire, Peer, bool)> {
         let primary = self.local.primary;
-        let mut link = transport::negotiate(socket, &self.identity, primary).await?;
+        let mut link = transport::negotiate(socket, &self.identity, !primary).await?;
+        if self
+            .cfg
+            .selected
+            .as_ref()
+            .is_some_and(|id| id != &link.peer)
+        {
+            return Err(Fault::Identity);
+        }
+        if resuming && self.identity.pin().is_none_or(|p| p.peer.id != link.peer) {
+            return Err(Fault::Identity);
+        }
         let hello = Hello {
-            peer: self.local.clone(),
-            trusted: self.identity.pin().is_some(),
-            version: 1,
+            peer: Peer {
+                name: "Device".into(),
+                ..self.local.clone()
+            },
+            trusted: self.identity.find(&link.peer).is_some(),
+            version: 2,
             app: env!("CARGO_PKG_VERSION").into(),
         };
         send(&mut link.wire, &hello).await?;
-        let other: Hello = read(&mut link.wire).await?;
-        if other.version != 1 || other.app != hello.app {
+        let mut other: Hello = read(&mut link.wire).await?;
+        if other.version != 2 || other.app != hello.app {
             return Err(Fault::Version);
         }
         if other.peer.id != link.peer
@@ -64,18 +80,23 @@ impl Session {
         {
             return Err(Fault::Identity);
         }
-        let trusted = trust::matches(self.identity.pin(), &other.peer)? && other.trusted;
+        let trusted = trust::matches(self.identity.find(&link.peer), &other.peer)? && other.trusted;
         if !trusted {
-            if resuming {
+            if resuming || self.cfg.selected.is_some() {
                 return Err(Fault::Identity);
             }
-            pairing::prove(&mut link, &self.local.id, primary, code).await?;
+            pairing::prove(&mut link, &self.local.id, !primary, code).await?;
+        }
+        send(&mut link.wire, &self.local.name).await?;
+        other.peer.name = read(&mut link.wire).await?;
+        if !super::valid_name(&other.peer.name) {
+            return Err(Fault::Identity);
         }
         Ok((link.wire, other.peer, trusted))
     }
     async fn host(&mut self, listener: &Listeners, resuming: bool) -> Result<Link> {
         let mut challenge = Challenge::new();
-        let beacon = if cfg!(test) {
+        let beacon = if cfg!(test) || self.cfg.remote {
             Err(Fault::Discovery)
         } else {
             discovery::advertise(&self.local.id, &self.local.name, self.cfg.port)
@@ -93,9 +114,15 @@ impl Session {
                     advertised: beacon.is_ok(),
                 });
             }
-            let (socket, mut address) = timeout_at(challenge.expires, listener.accept())
-                .await
-                .map_err(|_| Fault::Expired)??;
+            let (socket, mut address) = if self.cfg.selected.is_some() {
+                let pair = listener.accept(self.cfg.remote).await?;
+                challenge = Challenge::new();
+                pair
+            } else {
+                timeout_at(challenge.expires, listener.accept(self.cfg.remote))
+                    .await
+                    .map_err(|_| Fault::Expired)??
+            };
             address.set_port(self.cfg.port);
             if !resuming {
                 challenge.attempt()?;
@@ -142,7 +169,17 @@ impl Session {
     }
     async fn join(&self, resuming: bool) -> Result<Link> {
         let address = self.cfg.target.ok_or(Fault::Address)?;
-        let socket = dial(address).await?;
+        let socket = if self.cfg.remote {
+            let route = super::routed(&address.to_string())?;
+            timed(6, async {
+                TcpStream::connect(route)
+                    .await
+                    .map_err(|_| Fault::Unreachable)
+            })
+            .await?
+        } else {
+            dial(address).await?
+        };
         let (mut wire, peer, trusted) =
             timed(12, self.verify(socket, &self.cfg.code, resuming)).await?;
         if !resuming {
@@ -179,10 +216,19 @@ pub async fn run(
     actions: Receiver<Action>,
     emit: impl Fn(Event) + Send + Sync + 'static,
 ) -> std::result::Result<(), Fault> {
-    if !super::valid_name(&cfg.name) || cfg.retry > 60 || cfg.primary == cfg.target.is_some() {
+    if !super::valid_name(&cfg.name) || cfg.retry > 60 || cfg.primary != cfg.target.is_some() {
         return Err(Fault::Denied);
     }
     let identity = Identity::load(&cfg.profile).ok_or(Fault::Storage)?;
+    if cfg.remote && cfg.selected.is_none()
+        || cfg.selected.as_ref().is_some_and(|id| {
+            identity
+                .find(id)
+                .is_none_or(|p| p.peer.primary == cfg.primary)
+        })
+    {
+        return Err(Fault::Identity);
+    }
     let local = Peer {
         name: cfg.name.clone(),
         primary: cfg.primary,
@@ -196,9 +242,9 @@ pub async fn run(
         emit: Box::new(emit),
     };
     let listeners = if state.cfg.primary {
-        Some(Listeners::open(state.cfg.port).await?)
-    } else {
         None
+    } else {
+        Some(Listeners::open(state.cfg.port).await?)
     };
     let mut link = state.connect(listeners.as_ref(), false).await?;
     zeroize::Zeroize::zeroize(&mut *state.cfg.code);

@@ -1,3 +1,9 @@
+import { useLan } from "@services/lan";
+import { Typography } from "@mui/material";
+import { useEffect } from "react";
+import { useAppStore } from "@stores/useAppStore";
+import { resumeLocal } from "@services/lan";
+import { AppCard, PageHeader } from "@components/common";
 import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
@@ -17,10 +23,25 @@ const Settings = lazy(() =>
   import("@features/settings").then((m) => ({ default: m.SettingsPage })),
 );
 export default function ConsoleEntry() {
+  useEffect(() => {
+    void resumeLocal(false, useAppStore.getState().deviceName);
+  }, []);
+  const phase = useLan((s) => s.phase);
   const theme = useTheme();
   return (
     <MainLayout resolvedTheme={theme.palette.mode}>
       <Routes>
+        <Route
+          path="chat"
+          element={
+            <AppCard>
+              <PageHeader
+                title="Chat & Suggestions"
+                description="Messaging is planned for Phase 14. No messages can be sent yet."
+              />
+            </AppCard>
+          }
+        />
         <Route index element={<Dashboard />} />
         <Route path="settings" element={<Settings role="COM2" />} />
         <Route path="diagnostics" element={<Diagnostics home="/console" />} />
@@ -31,6 +52,21 @@ export default function ConsoleEntry() {
         <Route path="logs" element={<Logs />} />
         <Route path="*" element={<Navigate replace to="/console" />} />
       </Routes>
+      <Typography
+        role="status"
+        variant="caption"
+        sx={{
+          position: "fixed",
+          bottom: 4,
+          right: 12,
+          pointerEvents: "none",
+          bgcolor: "background.paper",
+          px: 1,
+          color: phase === "Connected" ? "success.main" : "text.secondary",
+        }}
+      >
+        ● {phase}
+      </Typography>
     </MainLayout>
   );
 }

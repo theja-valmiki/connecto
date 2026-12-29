@@ -17,6 +17,7 @@ pub(super) struct Sender {
     rtc: Rtc,
     socket: UdpSocket,
     peer: IpAddr,
+    relay: Option<IpAddr>,
     mid: Option<Mid>,
     pub estimate: Option<u64>,
     pub keyframe: bool,
@@ -35,8 +36,21 @@ impl Sender {
     ) -> Result<(Self, String)> {
         let error = Failure::Negotiation;
         let socket = UdpSocket::bind((local, 0)).map_err(|_| error)?;
-        socket.set_nonblocking(true).map_err(|_| error)?;
+
         let addr = socket.local_addr().map_err(|_| error)?;
+        let mapped = crate::STUN
+            .read()
+            .ok()
+            .and_then(|s| *s)
+            .filter(|s| s.is_ipv4() == addr.is_ipv4())
+            .and_then(|s| {
+                stunclient::StunClient::new(s)
+                    .set_timeout(Duration::from_millis(1500))
+                    .query_external_address(&socket)
+                    .ok()
+            })
+            .filter(|s| *s != addr && s.ip() != addr.ip());
+        socket.set_nonblocking(true).map_err(|_| error)?;
         let mut config = RtcConfig::new()
             .set_crypto_provider(std::sync::Arc::new(str0m::crypto::from_feature_flags()))
             .set_fingerprint_verification(true)
@@ -53,12 +67,28 @@ impl Sender {
         let mut rtc = config.build(Instant::now());
         rtc.add_local_candidate(Candidate::host(addr, "udp").map_err(|_| error)?)
             .ok_or(error)?;
+        if let Some(public) = mapped {
+            rtc.add_local_candidate(
+                Candidate::server_reflexive(public, addr, "udp").map_err(|_| error)?,
+            )
+            .ok_or(error)?;
+        }
         let offer = SdpOffer::from_sdp_string(sdp).map_err(|_| error)?;
         let answer = rtc
             .sdp_api()
             .accept_offer(offer)
             .map_err(|_| error)?
             .to_sdp_string();
+        let answer = if mapped.is_some() {
+            answer
+                .lines()
+                .filter(|l| !l.starts_with("a=candidate:") || l.contains(" typ srflx"))
+                .collect::<Vec<_>>()
+                .join("\r\n")
+                + "\r\n"
+        } else {
+            answer
+        };
         if !answer.contains("a=sendonly")
             || !answer.to_ascii_lowercase().contains(if audio {
                 "opus/48000/2"
@@ -74,6 +104,7 @@ impl Sender {
                 rtc,
                 socket,
                 peer,
+                relay: crate::relay(),
                 mid: None,
                 estimate: None,
                 keyframe: false,
@@ -87,7 +118,9 @@ impl Sender {
         for _ in 0..64 {
             match self.rtc.poll_output().map_err(|_| err)? {
                 Output::Transmit(t) => {
-                    if t.destination.ip().to_canonical() != self.peer {
+                    if t.destination.ip().to_canonical() != self.peer
+                        && Some(t.destination.ip().to_canonical()) != self.relay
+                    {
                         return Err(err);
                     }
                     if let Err(e) = self.socket.send_to(&t.contents, t.destination)
@@ -112,7 +145,9 @@ impl Sender {
                     let mut buf = [0; 2048];
                     let input = match self.socket.recv_from(&mut buf) {
                         Ok((n, source)) => {
-                            if source.ip().to_canonical() != self.peer {
+                            if source.ip().to_canonical() != self.peer
+                                && Some(source.ip().to_canonical()) != self.relay
+                            {
                                 continue;
                             }
                             let Ok(contents) = buf[..n].try_into() else {

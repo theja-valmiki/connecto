@@ -1,16 +1,14 @@
 use super::{
     Duration, Fault, Result,
     protocol::{Action, Body, Event, Frame, Permission},
-    read, send,
     session::{Link, Session},
+    signaling::{read, send, upgrade},
     timed, trust,
     video::Signal,
 };
+use futures_util::{SinkExt, StreamExt};
 use std::collections::HashMap;
-use tokio::{
-    io::AsyncWriteExt,
-    time::{Instant, interval_at},
-};
+use tokio::time::{Instant, interval_at};
 impl Session {
     #[expect(
         clippy::too_many_lines,
@@ -18,6 +16,20 @@ impl Session {
     )]
     pub(super) async fn control(&mut self, link: &mut Link) -> Result<()> {
         let primary = self.local.primary;
+        dualconnect_media::set_relay(if link.trusted && self.cfg.remote {
+            self.identity.ice().relay
+        } else {
+            None
+        });
+        dualconnect_media::set_stun(if link.trusted && self.cfg.remote {
+            self.identity
+                .ice()
+                .stun
+                .strip_prefix("stun:")
+                .and_then(|s| s.parse().ok())
+        } else {
+            None
+        });
         let (video_tx, mut reports) = tokio::sync::mpsc::channel(12);
         let local = link.wire.get_ref().0.local_addr()?.ip().to_canonical();
         let make_plane = |sending| {
@@ -47,7 +59,9 @@ impl Session {
         );
         let mut requests = HashMap::new();
         let mut pending = HashMap::new();
-        let (mut incoming, mut outgoing) = tokio::io::split(&mut link.wire);
+        let (mut outgoing, mut incoming) =
+            timed(6, upgrade(&mut link.wire, primary)).await?.split();
+        let (mut offered, mut received) = (false, false);
         let (mut tx, mut rx) = (0_u64, 0_u64);
         // Tokio intervals tick immediately by default. Give a newly authenticated
         // peer a full period before the first ping, including after reconnect.
@@ -74,7 +88,7 @@ impl Session {
         let (result, mut samples) = tokio::sync::mpsc::channel(1);
         'control: loop {
             // Keep any partially read frame alive across outbound traffic.
-            let frame = read::<_, Frame>(&mut incoming);
+            let frame = read(&mut incoming);
             tokio::pin!(frame);
             loop {
                 let mut consumed = false;
@@ -90,6 +104,10 @@ impl Session {
                     Some(packet) = samples.recv() => gate.route(true,packet).map(Body::Management),
 action = self.actions.recv() => match action {
 Some(Action::Cadence{session,seconds}) if primary && session==link.id => {gate.cadence(seconds);None}
+                        Some(Action::DataSdp{session,sdp}) if session==link.id && !offered && (primary || received) && super::signaling::data_only(&sdp) => {
+                            offered=true;
+                            Some(Body::DataSdp(sdp))
+                        }
                         Some(Action::Manage{session,packet}) if session==link.id => gate.route(primary,packet).map(Body::Management),
                         Some(Action::Tap{session,source,sink}) if !primary && session==link.id => {outgoing_video.tap(source,sink);None}
                         Some(Action::Recording{session,screen,audio,window}) if !primary && session==link.id=>Some(Body::Recording(screen,audio,window)),
@@ -175,6 +193,13 @@ Some(Action::Cadence{session,seconds}) if primary && session==link.id => {gate.c
                                 None
                             }
                             Body::Disconnect => break 'control,
+                            Body::DataSdp(sdp) if !received && (!primary || offered) => {
+                                received=true;
+                                if let Some(sdp)=super::signaling::filter_data(&sdp,link.address.ip().to_canonical(),dualconnect_media::relay()){
+                                    (self.emit)(Event::DataSdp{link:link.id.clone(),sdp});
+                                }
+                                None
+                            }
                             Body::Management(packet) => {
 use super::management::{Packet,sample};
 match gate.route(!primary,packet) {
@@ -224,8 +249,8 @@ None
         drop(outgoing_video);
         drop(incoming_video);
         let _ = tokio::time::timeout(Duration::from_secs(1), async {
-            let _ = outgoing.shutdown().await;
-            let _ = tokio::io::copy(&mut incoming, &mut tokio::io::sink()).await;
+            let _ = outgoing.close().await;
+            while let Some(Ok(_)) = incoming.next().await {}
         })
         .await;
         Ok(())

@@ -1,3 +1,4 @@
+import { mediaPeer } from "./ice";
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { session, useSession } from "./session";
@@ -220,7 +221,7 @@ export async function listenAudio(recordOnly = false) {
   if (!authorized || index >= 0 || pc) return;
   let current: RTCPeerConnection | undefined;
   try {
-    const receiver = new RTCPeerConnection({ iceServers: [], bundlePolicy: "max-bundle" });
+    const receiver = mediaPeer("audio");
     current = receiver;
     pc = receiver;
     set({ status: "Negotiating Opus", listening: !recordOnly, recordOnly: recordOnly, error: "" });

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Box, Button, Paper, Radio, RadioGroup, Stack, Typography } from "@mui/material";
+import { Box, TextField, Button, Paper, Radio, RadioGroup, Stack, Typography } from "@mui/material";
 import Computer from "@mui/icons-material/ComputerOutlined";
 import Console from "@mui/icons-material/SpaceDashboardOutlined";
 import Arrow from "@mui/icons-material/ArrowForward";
 import { OnboardingLayout } from "@layouts/OnboardingLayout";
 import { useAppStore } from "@stores/useAppStore";
-import type { Role } from "@/types/preferences";
+import { validName, type Role } from "@/types/preferences";
 import { version } from "../../../package.json";
 
 const choices = [
@@ -15,7 +15,9 @@ const choices = [
 
 export default function OnboardingPage() {
   const [role, select] = useState<Role | null>(null);
-  const name = useAppStore((s) => s.deviceName || s.hostname);
+  const original = useAppStore((s) => s.deviceName || s.hostname);
+  const [username, edit] = useState<string | null>(null);
+  const name = role === "COM1" ? (username ?? original).trim() : original;
   const saving = useAppStore((s) => s.saving);
   const update = useAppStore((s) => s.updatePreferences);
   return (
@@ -79,14 +81,26 @@ export default function OnboardingPage() {
           </Paper>
         ))}
       </RadioGroup>
-      <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
-        Device: <strong>{name}</strong>
-      </Typography>
+      {role === "COM1" ? (
+        <TextField
+          fullWidth
+          label="Username"
+          value={username ?? original}
+          disabled={saving}
+          onChange={(e) => edit(e.target.value)}
+          error={!validName(name)}
+          helperText="1–64 characters. Shared only after authentication."
+        />
+      ) : (
+        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
+          Device: <strong>{name}</strong>
+        </Typography>
+      )}
       <Button
         variant="contained"
         endIcon={<Arrow />}
         sx={{ my: 2, minWidth: 180 }}
-        disabled={!role || saving}
+        disabled={!role || saving || !validName(name)}
         onClick={() => {
           if (role) void update({ role, deviceName: name });
         }}

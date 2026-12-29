@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useAppStore } from "@stores/useAppStore";
+import { resumeLocal } from "@services/lan";
 import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ClientLayout } from "@layouts/ClientLayout";
@@ -7,6 +10,9 @@ const Settings = lazy(() =>
 );
 const Diagnostics = lazy(() => import("@features/dashboard/Diagnostics"));
 export default function ClientEntry() {
+  useEffect(() => {
+    void resumeLocal(true, useAppStore.getState().deviceName);
+  }, []);
   return (
     <ClientLayout>
       <Routes>

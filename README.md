@@ -2,7 +2,7 @@
 
 **Windows x64 · 1.0.0-rc.1 · Internal testing only**
 
-DualConnect connects two Windows PCs on a private LAN. COM 1 controls screen and application or system audio sharing. COM 2 views approved media, sends a selected window back and manages local recordings, diagnostics and approved settings. There is no remote input or cloud relay.
+DualConnect connects two Windows PCs on a private LAN. COM 1 controls screen and application or system audio sharing. COM 2 views approved media, sends a selected window back and manages local recordings, diagnostics and approved settings. Phase 12 adds optional routed connections and user-configured TURN. Remote input is unavailable.
 
 ```text
 COM 1 primary                         COM 2 console
@@ -13,10 +13,10 @@ Local approval             <------->  Authenticated management requests
 
 ## First session
 
-Use Windows 11 x64 with WebView2 and current graphics drivers. Hardware acceleration, available memory, display configuration and LAN quality affect results. Windows 10 22H2 remains unverified. This candidate is unsigned and has unresolved dependency advisories. Do not distribute it publicly.
+Use Windows 11 x64 with WebView2 and current graphics drivers. Hardware acceleration, available memory, display configuration and LAN quality affect results. Windows 10 22H2 remains unverified. The original RC is unsigned. Phase 12 internal builds use a development certificate. Unresolved dependency advisories remain. Do not distribute it publicly.
 
 1. Verify the package checksum and install one format on each test PC. Follow the [installation guide](docs/INSTALLATION_GUIDE.md).
-2. Select COM 1 and COM 2 on first launch. Create a session on COM 1, discover it or enter its private address on COM 2, then verify the peer and approve the request.
+2. Select COM 1 and COM 2 on first launch. For Phase 12, open Connection on COM 2, discover it or enter its address and code on COM 1, then verify and approve on COM 2. See the [connection guide](docs/CONNECTION_GUIDE.md).
 3. Approve each media source separately. Recording also requires consent. Confirm the local folder in Settings and keep over 2 GiB free. Closing the viewer may leave a recording active.
 4. Use Performance, Logs and Device Configuration only after permission. Diagnostic sharing can include unsent history. Disconnect to clear session grants.
 

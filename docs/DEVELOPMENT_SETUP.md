@@ -88,8 +88,8 @@ Stop the running command with Ctrl+C before switching modes. [Vite](../vite.conf
 
 ### Optional two-PC smoke test
 
-1. Start the desktop app from the same revision on both PCs. Choose COM 1 on the host and COM 2 on the console.
-2. Create a session on COM 1. On COM 2, discover the host or enter its private LAN address. Verify the peer and approve the connection on COM 1.
+1. Start the desktop app from the same revision on both PCs. Choose COM 1 on the client and COM 2 on the hosting console.
+2. Open Connection on COM 2. On COM 1 discover the host or enter its private LAN address and code. Verify and approve the peer on COM 2. See the [pairing guide](CONNECTION_GUIDE.md).
 3. Approve a test screen source on COM 1 and confirm COM 2 displays it. Stop sharing and disconnect. Audio and recording have separate approvals.
 
 See the [operator guide](USER_GUIDE.md) for further tests and [troubleshooting](TROUBLESHOOTING.md) for connection problems.

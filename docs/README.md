@@ -2,6 +2,10 @@
 
 **1.0.0-rc.1 is an unsigned testing candidate.** Review the [release decision](RELEASE_READINESS.md) and [known limitations](KNOWN_LIMITATIONS.md) before testing.
 
+## Phase 12 development
+
+[Connect COM 1 to COM 2](CONNECTION_GUIDE.md) · [Implementation and tests](PHASE_12_REPORT.md) · [Phase 13 readiness](PHASE_13_READINESS.md)
+
 ## Install and use
 
 1. [Verify the installer and set up two Windows computers](INSTALLATION_GUIDE.md).
@@ -12,7 +16,7 @@
 
 | Question                                               | Reference                                                                    |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| What is complete and what still needs a physical test? | [Phase 1–11 checklist](PHASE_WISE_FINAL_TESTING.md)                          |
+| What is complete and what still needs a physical test? | [Phase 1–12 checklist](PHASE_WISE_FINAL_TESTING.md)                          |
 | Which packages were built and verified?                | [Test results and hashes](TEST_REPORT.md#verified-installer-artifacts)       |
 | Which targets were missed?                             | [Performance measurements](PERFORMANCE_REPORT.md)                            |
 | Which advisories and signing issues remain?            | [Security report](SECURITY_REPORT.md)                                        |

@@ -125,7 +125,7 @@ it("configures the outgoing window without changing incoming quality", () => {
 it("releases the receiver on last close and keeps authorization for a new offer", async () => {
   connectBoth();
   const closePeer = vi.fn();
-  class Receiver {
+  class Receiver extends EventTarget {
     close = closePeer;
     addTransceiver() {
       return { setCodecPreferences: vi.fn() };

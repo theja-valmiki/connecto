@@ -47,6 +47,7 @@ pub(super) enum Decision {
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub(super) enum Body {
+    DataSdp(String),
     Audio(dualconnect_audio::protocol::Signal),
     Video(super::video::Signal),
     WindowVideo(super::video::Signal),
@@ -91,6 +92,10 @@ impl Frame {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 #[allow(missing_docs, reason = "Self-describing UI actions")]
 pub enum Action {
+    DataSdp {
+        session: String,
+        sdp: String,
+    },
     Cadence {
         session: String,
         seconds: u8,
@@ -147,6 +152,10 @@ pub enum Action {
 #[serde(tag = "type", rename_all = "camelCase")]
 #[allow(missing_docs, reason = "State transition events")]
 pub enum Event {
+    DataSdp {
+        link: String,
+        sdp: String,
+    },
     Heartbeat {
         link: String,
     },

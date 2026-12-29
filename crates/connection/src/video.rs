@@ -140,7 +140,8 @@ pub(super) fn peer_candidates(sdp: &str, peer: IpAddr) -> bool {
         if fields.len() < 8
             || !fields[2].eq_ignore_ascii_case("udp")
             || fields[4].parse::<IpAddr>() != Ok(peer)
-            || fields[6..8] != ["typ", "host"]
+            || fields[6] != "typ"
+            || !matches!(fields[7], "host" | "srflx")
         {
             return false;
         }

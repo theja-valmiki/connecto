@@ -72,13 +72,15 @@ async fn exercise() -> Result<()> {
         let (b, mut remote) = mpsc::unbounded_channel();
         let host = tokio::spawn(run(
             Config {
-                primary: true,
+                primary: false,
                 name: "Host".into(),
                 profile: one.into(),
                 target: None,
                 port,
                 code: String::new().into(),
                 retry: 15,
+                selected: None,
+                remote: false,
             },
             rx1,
             move |e| {
@@ -90,13 +92,15 @@ async fn exercise() -> Result<()> {
         };
         let mut join = tokio::spawn(run(
             Config {
-                primary: false,
+                primary: true,
                 name: "Peer".into(),
                 profile: two.into(),
                 target: Some(SocketAddr::from(([127, 0, 0, 1], port))),
                 port,
                 code: if remembered { String::new() } else { code }.into(),
                 retry: 0,
+                selected: None,
+                remote: false,
             },
             rx2,
             move |e| {
@@ -127,7 +131,7 @@ async fn exercise() -> Result<()> {
             assert!(matches!(events.recv().await, Some(Event::Remembered)));
             assert!(matches!(remote.recv().await, Some(Event::Remembered)));
         }
-        let permission = Permission::Screen;
+        let permission = Permission::Window;
         tx2.send(Action::Request { permission })
             .await
             .map_err(|_| Fault::Disconnected)?;
@@ -152,13 +156,15 @@ async fn exercise() -> Result<()> {
             let (_keep, rx) = mpsc::channel(8);
             join = tokio::spawn(run(
                 Config {
-                    primary: false,
+                    primary: true,
                     name: "Peer".into(),
                     profile: two.into(),
                     target: Some(SocketAddr::from(([127, 0, 0, 1], port))),
                     port,
                     code: String::new().into(),
                     retry: 0,
+                    selected: None,
+                    remote: false,
                 },
                 rx,
                 |_| {},

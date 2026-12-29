@@ -2,11 +2,15 @@
 
 ## 1.0.0-rc.1
 
-This candidate is unsigned. Two pairing dependency advisories remain unresolved. Two-PC media, setup and migration, Windows 10, GPU reporting, end-to-end latency and endurance need validation. Signed updates are disabled. The original whole-application memory target was exceeded in earlier profiles. Later phases supersede historical implementation status below.
+The original Phase 10 candidate is unsigned. Phase 12 development signing uses a private test identity. Windows trust and execution require separate validation. Two pairing dependency advisories remain unresolved. Two-PC media, setup and migration, Windows 10, GPU reporting, end-to-end latency and endurance need validation. Signed updates are disabled. The original whole-application memory target was exceeded in earlier profiles. Later phases supersede historical implementation status below.
 
 ## LAN and identity
 
-Physical two-device multicast, adapter changes, sleep and wake, firewall prompts, and trusted reconnection across real Wi-Fi loss remain pending. Current trust supports one counterpart per profile. Remember on each device. A changed identity requires local verification and explicit removal. Matching application versions are required. Independent security review remains pending.
+Physical two-device multicast, adapter changes, sleep and wake, firewall prompts, and trusted reconnection across real Wi-Fi loss remain pending. Phase 12 stores up to 32 peers and supports one active session. Remember on each device. A changed identity requires local verification and explicit removal. Matching application versions are required. Independent security review remains pending.
+
+## Phase 12 routing
+
+A routed address must be provided manually after LAN pairing. Public discovery, real NAT traversal and TURN fallback are unverified. The control listener uses a native preamble before WebSocket, so an ordinary HTTPS tunnel is insufficient. Data, audio and video still use separate peer connections. See the [connection guide](CONNECTION_GUIDE.md).
 
 ## Screen sharing
 

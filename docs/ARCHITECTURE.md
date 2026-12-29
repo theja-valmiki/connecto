@@ -4,7 +4,11 @@ A single Tauri 2 desktop application runs on each Windows PC. The selected role 
 
 ## Startup and roles
 
-The main WebView loads [native preferences](PREFERENCES_SCHEMA.md) before mounting a role. First launch opens onboarding. COM 1 hosts the connection and approves screen and audio sharing. COM 2 connects, shares a selected window back and manages local recordings and diagnostics. The detached viewer is a separate window with limited controls. See [Windows behavior](WINDOWS_COMPATIBILITY.md) and the [design system](DESIGN_SYSTEM.md).
+The main WebView loads [native preferences](PREFERENCES_SCHEMA.md) before mounting a role. First launch opens onboarding. COM 1 joins the connection and approves screen and audio sharing. COM 2 hosts the authenticated signaling endpoint, shares a selected window back and manages local recordings and diagnostics. The detached viewer is a separate window with limited controls. See [Windows behavior](WINDOWS_COMPATIBILITY.md) and the [design system](DESIGN_SYSTEM.md).
+
+## Phase 12 connection path
+
+A single native job owns discovery, listening or dialing and one peer session. The COM 2 listener authenticates a TCP peer before upgrading the TLS stream to WebSocket. The bounded control protocol carries session negotiation and management events. Browser peers negotiate an independent readiness data channel. Existing WebView2 and str0m media transports remain separate per source. The sender can use the approved STUN server for a mapped UDP address on routed sessions. See [connection setup](CONNECTION_GUIDE.md) for the approved relay policy and limitations.
 
 ## Ownership
 
@@ -20,7 +24,7 @@ The main WebView loads [native preferences](PREFERENCES_SCHEMA.md) before mounti
 
 ## Data flow
 
-1. A native LAN event establishes the session. Each new session starts without sharing grants. Trust does not authorize capture.
+1. A native authenticated connection event establishes the session. Each new session starts without sharing grants. Trust does not authorize capture.
 2. The source owner chooses and confirms content. The authenticated control connection carries signaling. WebRTC transports media. A viewer can close while an authorized recording continues.
 3. COM 2 coordinates local recording. Native commands validate the source and recording token before accepting binary chunks. Recording consent remains separate from playback.
 4. [Device management](DEVICE_MANAGEMENT_ARCHITECTURE.md) has independent grants for samples, diagnostic batches and configuration. Disconnect clears grants and pending work. See [security boundaries](SECURITY_DESIGN.md).

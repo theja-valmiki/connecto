@@ -1,3 +1,5 @@
+import { openPresence, closePresence, receivePresence } from "./presence";
+import { loadIce, routes } from "./ice";
 import { version } from "../../package.json";
 import { incoming, bindManagement, type Packet } from "./management";
 import { record } from "./events";
@@ -14,6 +16,7 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "dataSdp"; link: string; sdp: string }
   | { type: "heartbeat"; link: string }
   | { type: "management"; link: string; packet: Packet }
   | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
@@ -24,7 +27,8 @@ type Event =
   | { type: "requested" | "permission"; permission: Source; allow: boolean }
   | { type: "pending" | "disconnected" | "reconnecting" | "remembered" };
 const messages: Record<string, string> = {
-  Address: "Use an IPv4 or IPv6 address on a directly connected private subnet.",
+  Address:
+    "Check the numeric IP. For a routed connection select the same pairing and enable routed access on both computers.",
   Port: "Choose an available port from 1024 to 65535.",
   Unreachable: "Check the address, listener and Windows Firewall private network access.",
   Timeout: "Connection timed out. Check the network and retry.",
@@ -32,10 +36,10 @@ const messages: Record<string, string> = {
   Version: "Both computers must use DualConnect " + version + ".",
   Identity:
     "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
-  Authentication: "Pairing failed. Check the code and remaining attempts on COM 1.",
+  Authentication: "Pairing failed. Check the code and remaining attempts on COM 2.",
   Expired: "Code expired. Create a fresh session.",
-  Rejected: "Pairing declined on COM 1.",
-  Disconnected: "Connection closed. Retry when the primary is available.",
+  Rejected: "Pairing declined on COM 2.",
+  Disconnected: "Connection closed. Retry when the console is available.",
   Busy: "Another operation is active. Cancel it first.",
   Discovery: "Discovery unavailable. Enter the address manually.",
   Storage: "Windows credential store unavailable. Check your Windows account.",
@@ -43,6 +47,7 @@ const messages: Record<string, string> = {
   Attempts: "Five attempts used. Generate a new code.",
 };
 const idle = () => ({
+  selectedOnly: false,
   lastContact: 0,
   phase: "Disconnected",
   error: "",
@@ -58,20 +63,35 @@ const idle = () => ({
   awaiting: [] as Source[],
   devices: [] as Candidate[],
 });
-export const useLan = create(() => ({ ...idle(), pin: null as Pin | null, local: "" }));
+export const useLan = create(() => ({
+  ...idle(),
+  addresses: [] as string[],
+  peers: [] as Pin[],
+  pin: null as Pin | null,
+  local: "",
+}));
 const set = useLan.setState;
 export async function devices() {
   try {
     const [local, pin] = await invoke<[string, Pin | null]>("lan_command", {
       request: { op: "devices" },
     });
-    set({ local, pin });
+    const peers = await invoke<Pin[]>("lan_command", { request: { op: "peers" } });
+    const addresses = await invoke<string[]>("lan_command", { request: { op: "interfaces" } });
+    set({ local, pin, peers, addresses });
   } catch {
     set({ error: messages.Storage });
   }
 }
 export function receive(e: Event) {
+  if (["failed", "disconnected", "reconnecting"].includes(e.type)) {
+    closePresence();
+    routes.setState({ audio: "", video: "" });
+  }
   switch (e.type) {
+    case "dataSdp":
+      void receivePresence(e.link, e.sdp);
+      break;
     case "heartbeat":
       if (e.link === session().id) set({ lastContact: Date.now() });
       break;
@@ -87,22 +107,30 @@ export function receive(e: Event) {
       set({ ...idle(), error: messages[e.error] });
       break;
     case "warning":
+      record(
+        e.error === "Authentication" || e.error === "Identity"
+          ? "AuthenticationFailure"
+          : "ConnectionFailure",
+      );
       set({ error: messages[e.error] });
       break;
     case "disconnected":
+      localStorage.setItem("dualconnect.pause", "yes");
       session().disconnect();
       set(idle());
       break;
     case "waiting":
+      if (!useLan.getState().code) record("ServerStarted");
       set({
         code: e.code,
         expires: e.expires,
         advertised: e.advertised,
         remaining: e.remaining,
-        phase: "Waiting for COM 2",
+        phase: "Waiting for COM 1",
       });
       break;
     case "approval":
+      record("PairingRequested");
       set({
         phase: "Local approval required",
         peer: e.peer,
@@ -112,7 +140,7 @@ export function receive(e: Event) {
       });
       break;
     case "pending":
-      set({ phase: "Waiting for COM 1 approval" });
+      set({ phase: "Waiting for COM 2 approval" });
       break;
     case "reconnecting":
       record("Interrupted");
@@ -120,6 +148,8 @@ export function receive(e: Event) {
       set({ ...idle(), phase: "Reconnecting" });
       break;
     case "connected":
+      localStorage.removeItem("dualconnect.pause");
+      record(useLan.getState().phase === "Reconnecting" ? "Reconnected" : "SignalingReady");
       session().disconnect();
       useSession.setState({
         phase: "connected",
@@ -134,8 +164,14 @@ export function receive(e: Event) {
         peer: e.peer,
         trusted: e.trusted,
       });
+      void openPresence(
+        e.id,
+        !e.peer.primary,
+        (sdp) => void control("dataSdp", { session: e.id, sdp }),
+      );
       break;
     case "remembered":
+      record("DevicePaired");
       set({ trusted: true });
       void devices();
       break;
@@ -178,27 +214,46 @@ export function bindLan() {
   return () => {
     cleanup();
     observers.forEach((stop) => stop());
+    closePresence();
     resetVideo();
     resetAudio();
     for (const p of off) void p.then((fn) => fn());
-    set({ ...idle(), pin: null, local: "" });
+    set({ ...idle(), peers: [], pin: null, local: "" });
   };
 }
 type Command =
-  | { op: "host"; port: number; name: string }
-  | { op: "join"; address: string; code: string; name: string }
+  | { op: "revoke"; id: string }
+  | { op: "host"; port: number; name: string; selected?: string; remote?: boolean }
+  | { op: "join"; address: string; code: string; name: string; selected?: string; remote?: boolean }
   | { op: "control"; action: Record<string, unknown> }
   | { op: "browse" | "cancel" | "forget" | "stopBrowse" };
 export async function command(request: Command) {
   const { timeout, reconnect } = useOptions.getState();
   const opening = request.op === "host" || request.op === "join";
-  if (opening) set({ ...idle(), phase: request.op === "host" ? "Creating" : "Connecting" });
+  if (
+    request.op === "cancel" ||
+    request.op === "revoke" ||
+    (request.op === "control" && request.action.type === "disconnect")
+  )
+    localStorage.setItem("dualconnect.pause", "yes");
+  const stopping = request.op === "cancel" && !!useLan.getState().code;
+  if (opening) {
+    set({
+      ...idle(),
+      selectedOnly: !!request.selected,
+      phase: request.op === "host" ? "Creating" : "Connecting",
+    });
+    if ("__TAURI_INTERNALS__" in window) await loadIce();
+    if (!["Creating", "Connecting"].includes(useLan.getState().phase)) return;
+  }
   if (request.op === "browse") set({ ...idle(), phase: "Discovering" });
   try {
     await invoke("lan_command", {
       request: opening ? { ...request, retry: reconnect ? timeout : 0 } : request,
     });
-    if (request.op === "forget") await devices();
+    if (stopping) record("ServerStopped");
+    if (request.op === "revoke") record("TrustRevoked");
+    if (request.op === "forget" || request.op === "revoke") await devices();
     if (request.op === "stopBrowse") set({ phase: "Disconnected", devices: [] });
   } catch (e) {
     set({
@@ -227,4 +282,27 @@ export const control = (type: string, fields: Record<string, unknown> = {}) =>
   command({ op: "control", action: { type, ...fields } });
 export function endpoint(ip: string, port: number) {
   return (ip.includes(":") ? "[" + ip + "]" : ip) + ":" + port;
+}
+
+let initialized = false;
+export async function resumeLocal(primary: boolean, name: string) {
+  if (initialized || !("__TAURI_INTERNALS__" in window)) return;
+  initialized = true;
+  await devices();
+  const { pin, phase, error } = useLan.getState();
+  if (error || phase !== "Disconnected" || localStorage.getItem("dualconnect.pause")) return;
+  if (!primary && !pin) {
+    await command({ op: "host", port: 47921, name });
+    return;
+  }
+  if (!pin || pin.peer.primary === primary || !useOptions.getState().reconnect) return;
+  const selected = pin.peer.id;
+  if (primary) await command({ op: "join", address: pin.address, code: "", name, selected });
+  else
+    await command({
+      op: "host",
+      port: Number(pin.address.slice(pin.address.lastIndexOf(":") + 1)),
+      name,
+      selected,
+    });
 }

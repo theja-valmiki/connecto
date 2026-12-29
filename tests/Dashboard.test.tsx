@@ -9,7 +9,7 @@ it("offers a simulation entry without inventing a peer", () => {
     </MemoryRouter>,
   );
   expect(screen.getByText("No connected device")).toBeVisible();
-  expect(screen.getByText("Find a primary device").closest("a")).toHaveAttribute(
+  expect(screen.getByText("Host or select a device").closest("a")).toHaveAttribute(
     "href",
     "/console/connection",
   );

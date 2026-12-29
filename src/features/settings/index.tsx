@@ -1,3 +1,4 @@
+import { useLan } from "@services/lan";
 import { Trust } from "../connection/NetworkActions";
 import { draftState } from "@services/options";
 import { Suspense, lazy, useEffect } from "react";
@@ -21,6 +22,7 @@ import { version } from "../../../package.json";
 
 import { ChangeRole } from "./ChangeRole";
 export function SettingsPage({ role }: { role: Role }) {
+  const locked = useLan((s) => !["Disconnected", "Discovering"].includes(s.phase));
   const saved = useAppStore((s) => s.deviceName);
   const saving = useAppStore((s) => s.saving);
   const theme = useAppStore((s) => s.themePreference);
@@ -72,8 +74,8 @@ export function SettingsPage({ role }: { role: Role }) {
             <ChangeRole role={role} />
           </Stack>
           <TextField
-            label="Device name"
-            disabled={saving}
+            label={role === "COM1" ? "Username" : "Device name"}
+            disabled={saving || locked}
             error={!valid}
             helperText={!valid ? "Enter 1 to 64 characters without control characters." : undefined}
             value={name}
@@ -82,7 +84,7 @@ export function SettingsPage({ role }: { role: Role }) {
           <Stack direction="row" spacing={1}>
             <Button
               variant="contained"
-              disabled={!valid || saving || !dirty}
+              disabled={!valid || saving || !dirty || (locked && name !== saved)}
               onClick={async () => {
                 try {
                   if (

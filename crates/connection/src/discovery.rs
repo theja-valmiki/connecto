@@ -23,7 +23,7 @@ pub(crate) fn advertise(id: &str, name: &str, port: u16) -> Result<Beacon> {
         &format!("{host}.local."),
         "",
         port,
-        &[("name", name), ("role", "COM1"), ("v", "1")][..],
+        &[("name", name), ("role", "COM2"), ("v", "2")][..],
     )
     .map_err(|_| Fault::Discovery)?
     .enable_addr_auto();
@@ -43,7 +43,7 @@ pub struct Candidate {
     /// Validated endpoint.
     pub address: std::net::SocketAddr,
 }
-/// Discover current primary endpoints until the caller cancels.
+/// Discover current console endpoints until the caller cancels.
 /// # Errors
 /// Returns a discovery failure when mDNS is unavailable.
 pub async fn browse(mut update: impl FnMut(Vec<Candidate>)) -> std::result::Result<(), Fault> {
@@ -56,8 +56,8 @@ pub async fn browse(mut update: impl FnMut(Vec<Candidate>)) -> std::result::Resu
                 let key = s.get_fullname().to_owned();
                 found.remove(&key);
                 if found.len() < 64
-                    && s.get_property_val_str("role") == Some("COM1")
-                    && s.get_property_val_str("v") == Some("1")
+                    && s.get_property_val_str("role") == Some("COM2")
+                    && s.get_property_val_str("v") == Some("2")
                 {
                     let name = s.get_property_val_str("name").unwrap_or("").to_string();
                     if super::valid_name(&name) {
