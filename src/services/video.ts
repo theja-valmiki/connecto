@@ -1,3 +1,4 @@
+import { mediaPeer } from "./ice";
 import { listen } from "@tauri-apps/api/event";
 import { library } from "./recordings";
 import { desktop } from "./windows";
@@ -212,7 +213,7 @@ export async function startReceiver() {
   set({ status: "Negotiating video", error: "" });
   let attempt: RTCPeerConnection | undefined;
   try {
-    const pc = new RTCPeerConnection({ iceServers: [], bundlePolicy: "max-bundle" });
+    const pc = mediaPeer("video");
     attempt = pc;
     receiver = pc;
     ticket = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;

@@ -42,6 +42,18 @@ export function database(op: string, args: Record<string, unknown> = {}) {
   return invoke<Stored[]>("diagnostics", { request: { op, ...args } });
 }
 const codes: Record<string, [string, Severity]> = {
+  ServerStarted: ["Connection", "info"],
+  ServerStopped: ["Connection", "info"],
+  PairingRequested: ["Connection", "info"],
+  AuthenticationFailure: ["Connection", "warning"],
+  Reconnected: ["Connection", "info"],
+  SignalingReady: ["Connection", "info"],
+  DevicePaired: ["Connection", "info"],
+  TrustRevoked: ["Connection", "warning"],
+  DirectMedia: ["Connection", "info"],
+  RelayMedia: ["Connection", "info"],
+  IceError: ["Connection", "warning"],
+  IceNegotiation: ["Connection", "info"],
   Connected: ["Connection", "success"],
   Disconnected: ["Connection", "info"],
   Interrupted: ["Connection", "warning"],

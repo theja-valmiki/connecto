@@ -175,7 +175,7 @@ it.each(["COM1", "COM2"] as const)(
 it("requires valid names and explicit save or cancel", async () => {
   data = saved("COM1");
   mount("/client/settings");
-  const field = await screen.findByLabelText("Device name");
+  const field = await screen.findByLabelText("Username");
   for (const value of ["  ", "x".repeat(65)]) {
     fireEvent.change(field, { target: { value } });
     expect(screen.getByText("Save")).toBeDisabled();

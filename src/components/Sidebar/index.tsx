@@ -1,3 +1,4 @@
+import Chat from "@mui/icons-material/ChatOutlined";
 import { memo } from "react";
 import { NavLink } from "react-router-dom";
 import { Box, IconButton, Stack, Tooltip, Typography, ListItemButton } from "@mui/material";
@@ -19,7 +20,8 @@ const groups = [
   {
     group: "Workspace",
     items: [
-      ["Dashboard", "/console", Dashboard],
+      ["Home", "/console", Dashboard],
+      ["Chat & Suggestions", "/chat", Chat],
       ["Connection", "/connection", Connection],
       ["Media", "/media", Media],
       ["Recordings", "/recordings", Recordings],

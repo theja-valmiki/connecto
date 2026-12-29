@@ -1,17 +1,20 @@
-# DualConnect — Phase 11: Existing Implementation Audit, Self-Signing & Development Readiness
+# DualConnect — Phase 12: Role-Based UI, Self-Hosted P2P & Cross-Network Connectivity
 
 ## 1. Objective
 
-- Act as a Senior Software Architect, Rust Developer, Windows Application Engineer, Security Engineer and Release Engineer.
+- Act as a Senior Software Architect, React Developer, Rust Developer, WebRTC Engineer, Network Engineer and Windows Application Engineer.
 - Continue development of the existing DualConnect application.
-- Review all functionality implemented during Phases 1–10.
-- Establish the existing implementation baseline for upcoming development phases.
-- Identify reusable functionality, dependencies and architectural limitations.
-- Implement Windows self-signed Authenticode signing.
-- Automate signed Windows executable and installer generation.
-- Establish a consistent development signing identity.
-- Prepare the application for Phase 12 development.
-- Preserve existing functionality and application data.
+- Review and verify Phase 11 implementation.
+- Reuse the signed development build infrastructure implemented during Phase 11.
+- Implement the revised COM 1 and COM 2 role-based UI.
+- Implement an embedded WebSocket signaling server on COM 2.
+- Replace mandatory external Render hosting with COM 2 self-hosting.
+- Support LAN and cross-network P2P connectivity.
+- Target zero additional infrastructure cost.
+- Enhance existing permanent device pairing.
+- Implement connection lifecycle management.
+- Implement connection status indicators and centralized connection logs.
+- Preserve existing application architecture and working functionality.
 
 ## 2. GitHub repository
 
@@ -30,22 +33,21 @@ release/*
 Suggested development branch:
 
 ```text
-feature/phase-11-development-signing
+feature/phase-12-p2p-connectivity
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 10 implementation.
-- Identify the latest verified integration commit.
-- Continue from the existing verified codebase.
+- Verify Phase 11 implementation.
+- Continue from the verified Phase 11 integration commit.
 - Preserve existing Git history.
 - Preserve the MIT license.
 - Preserve unrelated user changes.
+- Reuse existing signing scripts.
 - Commit implementation changes separately.
 - Do not force-push.
 - Do not merge into main without approval.
-- Do not overwrite existing release tags.
 - Do not publish production releases without approval.
 
 ## 3. Existing implementation review
@@ -56,726 +58,999 @@ Review the complete source code and available documentation.
 docs/
 ├── PROJECT_BLUEPRINT.md
 ├── ARCHITECTURE.md
-├── PHASE_1_REPORT.md
-├── PHASE_2_REPORT.md
-├── PHASE_3_REPORT.md
-├── PHASE_4_REPORT.md
-├── PHASE_5_REPORT.md
-├── PHASE_6_REPORT.md
-├── PHASE_7_REPORT.md
-├── PHASE_8_REPORT.md
-├── PHASE_9_REPORT.md
-├── PHASE_9_PERFORMANCE_REPORT.md
-├── PHASE_9_SECURITY_REPORT.md
 ├── PHASE_10_REPORT.md
-├── RELEASE_READINESS.md
-├── RELEASE_GUIDE.md
+├── PHASE_11_BASELINE_REPORT.md
+├── PHASE_11_SIGNING_REPORT.md
+├── PHASE_11_REPORT.md
+├── PHASE_12_READINESS.md
+├── DEVELOPMENT_SIGNING_GUIDE.md
+├── SIGNED_BUILD_GUIDE.md
 ├── SECURITY_DESIGN.md
 └── KNOWN_LIMITATIONS.md
 ```
 
-Review actual available documents.
-
 Requirements:
 
 - Verify actual implementation rather than relying solely on previous reports.
-- Identify completed features.
-- Identify partially implemented features.
-- Identify reusable modules.
-- Identify production mocks and placeholder implementations.
-- Identify existing architectural limitations.
-- Identify unresolved defects.
-- Identify existing signing configurations.
-- Identify existing installer configurations.
-- Identify existing updater configurations.
-- Identify dependencies requiring changes during upcoming phases.
+- Review existing role management.
+- Review existing frontend components.
+- Review existing application preferences.
+- Review existing networking modules.
+- Review existing WebRTC implementation.
+- Review existing signaling protocol.
+- Review existing pairing code verification.
+- Review existing trusted-device management.
+- Review existing SQLite and DPAPI implementations.
+- Review existing diagnostics and logging.
+- Review existing signed build infrastructure.
+- Identify reusable functionality.
+- Identify changes required for cross-network connectivity.
 
 Do not rewrite completed features unnecessarily.
 
-## 4. Existing technology stack
+## 4. Technology stack
 
 Preserve the existing architecture.
 
-| Layer                   | Technology                           |
-| ----------------------- | ------------------------------------ |
-| Desktop framework       | Tauri 2                              |
-| Frontend                | React + TypeScript                   |
-| Build system            | Vite                                 |
-| UI framework            | Material UI                          |
-| State management        | Zustand                              |
-| Native backend          | Rust                                 |
-| Async runtime           | Tokio                                |
-| Windows integration     | windows-rs                           |
-| Screen capture          | Windows Graphics Capture             |
-| Graphics processing     | Direct3D 11                          |
-| Video encoding          | H.264                                |
-| Audio capture           | WASAPI                               |
-| Streaming audio         | Opus                                 |
-| Recording audio         | AAC                                  |
-| Media transport         | WebRTC                               |
-| Recording format        | MP4                                  |
-| Database                | SQLite                               |
-| Credential protection   | Windows DPAPI                        |
-| Discovery               | mDNS                                 |
-| Logging                 | tracing + tracing-appender           |
-| Frontend testing        | Vitest + React Testing Library       |
-| Native testing          | Cargo Test                           |
-| CI/CD                   | GitHub Actions                       |
-| Installers              | NSIS EXE + MSI                       |
-| Windows signing         | Authenticode                         |
-| Development certificate | Self-signed code-signing certificate |
-| Signing tools           | PowerShell + Windows SignTool        |
-| License                 | MIT                                  |
+| Layer                     | Technology                                    |
+| ------------------------- | --------------------------------------------- |
+| Desktop framework         | Tauri 2                                       |
+| Frontend                  | React + TypeScript                            |
+| Build system              | Vite                                          |
+| UI framework              | Material UI                                   |
+| State management          | Zustand                                       |
+| Native backend            | Rust                                          |
+| Async runtime             | Tokio                                         |
+| Embedded WebSocket server | Axum or compatible existing implementation    |
+| Signaling                 | WebSocket / WSS                               |
+| Media transport           | WebRTC                                        |
+| NAT traversal             | ICE + STUN                                    |
+| Media relay fallback      | TURN                                          |
+| Local discovery           | mDNS                                          |
+| Database                  | SQLite                                        |
+| Credential protection     | Windows DPAPI                                 |
+| Logging                   | tracing + tracing-appender                    |
+| Windows integration       | windows-rs                                    |
+| CI/CD                     | GitHub Actions                                |
+| Installers                | NSIS EXE + MSI                                |
+| Windows signing           | Existing Phase 11 Authenticode infrastructure |
+| License                   | MIT                                           |
 
-Do not introduce a new application framework or major architectural changes without approval.
+Do not introduce a new application framework or unnecessary dependencies.
 
-## 5. Phase 11 development roadmap
+## 5. Phase 12 development roadmap
 
-| Step  | Feature                                       |
-| ----- | --------------------------------------------- |
-| 11.1  | Existing implementation audit                 |
-| 11.2  | Upcoming architecture and migration planning  |
-| 11.3  | Existing signing infrastructure review        |
-| 11.4  | Development certificate generation            |
-| 11.5  | Secure certificate and private-key management |
-| 11.6  | Windows executable signing                    |
-| 11.7  | NSIS and MSI installer signing                |
-| 11.8  | Automated signed build scripts                |
-| 11.9  | Development computer certificate trust setup  |
-| 11.10 | GitHub Actions signing preparation            |
-| 11.11 | Essential functional validation               |
-| 11.12 | Documentation and Phase 12 readiness          |
+| Step   | Feature                                         |
+| ------ | ----------------------------------------------- |
+| 12.1   | Role-based UI                                   |
+| 12.2.1 | COM 2 embedded WebSocket hosting                |
+| 12.2.2 | Public endpoint accessibility                   |
+| 12.2.3 | LAN and cross-network WebRTC connectivity       |
+| 12.2.4 | TURN fallback integration                       |
+| 12.2.5 | Permanent pairing and session management        |
+| 12.2.6 | Connection indicators and centralized logs      |
+| 12.3   | Two-computer functional validation              |
+| 12.4   | Signed development build and Phase 13 readiness |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Phase 11.1 — Existing implementation audit
-
-Review the following modules.
-
-| Module              | Review requirements                   |
-| ------------------- | ------------------------------------- |
-| Application shell   | Existing UI and navigation            |
-| Role management     | COM 1 and COM 2 initialization        |
-| Preferences         | Persistence and migration             |
-| Device identity     | Existing identity generation          |
-| Discovery           | mDNS and manual IP                    |
-| Networking          | Existing connection architecture      |
-| Signaling           | Existing WebRTC negotiation           |
-| Pairing             | Code verification and authentication  |
-| Security            | Encryption and authorization          |
-| Screen capture      | Windows capture implementation        |
-| Audio capture       | WASAPI implementation                 |
-| Media transport     | WebRTC implementation                 |
-| Recording           | Existing recording pipeline           |
-| Storage             | SQLite and filesystem                 |
-| Diagnostics         | Existing logging infrastructure       |
-| Windows integration | Native Windows functionality          |
-| Installer           | Existing NSIS and MSI configuration   |
-| Updater             | Existing Tauri updater implementation |
-| CI/CD               | Existing GitHub Actions workflows     |
-
-Requirements:
-
-- Identify actual module paths.
-- Identify dependencies between modules.
-- Identify existing public interfaces.
-- Identify reusable implementations.
-- Identify required modifications for upcoming phases.
-- Preserve existing application behavior.
-- Do not remove functionality during the audit.
-- Document unsupported capabilities accurately.
-
-## 7. Phase 11.2 — Upcoming architecture and migration planning
-
-Prepare the implementation plan for upcoming development phases.
+## 6. Revised application architecture
 
 ```text
-Phase 11 — Existing Implementation Audit and Self-Signing
-    |
-Phase 12 — Role-Based UI and Self-Hosted P2P Connectivity
-    |
-Phase 13 — Screen and System Audio Streaming
-    |
-Phase 14 — Chat & Suggestions
-    |
-Phase 15 — Authorized Remote Mouse and Keyboard Control
-    |
-Phase 16 — Recording Engine
-    |
-Phase 17 — Media Management
-    |
-Phase 18 — Auto-Update and Mandatory Update Policy
-    |
-Phase 19 — Final Integration and Deployment
+                    DualConnect
+                         |
+                  Single Installer
+                         |
+                First Launch Role Setup
+                         |
+          ┌──────────────┴──────────────┐
+          |                             |
+        COM 1                         COM 2
+     Primary Client              Management Console
+          |                             |
+          ├── Username                  ├── Home
+          ├── Waiting Screen            ├── Chat & Suggestions
+          ├── Read-only Chat            ├── Media
+          ├── Settings                  ├── Logs
+          └── Connection Status         ├── Settings
+                                        ├── WebSocket Server
+                                        └── Connection Status
+          |                             |
+          └─────── Secure Signaling ────┘
+                         |
+                  WebRTC Connection
+                         |
+           ┌─────────────┴─────────────┐
+           |                           |
+      Direct LAN P2P             Internet P2P
+                                       |
+                                 TURN Fallback
+                                 When Required
 ```
 
-### Upcoming architecture
+Requirements:
+
+- Single application.
+- Single source code repository.
+- Single installer for both roles.
+- Role-based initialization.
+- COM 2 hosts the embedded signaling server.
+- COM 1 operates as a signaling client.
+- COM 2 manages active sessions.
+- Multiple permanently paired COM 1 devices.
+- Maximum one active media session per COM 2.
+- No mandatory external signaling server.
+- No mandatory paid cloud infrastructure.
+- No external database.
+- Preserve offline LAN operation.
+
+## 7. Phase 12.1 — First-launch role selection
+
+Reuse and enhance existing onboarding.
+
+Requirements:
+
+- Display role selection during first application launch.
+- Support COM 1 and COM 2.
+- Persist the selected role.
+- Restore the previous role after application restart.
+- Support role switching through Settings.
+- Initialize only services required by the selected role.
+- Shut down role-specific services before switching roles.
+- Preserve existing device identity.
+- Preserve existing trusted-device information.
+- Preserve existing application data.
+- Require confirmation before switching roles during an active session.
+
+Do not initialize COM 2 hosting or recording services in COM 1 mode.
+
+## 8. COM 1 username configuration
+
+Requirements:
+
+- Require a username before establishing an active session.
+- Display username configuration during initial setup.
+- Remember the previously entered username.
+- Allow username modification before connecting.
+- Reject empty or whitespace-only usernames.
+- Validate username length.
+- Preserve the username across application restarts.
+- Transmit the username only through an authenticated connection.
+- Display the connected COM 1 username on COM 2.
+- Keep the username consistent throughout an active session.
+
+The username will be reused for recording filenames during Phase 16.
+
+Do not implement recording filename changes during this phase.
+
+## 9. COM 1 application UI
+
+COM 1 must have a minimal application interface.
+
+### Disconnected state
 
 ```text
-                  DualConnect
-                       |
-                Single Installer
-                       |
-              First Launch Role Setup
-                       |
-          ┌────────────┴────────────┐
-          |                         |
-        COM 1                     COM 2
-     Primary Client          Management Console
-          |                         |
-          ├── Username              ├── Home
-          ├── Waiting Screen        ├── Chat & Suggestions
-          ├── Read-only Chat        ├── Media
-          ├── Settings              ├── Logs
-          └── Connection Status     ├── Settings
-                                    ├── Embedded Signaling
-                                    └── Connection Status
-          |                         |
-          └────── Secure WebRTC ────┘
-                       |
-             LAN / Different Networks
-                       |
-                COM 2 Local Storage
-                       |
-                  MP4 Recordings
+┌──────────────────────────────────────────┐
+│ DualConnect                              │
+│                                          │
+│                                          │
+│          Waiting for connection          │
+│                                          │
+│              Loading...                  │
+│                                          │
+│                                          │
+│                              Settings  ● │
+└──────────────────────────────────────────┘
 ```
 
-Review the existing architecture against the upcoming requirements:
-
-- COM 2 embedded WebSocket signaling server.
-- Removal of mandatory external Render signaling dependency.
-- LAN and cross-network connectivity.
-- Zero-cost infrastructure target.
-- Direct WebRTC connectivity.
-- STUN integration.
-- TURN fallback where required.
-- Permanent authenticated device pairing.
-- COM 2 device selection.
-- Single active session.
-- COM 1 simplified role-based UI.
-- COM 2 centralized management.
-- Read-only Chat & Suggestions on COM 1.
-- Authorized remote mouse and keyboard control.
-- COM 2-only recording.
-- 480p MP4 recording.
-- Username-based recording filenames.
-- Date-wise recording storage.
-- Connection status indicators.
-- Centralized connection logs.
-- Mandatory application updates within five days of verified download, subject to active-recording protection.
-
-These are upcoming development requirements.
-
-Identify the implementation impact only.
-
-Do not implement these features during Phase 11.
-
-## 8. Phase 11.3 — Existing signing infrastructure review
-
-Review existing signing-related configuration.
+### Connected state
 
 ```text
-src-tauri/
-├── Cargo.toml
-├── tauri.conf.json
-├── capabilities/
-└── icons/
-
-.github/
-└── workflows/
-
-scripts/
-
-package.json
-.gitignore
+┌──────────────────────────────────────────┐
+│ DualConnect                              │
+│                                          │
+│          Chat & Suggestions              │
+│                                          │
+│          Read-only content               │
+│          received from COM 2             │
+│                                          │
+│                                          │
+│                              Settings  ● │
+└──────────────────────────────────────────┘
 ```
 
 Requirements:
 
-- Inspect existing Windows Authenticode configuration.
-- Inspect existing Tauri updater signing configuration.
-- Inspect existing certificate references.
-- Inspect existing publisher information.
-- Inspect existing installer signing configuration.
-- Inspect existing GitHub Actions signing configuration.
-- Identify missing signing prerequisites.
-- Identify available Windows SDK and SignTool installations.
-- Identify existing signed and unsigned artifacts.
-- Reuse existing valid signing infrastructure where available.
+- Remove unnecessary sidebar navigation from COM 1.
+- Do not display COM 2 management pages.
+- Display a waiting screen before successful connection.
+- Display actual connecting status.
+- Display actual reconnecting status.
+- Display actionable connection errors.
+- Display Chat & Suggestions content area only after successful authenticated connection.
+- Return to the waiting screen after disconnection.
+- Preserve standard Windows virtual desktop compatibility.
+- Preserve native window controls.
+- Preserve light and dark themes.
+- Display the settings icon beside the bottom-right connection indicator.
+- Maintain accessible local emergency disconnection and permission revocation controls.
 
-Distinguish between:
+Do not implement full Chat & Suggestions functionality during Phase 12.
 
-| Signing mechanism     | Purpose                                                                 |
-| --------------------- | ----------------------------------------------------------------------- |
-| Windows Authenticode  | Windows executable and installer integrity and publisher identification |
-| Tauri updater signing | Verification of application update artifacts                            |
-| SHA-256 checksums     | Artifact integrity verification                                         |
+Prepare the connected content area for Phase 14.
 
-Do not treat these mechanisms as interchangeable.
+## 10. COM 1 settings
 
-## 9. Phase 11.4 — Development certificate generation
+The COM 1 Settings interface must contain:
 
-Implement a dedicated self-signed Windows code-signing certificate for DualConnect internal development.
+- Role selection.
+- Theme selection.
 
 Requirements:
 
-- Use Windows-supported certificate generation mechanisms.
-- Use PowerShell `New-SelfSignedCertificate` or an approved equivalent.
-- Generate a certificate suitable for code signing.
-- Use SHA-256.
-- Use RSA 3072-bit or another supported secure configuration.
-- Include the Code Signing Extended Key Usage.
-- Use consistent DualConnect development publisher information.
-- Configure an appropriate certificate validity period.
-- Record the certificate thumbprint.
-- Record the certificate expiration date.
-- Reuse the same valid certificate across subsequent development builds.
-- Detect an existing valid development certificate before generating another certificate.
-- Do not regenerate the certificate on every build.
-- Do not impersonate a verified company or publisher.
+- Support COM 1 and COM 2 role switching.
+- Support light theme.
+- Support dark theme.
+- Preserve system theme support if already implemented.
+- Persist selected preferences.
+- Keep Settings minimal.
+- Preserve separate local safety and disconnection controls.
+- Do not expose COM 2 management settings.
 
-Suggested certificate identity:
+## 11. COM 2 application UI
+
+Implement the following navigation structure.
 
 ```text
-CN=DualConnect Development
+COM 2
+├── Home
+├── Chat & Suggestions
+├── Media
+├── Logs
+└── Settings
 ```
 
-Suggested certificate location:
+### Home
+
+Prepare the following components:
+
+- Connected device information.
+- COM 1 username.
+- Paired-device selection.
+- Device availability.
+- Connection type.
+- Connection status.
+- Connect and Disconnect controls.
+- Live screen viewer area.
+- Recording controls area.
+
+Reuse existing viewer functionality where available.
+
+Do not implement new recording functionality during this phase.
+
+### Chat & Suggestions
+
+- Prepare the page structure.
+- Preserve existing relevant functionality.
+- Reserve the full implementation for Phase 14.
+
+### Media
+
+- Preserve existing recording library functionality.
+- Prepare the revised navigation.
+- Reserve media management enhancements for Phase 17.
+
+### Logs
+
+- Implement actual connection and hosting logs.
+- Support persistent log history.
+
+### Settings
+
+- Role selection.
+- Theme selection.
+- Paired-device management.
+- Hosting configuration.
+- Network configuration.
+- Existing applicable application preferences.
+
+Do not display simulated connection success, device information or media statistics.
+
+## 12. Phase 12.2.1 — Embedded WebSocket hosting
+
+Replace mandatory external Render signaling with an embedded WebSocket server running directly on COM 2.
+
+Previous architecture:
 
 ```text
-Cert:\CurrentUser\My
+COM 1 ───── Render WebSocket Server ───── COM 2
 ```
 
-Use an existing approved certificate identity if already configured.
-
-## 10. Phase 11.5 — Certificate and private-key management
-
-Maintain secure separation between public certificate information and private signing credentials.
-
-| File or resource       | Purpose                                                         |
-| ---------------------- | --------------------------------------------------------------- |
-| Public CER certificate | Authorized development computer trust setup                     |
-| Private signing key    | Signing executable and installer artifacts                      |
-| PFX certificate        | Optional protected signing certificate backup or CI integration |
-| Certificate thumbprint | Certificate selection                                           |
-| Certificate password   | Protected secret where applicable                               |
-
-Requirements:
-
-- Store private signing keys securely.
-- Prefer non-exportable private keys for local-only signing where practical.
-- Use protected exportable certificates only when required for approved backup or CI signing.
-- Store exported private signing credentials outside the repository.
-- Protect PFX files with strong passwords.
-- Do not store passwords in source code.
-- Do not store passwords in build scripts.
-- Do not expose signing credentials in terminal output.
-- Do not expose signing credentials in GitHub Actions logs.
-- Do not distribute private signing keys to COM 1 or COM 2 test computers.
-- Export only the public certificate for development computer trust setup.
-- Document certificate backup, expiration, renewal and replacement.
-- Document certificate compromise recovery procedures.
-
-Add appropriate exclusions to `.gitignore`.
-
-```gitignore
-*.pfx
-*.p12
-*.key
-*.pvk
-*.snk
-*.pem
-.env
-.env.*
-```
-
-Preserve explicitly approved public certificates and updater public keys where required.
-
-Do not remove existing valid security configuration.
-
-## 11. Phase 11.6 — Windows executable signing
-
-Implement Windows Authenticode signing using Windows SignTool or a supported equivalent.
-
-Requirements:
-
-- Detect Windows SignTool availability.
-- Use an installed Windows SDK.
-- Select the configured certificate using its thumbprint.
-- Use SHA-256 file digest.
-- Use SHA-256 timestamp digest when timestamping is configured.
-- Support an approved RFC 3161 timestamp service where available.
-- Sign the actual release application executable.
-- Sign applicable project-owned native executable and DLL artifacts.
-- Preserve existing valid third-party signatures.
-- Do not modify executable contents after signing.
-- Verify signatures after signing.
-- Report actual signing results.
-- Fail the signed build process if required signing fails.
-
-Example signing command:
-
-```powershell
-signtool.exe sign `
-  /sha1 $CertificateThumbprint `
-  /s My `
-  /fd SHA256 `
-  $ExecutablePath
-```
-
-Use the actual certificate store and artifact paths.
-
-Timestamping must be configurable. Document limitations when trusted timestamping is unavailable.
-
-## 12. Phase 11.7 — NSIS and MSI installer signing
-
-Generate and sign both Windows installer formats.
-
-| Format   | Purpose                                   |
-| -------- | ----------------------------------------- |
-| NSIS EXE | Standard interactive Windows installation |
-| MSI      | Windows Installer-based deployment        |
-
-Requirements:
-
-- Preserve existing Tauri bundling configuration.
-- Sign the application executable before packaging.
-- Ensure installers contain the signed application executable.
-- Sign the final NSIS installer.
-- Sign the final MSI installer.
-- Integrate signing into the existing Tauri build and bundling lifecycle.
-- Use supported Tauri signing hooks or equivalent build integration.
-- Verify the final installer signatures.
-- Preserve application version metadata.
-- Preserve application branding.
-- Preserve application identifier.
-- Preserve installer upgrade behavior.
-- Preserve standard Windows installation behavior.
-- Maintain a single installer architecture for both COM 1 and COM 2.
-- Do not generate separate role-specific applications.
-
-Expected artifacts:
+Revised architecture:
 
 ```text
-DualConnect_<version>_x64-setup.exe
-DualConnect_<version>_x64_en-US.msi
+COM 1 WebSocket Client
+           |
+           |
+      COM 2 Application
+           |
+    Embedded WebSocket Server
 ```
 
-Use the actual generated filenames.
+Implement the equivalent functionality of the previously developed Node.js WebSocket relay server.
 
-Do not overwrite existing published release artifacts.
+Existing reference behavior:
 
-## 13. Phase 11.8 — Automated signed build scripts
+```javascript
+import { WebSocketServer } from "ws";
 
-Create or update reusable PowerShell scripts.
+const PORT = process.env.PORT || 9000;
+const wss = new WebSocketServer({ port: PORT });
 
-Suggested structure:
+const rooms = new Map();
+
+wss.on("connection", (socket) => {
+  let roomId = null;
+
+  socket.on("message", (data) => {
+    let msg;
+
+    try {
+      msg = JSON.parse(data.toString());
+    } catch {
+      return;
+    }
+
+    if (msg.type === "JOIN") {
+      roomId = msg.roomId;
+
+      if (!rooms.has(roomId)) {
+        rooms.set(roomId, new Set());
+      }
+
+      rooms.get(roomId).add(socket);
+      return;
+    }
+
+    if (roomId && rooms.has(roomId)) {
+      for (const peer of rooms.get(roomId)) {
+        if (peer !== socket && peer.readyState === peer.OPEN) {
+          peer.send(JSON.stringify(msg));
+        }
+      }
+    }
+  });
+
+  socket.on("close", () => {
+    if (roomId && rooms.has(roomId)) {
+      rooms.get(roomId).delete(socket);
+    }
+  });
+});
+```
+
+Use this code as a behavioral reference only.
+
+Do not directly reuse its unauthenticated room-joining mechanism.
+
+Requirements:
+
+- Implement the embedded server using Rust and Tokio.
+- Reuse existing compatible networking dependencies where available.
+- Use Axum WebSocket support if required.
+- Automatically initialize the server when COM 2 launches.
+- Use port 9000 as the default configurable port.
+- Detect unavailable ports.
+- Display actual server initialization errors.
+- Support authenticated WebSocket connections.
+- Support device registration.
+- Support room creation and joining.
+- Support signaling message forwarding.
+- Support WebRTC negotiation.
+- Support heartbeat messages.
+- Support device availability.
+- Support graceful shutdown.
+- Remove disconnected sockets.
+- Remove empty rooms.
+- Prevent duplicate room membership.
+- Prevent unauthorized room access.
+- Enforce bounded message sizes.
+- Implement message validation and rate limiting.
+- Integrate with existing pairing and session management.
+- Stop the server when COM 2 closes or changes role.
+
+Do not introduce a separate Node.js runtime.
+
+## 13. Signaling protocol
+
+Reuse the existing signaling protocol wherever possible.
+
+Suggested message categories:
+
+| Message       | Purpose                           |
+| ------------- | --------------------------------- |
+| REGISTER      | Authenticated device registration |
+| JOIN          | Authorized session membership     |
+| PAIR_REQUEST  | Initial pairing request           |
+| PAIR_RESPONSE | Pairing result                    |
+| OFFER         | WebRTC SDP offer                  |
+| ANSWER        | WebRTC SDP answer                 |
+| ICE_CANDIDATE | ICE candidate exchange            |
+| DEVICE_STATUS | Device availability               |
+| SESSION_START | Authorized session initialization |
+| DISCONNECT    | Intentional disconnection         |
+| HEARTBEAT     | Connection health                 |
+| ERROR         | Protocol or connection error      |
+
+Requirements:
+
+- Preserve existing compatible message definitions.
+- Include protocol-version information.
+- Validate message schemas.
+- Authenticate devices before forwarding messages.
+- Associate messages with the correct session.
+- Reject messages from unauthorized devices.
+- Reject expired session messages.
+- Reject malformed messages.
+- Prevent replay of sensitive authentication messages.
+- Do not expose credentials through signaling logs.
+- Do not transmit screen video or audio through the signaling WebSocket.
+
+## 14. COM 2 server lifecycle
+
+Implement actual server lifecycle management.
 
 ```text
-scripts/
-├── generate-certificate.ps1
-├── sign-build.ps1
-├── verify-signature.ps1
-├── export-public-certificate.ps1
-├── build-signed.ps1
-└── generate-checksums.ps1
+COM 2 Application Launch
+           |
+Initialize Device Identity
+           |
+Load Existing Paired Devices
+           |
+Start Embedded WebSocket Server
+           |
+Initialize Network Accessibility
+           |
+Accept Authenticated Connections
+           |
+Manage Active Session
+           |
+Application Exit / Role Change
+           |
+Graceful Server Shutdown
 ```
 
-Reuse equivalent existing scripts where available.
+Requirements:
 
-### generate-certificate.ps1
+- Prevent duplicate server instances.
+- Prevent orphaned background tasks.
+- Handle port conflicts.
+- Handle server startup failure.
+- Support controlled server restart.
+- Preserve existing paired-device information.
+- Release network resources during shutdown.
+- Report actual server status through COM 2 logs.
+- Do not install unnecessary Windows background services.
+
+## 15. Phase 12.2.2 — Public endpoint accessibility
+
+Make the COM 2 embedded WebSocket server reachable from different networks.
+
+Evaluate the following approaches.
+
+| Approach               | Usage                                     |
+| ---------------------- | ----------------------------------------- |
+| Local IP               | Same LAN connectivity                     |
+| Public IPv4            | Internet connectivity where supported     |
+| Public IPv6            | Internet connectivity where supported     |
+| Router port forwarding | Authorized publicly reachable connections |
+| Free secure tunnel     | Alternative signaling accessibility       |
 
 Requirements:
 
-- Detect an existing valid development certificate.
-- Generate a certificate only when required.
-- Validate code-signing suitability.
-- Return the certificate thumbprint.
-- Report certificate expiration.
-- Prevent accidental certificate replacement.
+- Detect available local network addresses.
+- Preserve existing mDNS discovery.
+- Preserve manual IP connectivity.
+- Detect publicly reachable endpoint availability.
+- Support secure public WebSocket endpoints.
+- Use authenticated and encrypted signaling.
+- Evaluate free tunnel integration where direct accessibility is unavailable.
+- Integrate a suitable zero-cost option only after reviewing its limitations.
+- Handle endpoint changes.
+- Integrate endpoint information with existing pairing.
+- Preserve LAN connectivity when public accessibility is unavailable.
+- Display actionable endpoint errors.
+- Document firewall and router requirements.
+- Require approval before changing router or firewall configuration.
 
-### sign-build.ps1
+Do not assume COM 2 has a publicly reachable IP address.
 
-Requirements:
+Do not expose an unauthenticated WebSocket server to the internet.
 
-- Locate the configured signing certificate.
-- Locate Windows SignTool.
-- Accept actual artifact paths.
-- Sign supported artifacts.
-- Preserve existing third-party signatures.
-- Return actionable errors.
-- Fail when required signing fails.
+Do not introduce mandatory Render, Cloudflare Workers, D1 or a separate device registry.
 
-### verify-signature.ps1
+If endpoint discovery cannot be implemented reliably without an external service, report the limitation and request approval before introducing one.
 
-Requirements:
-
-- Verify Authenticode signatures.
-- Verify signer identity.
-- Verify expected certificate thumbprint.
-- Verify artifact integrity.
-- Distinguish cryptographic signature validity from certificate trust.
-- Report timestamp information where available.
-- Reject missing or unexpected signatures.
-
-### export-public-certificate.ps1
+## 16. Public endpoint discovery
 
 Requirements:
 
-- Export the public development certificate.
-- Do not export the private signing key.
-- Generate a public CER file.
-- Display the expected certificate thumbprint.
+- Integrate endpoint discovery with existing pairing code verification.
+- Persist the authenticated COM 2 identity.
+- Persist applicable connection endpoint information.
+- Support manual endpoint entry as a fallback.
+- Handle changed COM 2 network addresses.
+- Revalidate peer identity after endpoint changes.
+- Prevent connection to an impersonated COM 2 server.
+- Do not treat a pairing code as a substitute for endpoint discovery.
+- Do not assume temporary tunnel URLs remain valid after restart.
+- Document whether automatic cross-network reconnection is supported by the selected accessibility mechanism.
 
-### generate-checksums.ps1
+## 17. Phase 12.2.3 — WebRTC LAN and cross-network connectivity
 
-Requirements:
+Reuse and enhance the existing WebRTC implementation.
 
-- Generate SHA-256 checksums.
-- Use final signed artifacts.
-- Record actual filenames.
-- Record actual hashes.
-- Generate `SHA256SUMS.txt`.
-
-### build-signed.ps1
-
-Requirements:
-
-- Validate signing prerequisites.
-- Locate or initialize the approved development certificate.
-- Execute the existing frontend and Tauri build commands.
-- Sign project-owned application binaries before bundling.
-- Generate NSIS and MSI installers.
-- Sign final installers.
-- Verify final signatures.
-- Generate SHA-256 checksums.
-- Display actual artifact paths.
-- Display actual artifact sizes.
-- Return a nonzero exit code when a required step fails.
-
-Expected build command:
-
-```powershell
-.\scripts\build-signed.ps1
-```
-
-Optionally expose the same workflow through `package.json`.
-
-```bash
-npm.cmd run tauri:build:signed
-```
-
-Do not replace existing build commands unnecessarily.
-
-## 14. Signed development build workflow
-
-Implement the following workflow.
+Connection priority:
 
 ```text
-Source Code Changes
+Attempt Connection
         |
-        v
-Validate Signing Prerequisites
+Direct LAN Connectivity
         |
-        v
-Locate Existing Development Certificate
+If Unavailable
         |
-        v
-Frontend Production Build
+Direct Internet P2P using ICE/STUN
         |
-        v
-Rust Release Compilation
+If Direct Connectivity Fails
         |
-        v
-Sign Application Executable
+TURN Relay Fallback
         |
-        v
-Generate NSIS and MSI Installers
+If Unavailable
         |
-        v
-Sign Final Installers
-        |
-        v
-Verify Authenticode Signatures
-        |
-        v
-Generate SHA-256 Checksums
-        |
-        v
-Signed Development Artifacts
+Report Actual Connection Failure
 ```
 
 Requirements:
 
-- Use the same development signing identity across upcoming phases.
-- Avoid manual signing after every development build.
-- Do not report a successful signed build when required signatures are missing.
-- Preserve the existing unsigned development workflow where appropriate.
-- Clearly distinguish signed and unsigned artifacts.
-- Do not silently fall back to unsigned installers.
+- Support same-LAN connectivity.
+- Support same-Wi-Fi connectivity.
+- Support Wi-Fi-to-Ethernet connectivity.
+- Support different Wi-Fi networks.
+- Support different internet providers.
+- Support mobile hotspot connectivity.
+- Support geographically separated devices.
+- Integrate ICE candidate negotiation.
+- Integrate suitable free STUN services.
+- Prefer direct P2P connectivity.
+- Preserve encrypted WebRTC transport.
+- Maintain one peer connection per active session.
+- Support video tracks.
+- Support audio tracks.
+- Support WebRTC data channels.
+- Preserve existing media functionality.
+- Report the selected connection type.
+- Handle negotiation failures.
+- Handle connection timeouts.
+- Handle unavailable network interfaces.
 
-## 15. Phase 11.9 — Development computer certificate trust setup
+Do not implement seamless network switching during active sessions.
 
-Prepare the public certificate for authorized internal development computers.
+Network interruption must trigger the existing recovery lifecycle.
+
+## 18. Signaling and media separation
+
+Maintain the following architecture.
 
 ```text
-Development Computer
-        |
-        ├── Private Signing Certificate
-        |
-        ├── Signed DualConnect Installers
-        |
-        └── Public Development Certificate
-                       |
-             ┌─────────┴─────────┐
-             |                   |
-           COM 1               COM 2
-       Public Certificate  Public Certificate
-       Approved Trust      Approved Trust
+COM 1 ◄──── Secure Signaling ────► COM 2
+                                    |
+                             Embedded Server
+
+COM 1 ◄──── Direct WebRTC ───────► COM 2
+            Video / Audio / Data
 ```
 
 Requirements:
 
-- Export the public development certificate.
-- Document the certificate thumbprint.
-- Document how to independently verify the certificate identity.
-- Document the one-time Windows certificate trust setup.
-- Use the appropriate Windows certificate stores for the self-signed development certificate.
-- Require explicit administrator approval before modifying machine-wide certificate trust.
-- Explain the security implications of trusting a self-signed certificate.
-- Do not silently install trusted certificates.
-- Do not automatically modify certificate trust during application installation.
-- Do not distribute the private signing key.
-- Document how to remove the development certificate from trusted stores.
-- Document certificate replacement and expiration handling.
+- Use WebSocket signaling for session negotiation.
+- Use WebRTC for actual media transport.
+- Use WebRTC data channels for authorized application communication.
+- Do not route screen video through WebSocket signaling.
+- Do not route system audio through WebSocket signaling.
+- Do not introduce duplicate media transmission.
+- Keep signaling and media lifecycle states independent where practical.
 
-The development certificate is intended for authorized internal development and testing only.
+The embedded WebSocket server is not a TURN server.
 
-## 16. Windows Defender and SmartScreen compatibility
+## 19. Phase 12.2.4 — TURN fallback integration
+
+Implement TURN configuration support for restrictive network environments.
 
 Requirements:
 
-- Use legitimate Windows Authenticode signing.
-- Maintain consistent development publisher information.
-- Preserve normal Windows security behavior.
-- Review unnecessary installer actions that may cause compatibility problems.
-- Review actual security warnings where encountered.
-- Record the actual Windows security detection or warning.
-- Use official Microsoft false-positive submission procedures when necessary.
-- Preserve Windows Defender protection.
-- Preserve SmartScreen protection.
-- Preserve Smart App Control protection.
+- Support TURN relay fallback when direct ICE connectivity fails.
+- Support configurable TURN server URLs.
+- Support secure TURN credential configuration.
+- Support applicable UDP, TCP and TLS transports.
+- Protect TURN credentials using existing secure storage.
+- Do not expose TURN credentials in logs.
+- Prefer direct connectivity before relay connectivity.
+- Report whether the selected ICE candidate pair uses a relay.
+- Handle TURN authentication failures.
+- Handle TURN server unavailability.
+- Preserve LAN connectivity when TURN is unavailable.
+
+### COM 2 self-hosted TURN evaluation
+
+Evaluate whether COM 2 can host an accessible TURN service.
+
+Requirements:
+
+- Verify public network accessibility.
+- Verify required relay port accessibility.
+- Evaluate NAT and CGNAT limitations.
+- Evaluate Windows compatibility.
+- Evaluate supported zero-cost TURN implementations.
+- Do not implement a custom TURN protocol from scratch.
+- Do not expose an unrestricted public relay.
+- Require authentication and appropriate resource limits.
+
+If COM 2 cannot provide a publicly reachable TURN service, support an externally reachable TURN endpoint supplied by the user.
+
+Do not introduce paid TURN services without approval.
+
+A free signaling tunnel does not automatically provide TURN media relaying.
+
+Do not claim universal cross-network connectivity until actual network scenarios are validated.
+
+## 20. Phase 12.2.5 — Permanent device pairing
+
+Reuse the existing pairing code verification mechanism.
+
+Requirements:
+
+- Preserve existing device identity generation.
+- Preserve existing cryptographic authentication.
+- Preserve existing trusted-device storage.
+- Support initial pairing code verification.
+- Require initial local approval.
+- Implement pairing code expiration.
+- Implement single-use pairing codes.
+- Implement failed-attempt rate limiting.
+- Persist authorized paired devices.
+- Protect persistent credentials using Windows DPAPI.
+- Restore paired-device information after application restart.
+- Support paired-device revocation.
+- Reject revoked devices.
+- Reject invalid device identities.
+- Reject unauthorized session requests.
+- Prevent repeated pairing prompts for valid persistent pairing.
+
+Permanent pairing must not bypass media, recording or remote-control authorization requirements.
+
+## 21. Multiple COM 1 device management
+
+COM 2 must support multiple permanently paired COM 1 devices.
+
+Example:
+
+```text
+COM 2
+├── COM 1 — Device A — Available
+├── COM 1 — Device B — Connected
+└── COM 1 — Device C — Offline
+```
+
+Requirements:
+
+- Display paired-device information.
+- Display device availability.
+- Display the configured username where available.
+- Display last connection information.
+- Allow COM 2 to select one available COM 1.
+- Allow only one active media session.
+- Prevent simultaneous active sessions.
+- Reject conflicting session requests.
+- Support intentional device switching.
+- Terminate the previous session safely before connecting another device.
+- Preserve existing paired devices when switching active sessions.
+
+## 22. Automatic connection lifecycle
+
+Implement the following lifecycle.
+
+```text
+COM 1 Launch
+      |
+Load Saved Username
+      |
+Load Permanent Pairing
+      |
+Locate COM 2 Endpoint
+      |
+Authenticate COM 2
+      |
+Wait for Session Availability
+      |
+Establish Authorized Connection
+      |
+Display Connected Content Area
+```
+
+Requirements:
+
+- Automatically attempt connection when COM 1 launches.
+- Reuse valid permanent pairing.
+- Restore authorized connectivity when COM 2 becomes available.
+- Respect COM 2 active-device selection.
+- Do not create conflicting active sessions.
+- Display the waiting screen until an authenticated session is established.
+- Preserve existing authorization controls.
+
+## 23. Unexpected network interruption
+
+Implement the following recovery lifecycle.
+
+```text
+Active Connection
+       |
+Unexpected Network Failure
+       |
+Terminate Affected Media Session
+       |
+Notify Dependent Services
+       |
+Display Reconnecting State
+       |
+Retry Authenticated Connection
+       |
+Network Available
+       |
+Restore Authorized Session
+```
+
+Requirements:
+
+- Detect unexpected connection loss.
+- Notify existing media and recording modules.
+- Preserve recoverable recording data.
+- Reuse existing reconnection behavior where compatible.
+- Use bounded retry intervals and backoff.
+- Preserve the existing reconnection timeout unless a revision is approved.
+- Revalidate authenticated device identity.
+- Revalidate affected authorizations.
+- Prevent duplicate media initialization.
+- Restore the session only when permitted.
+- Stop reconnection after permission revocation.
+- Handle application shutdown correctly.
+
+Recording segmentation and automatic recording resumption enhancements remain in Phase 16.
+
+## 24. Intentional disconnection
+
+When COM 2 manually disconnects:
+
+- Terminate the active session.
+- Stop affected media communication.
+- Notify existing recording services.
+- Return COM 1 to the waiting screen.
+- Set both connection indicators to disconnected.
+- Prevent automatic session re-establishment.
+- Wait for COM 2 to initiate a new session.
+- Preserve permanent device pairing.
+
+Persist the intentional-disconnection state where necessary to prevent an application restart from unintentionally reconnecting.
+
+Local emergency disconnection or permission revocation on COM 1 must also stop the affected activity immediately.
+
+## 25. Phase 12.2.6 — Connection status indicators
+
+Implement a small bottom-right connection indicator on both COM 1 and COM 2.
+
+| Color  | Status       |
+| ------ | ------------ |
+| Green  | Connected    |
+| Grey   | Disconnected |
+| Yellow | Connecting   |
+| Orange | Reconnecting |
+| Red    | Error        |
+
+Requirements:
+
+- Display actual authenticated session status.
+- Do not display connected merely because the WebSocket server is running.
+- Do not display connected merely because a socket is open.
+- Update status immediately after lifecycle changes.
+- Display status through a tooltip.
+- Display actionable error information.
+- Preserve visibility in light and dark themes.
+- Support accessible status descriptions.
+- Place the COM 1 settings icon beside the indicator.
+
+Keep connection status separate from screen-sharing, recording and remote-control authorization indicators.
+
+## 26. Centralized connection logs
+
+Implement the Logs page on COM 2.
+
+Log the following events:
+
+- Embedded server startup.
+- Embedded server shutdown.
+- Port initialization.
+- Public endpoint availability.
+- Public endpoint changes.
+- Device registration.
+- Device discovery.
+- Pairing requests.
+- Pairing results.
+- Authentication failures.
+- Session establishment.
+- WebRTC negotiation.
+- Direct LAN connection.
+- Direct internet P2P connection.
+- TURN relay connection.
+- Network interruption.
+- Reconnection attempts.
+- Successful reconnection.
+- Intentional disconnection.
+- Permission revocation.
+- Server errors.
+- Protocol errors.
+
+Log levels:
+
+```text
+DEBUG
+INFO
+WARN
+ERROR
+```
+
+Requirements:
+
+- Reuse existing tracing infrastructure.
+- Include timestamps.
+- Include severity levels.
+- Include event categories.
+- Include sanitized device references.
+- Implement persistent date-wise log storage.
+- Preserve existing applicable retention policies.
+- Support log search.
+- Support severity filtering.
+- Support date filtering.
+- Support log export.
+- Support log clearing with confirmation.
+- Preserve logs across application restarts.
+
+Do not log:
+
+- Passwords.
+- Private cryptographic keys.
+- Authentication tokens.
+- TURN credentials.
+- Pairing secrets.
+- Captured media.
+- Private chat content.
+- Keyboard input.
+
+## 27. Security requirements
+
+Preserve and enhance existing security controls.
+
+Requirements:
+
+- Authenticated device identity.
+- Secure pairing.
+- Encrypted signaling.
+- Encrypted WebRTC transport.
+- Secure credential storage.
+- Restricted Tauri IPC capabilities.
+- Message validation.
+- Session authorization.
+- Device revocation.
+- Local emergency disconnection.
+- Visible sharing indicators.
+- Visible recording indicators.
+- Explicit authorization for affected media and control activities.
+- Least-privilege networking configuration.
+- Secure public endpoint configuration.
 
 Do not implement:
 
-- Automatic antivirus exclusions.
-- Antivirus disabling.
-- Security policy weakening.
-- SmartScreen bypass.
-- Security detection evasion.
-- Silent certificate trust installation.
+- Unauthorized device connections.
+- Hidden screen capture.
+- Hidden recording.
 - Application concealment.
+- Meeting-platform detection bypass.
+- Windows security bypass.
+- Automatic antivirus exclusions.
+- Unrestricted public relay access.
 
-Self-signing does not guarantee Windows Defender acceptance, SmartScreen reputation or publicly verified publisher status.
+## 28. Cost and infrastructure requirements
 
-Document actual limitations.
-
-## 17. Phase 11.10 — GitHub Actions signing preparation
-
-Review existing GitHub Actions workflows.
-
-```text
-.github/workflows/
-├── ci.yml
-└── release.yml
-```
-
-Requirements:
-
-- Preserve existing CI functionality.
-- Preserve existing release workflows.
-- Prepare reusable signing integration.
-- Support Windows runners.
-- Support approved certificate provisioning.
-- Use GitHub Actions secrets for private signing credentials where CI signing is authorized.
-- Prevent signing secrets from being exposed to untrusted pull requests.
-- Apply least-privilege workflow permissions.
-- Remove temporary private signing credentials after workflow completion.
-- Verify final artifact signatures.
-- Generate checksums after signing.
-- Preserve manual release approval.
-- Do not publish a production release.
-
-Suggested secret names, if required:
-
-```text
-WINDOWS_SIGNING_PFX_BASE64
-WINDOWS_SIGNING_PFX_PASSWORD
-WINDOWS_SIGNING_CERT_THUMBPRINT
-```
-
-If CI signing credentials are unavailable:
-
-- Complete local signing functionality.
-- Prepare the workflow configuration.
-- Document missing prerequisites.
-- Mark hosted signing validation as pending.
-
-Do not fabricate GitHub Actions execution results.
-
-## 18. Future Tauri updater compatibility
-
-Prepare the signing architecture for Phase 18.
+| Component                      | Requirement                            |
+| ------------------------------ | -------------------------------------- |
+| WebSocket signaling hosting    | COM 2                                  |
+| Local discovery                | Existing mDNS                          |
+| LAN connectivity               | Direct                                 |
+| Internet connectivity          | Direct WebRTC where possible           |
+| NAT traversal                  | Free STUN                              |
+| Public signaling accessibility | Zero-cost supported option             |
+| TURN fallback                  | Self-hosted or available free endpoint |
+| Database                       | Existing local SQLite                  |
+| Credential storage             | Existing Windows DPAPI                 |
+| Cloud recording storage        | Not required                           |
+| Windows signing                | Existing Phase 11 infrastructure       |
+| External paid backend          | Not required                           |
 
 Requirements:
 
-- Preserve existing Tauri updater configuration.
-- Identify existing updater public-key configuration.
-- Identify existing updater private-key management.
-- Keep Windows Authenticode and Tauri updater signing separate.
-- Ensure final Windows artifact signing occurs before generating corresponding updater signatures.
-- Do not modify updater artifacts after their updater signatures are generated.
-- Preserve existing signed update verification.
-- Preserve application version compatibility.
-- Preserve existing release metadata.
+- Target zero additional paid infrastructure.
+- Do not purchase hosting services.
+- Do not purchase domains without approval.
+- Do not introduce paid relay services.
+- Do not introduce mandatory external databases.
+- Do not introduce unnecessary external APIs.
+- Document free-tier limits.
+- Document network configurations where zero-cost connectivity cannot be achieved reliably.
 
-Do not implement the five-day mandatory update policy during Phase 11.
+## 29. Phase 12.3 — Essential functional validation
 
-Do not accept unsigned update artifacts.
+Use two authorized physical Windows computers where available.
 
-## 19. Application versioning
+Validate:
 
-Review current application version references.
-
-```text
-package.json
-package-lock.json
-src-tauri/Cargo.toml
-src-tauri/tauri.conf.json
-Cargo.lock
-README.md
-CHANGELOG.md
-Release Workflow
-```
+| Scenario                     | Expected result                         |
+| ---------------------------- | --------------------------------------- |
+| COM 1 role selection         | Successful                              |
+| COM 2 role selection         | Successful                              |
+| Username persistence         | Successful                              |
+| COM 2 server startup         | Actual server available                 |
+| COM 2 server shutdown        | Resources released                      |
+| Same LAN connection          | Successful                              |
+| Same Wi-Fi connection        | Successful                              |
+| Different Wi-Fi networks     | Successful where reachable              |
+| Different internet providers | Successful where reachable              |
+| Mobile hotspot               | Successful where reachable              |
+| Permanent pairing            | Persisted                               |
+| Multiple paired devices      | Supported                               |
+| Multiple active sessions     | Rejected                                |
+| Direct P2P                   | Actual negotiated connection            |
+| TURN fallback                | Actual relay connection where available |
+| Network interruption         | Recovery initiated                      |
+| Network restoration          | Authorized reconnection                 |
+| Intentional disconnection    | No automatic session restart            |
+| Device revocation            | Connection rejected                     |
+| Connection indicators        | Actual status                           |
+| Connection logs              | Actual events                           |
+| Application restart          | Preferences preserved                   |
+| Role switching               | Correct service lifecycle               |
 
 Requirements:
 
-- Identify the actual existing application version.
-- Preserve existing semantic versioning.
-- Keep version references consistent.
-- Preserve existing application identifiers.
-- Preserve database schema versions.
-- Preserve preference schema versions.
-- Preserve protocol-version handling.
-- Do not reset existing application data.
-- Do not overwrite existing version tags.
-- Do not introduce a new production version without approval.
+- Perform actual functional validation.
+- Use authorized test devices.
+- Verify existing media functionality is not broken.
+- Verify existing recording functionality is not broken.
+- Verify existing application settings remain intact.
+- Record actual network configurations tested.
+- Record actual connection types.
+- Mark unavailable scenarios as pending.
 
-Use an appropriate development or prerelease version only where required and compatible with the existing versioning strategy.
+Do not treat localhost testing as proof of cross-network connectivity.
 
-## 20. Phase 11.11 — Essential functional validation
+Do not perform:
+
+- Idle resource sampling.
+- Soak testing.
+- Eight-hour endurance testing.
+- Unnecessary performance benchmarking.
+- Repetitive long-running validation.
+
+## 30. Essential build checks
 
 Execute existing script equivalents where required.
 
@@ -794,271 +1069,157 @@ cargo fmt --all -- --check
 cargo check --workspace
 ```
 
-Signed application build:
+Requirements:
+
+- Resolve compilation errors.
+- Resolve relevant lint failures.
+- Run relevant existing regression tests.
+- Preserve dependency lockfiles.
+- Do not suppress errors without documented justification.
+- Do not fabricate validation results.
+
+## 31. Phase 12.4 — Signed development build
+
+Reuse the signing infrastructure implemented during Phase 11.
+
+Expected build command:
 
 ```powershell
 .\scripts\build-signed.ps1
 ```
 
-Signature inspection:
-
-```powershell
-Get-AuthenticodeSignature -FilePath $ArtifactPath
-```
-
-Signature verification:
-
-```powershell
-signtool.exe verify /pa /v $ArtifactPath
-```
-
-Checksum verification:
-
-```powershell
-Get-FileHash -Algorithm SHA256 $ArtifactPath
-```
-
 Requirements:
 
-- Verify actual application compilation.
-- Verify actual application executable generation.
-- Verify actual NSIS installer generation.
-- Verify actual MSI installer generation.
-- Verify application executable signature.
-- Verify NSIS installer signature.
-- Verify MSI installer signature.
-- Verify expected signer identity.
-- Verify artifact integrity.
-- Verify certificate trust on an authorized development computer where available.
-- Verify the application launches successfully.
-- Verify existing role selection remains functional.
-- Verify existing application settings remain intact.
-- Record actual validation results.
-
-Run relevant existing regression tests when signing-related changes affect application functionality.
-
-Do not perform:
-
-- Idle resource sampling.
-- Soak testing.
-- Eight-hour endurance testing.
-- Repetitive performance benchmarking.
-- Complete two-device media regression testing.
-
-Mark unavailable hardware-dependent validation as pending.
-
-## 21. Installer and upgrade compatibility
-
-Validate the signed development installer using a controlled Windows environment.
-
-Requirements:
-
-- Preserve existing installation paths.
-- Preserve existing application identifier.
-- Preserve existing installer upgrade behavior.
-- Preserve role preferences.
-- Preserve device identity.
-- Preserve trusted-device information.
-- Preserve SQLite databases.
-- Preserve recording files.
-- Preserve diagnostic logs.
-- Preserve existing application settings.
-- Preserve standard uninstall behavior.
-- Prevent accidental data loss.
-- Document compatibility limitations when upgrading from an unsigned installation.
-
-Obtain approval before installing or uninstalling software on the user's actual system.
-
-Do not silently remove existing installations or application data.
-
-## 22. Release artifact integrity
-
-Generate SHA-256 checksums for final signed development artifacts.
-
-Expected output:
-
-```text
-Signed Development Artifacts/
-├── DualConnect_<version>_x64-setup.exe
-├── DualConnect_<version>_x64_en-US.msi
-├── DualConnect-Development.cer
-└── SHA256SUMS.txt
-```
-
-Requirements:
-
-- Use actual generated files.
+- Reuse the existing development signing certificate.
+- Do not generate a new certificate unnecessarily.
+- Generate the actual Windows x64 application executable.
+- Generate the NSIS EXE installer.
+- Generate the MSI installer.
+- Sign application binaries.
+- Sign final installers.
+- Verify Authenticode signatures.
+- Generate SHA-256 checksums.
 - Record actual artifact paths.
 - Record actual artifact sizes.
-- Record actual SHA-256 hashes.
-- Record actual signing status.
-- Record certificate thumbprint.
-- Record certificate expiration.
-- Do not include private signing credentials.
-- Do not generate placeholder installer files.
-- Do not publish incomplete artifacts.
+- Preserve existing application identifiers.
+- Preserve installer upgrade compatibility.
+- Preserve existing application data.
+- Do not silently fall back to unsigned installers.
+- Do not publish production releases.
 
-## 23. Phase 11.12 — Documentation and Phase 12 readiness
+## 32. Documentation requirements
 
-Create or update necessary documentation.
+Create or update the following documentation.
 
 ```text
 docs/
-├── PHASE_11_BASELINE_REPORT.md
-├── DEVELOPMENT_SIGNING_GUIDE.md
-├── CERTIFICATE_TRUST_GUIDE.md
-├── SIGNED_BUILD_GUIDE.md
-├── PHASE_11_SIGNING_REPORT.md
-├── PHASE_11_REPORT.md
-└── PHASE_12_READINESS.md
+├── PHASE_12_1_REPORT.md
+├── PHASE_12_2_1_REPORT.md
+├── PHASE_12_2_2_REPORT.md
+├── PHASE_12_2_3_REPORT.md
+├── PHASE_12_2_4_REPORT.md
+├── PHASE_12_2_5_REPORT.md
+├── PHASE_12_2_6_REPORT.md
+├── PHASE_12_3_REPORT.md
+├── PHASE_12_REPORT.md
+├── PHASE_13_READINESS.md
+├── CONNECTION_GUIDE.md
+├── ARCHITECTURE.md
+└── KNOWN_LIMITATIONS.md
 ```
 
 Reuse and consolidate existing documentation where appropriate.
 
-### PHASE_11_BASELINE_REPORT.md
+Each implementation report must include:
 
-Include:
-
-- Existing implementation status.
-- Existing architecture.
-- Existing module inventory.
-- Reusable functionality.
-- Existing networking implementation.
-- Existing media implementation.
-- Existing recording implementation.
-- Existing signing configuration.
-- Existing updater configuration.
+- Implemented functionality.
+- Reused existing modules.
+- Newly added modules.
+- Modified files.
+- Dependencies added or removed.
+- Implementation decisions.
+- Actual validation results.
 - Known limitations.
-- Required upcoming architectural changes.
-
-### DEVELOPMENT_SIGNING_GUIDE.md
-
-Include:
-
-- Certificate generation.
-- Certificate selection.
-- Private-key management.
-- Public certificate export.
-- Certificate expiration.
-- Certificate renewal.
-- Certificate replacement.
-- Certificate security limitations.
-
-### CERTIFICATE_TRUST_GUIDE.md
-
-Include:
-
-- Authorized development computer prerequisites.
-- Public certificate verification.
-- Certificate thumbprint verification.
-- Approved Windows trust setup.
-- Administrator approval requirements.
-- Certificate removal.
-- Certificate replacement.
-- Security considerations.
-
-### SIGNED_BUILD_GUIDE.md
-
-Include:
-
-- Required development tools.
-- Windows SDK requirements.
-- SignTool requirements.
-- Signed build command.
-- Artifact output locations.
-- Signature verification commands.
-- Checksum verification commands.
-- Common build and signing errors.
-
-### PHASE_11_SIGNING_REPORT.md
-
-Include:
-
-- Certificate generation status.
-- Certificate identity.
-- Certificate thumbprint.
-- Certificate expiration.
-- Application signing status.
-- NSIS signing status.
-- MSI signing status.
-- Signature verification results.
-- Actual artifact paths.
-- Actual artifact sizes.
-- Actual SHA-256 checksums.
-- GitHub Actions signing readiness.
-- Known signing limitations.
-
-### PHASE_12_READINESS.md
-
-Include:
-
-- Existing implementation baseline.
-- Reusable networking modules.
-- Reusable pairing modules.
-- Existing WebRTC implementation.
-- Existing UI architecture.
-- Required COM 2 embedded WebSocket changes.
-- Cross-network connectivity prerequisites.
-- Zero-cost infrastructure limitations.
-- Required Phase 12 modifications.
-- Existing signing readiness.
 - Remaining blockers.
 
-## 24. Final acceptance criteria
+## 33. Final acceptance criteria
 
-### Existing implementation
+### Role-based UI
 
-- [ ] Existing repository reviewed.
-- [ ] Phase 10 implementation reviewed.
-- [ ] Existing architecture documented.
-- [ ] Reusable modules identified.
-- [ ] Existing networking implementation reviewed.
-- [ ] Existing pairing implementation reviewed.
-- [ ] Existing WebRTC implementation reviewed.
-- [ ] Upcoming migration plan prepared.
+- [ ] Single installer architecture preserved.
+- [ ] COM 1 and COM 2 role selection.
+- [ ] Persistent role preferences.
+- [ ] Mandatory COM 1 username.
+- [ ] Username persistence.
+- [ ] COM 1 waiting screen.
+- [ ] COM 1 connected content area.
+- [ ] Minimal COM 1 settings.
+- [ ] COM 2 Home page.
+- [ ] COM 2 Chat & Suggestions page structure.
+- [ ] COM 2 Media page.
+- [ ] COM 2 Logs page.
+- [ ] COM 2 Settings page.
 
-### Development certificate
+### Embedded hosting
 
-- [ ] Valid development code-signing certificate available.
-- [ ] Consistent development publisher configured.
-- [ ] Certificate thumbprint recorded.
-- [ ] Certificate expiration recorded.
-- [ ] Private signing credentials protected.
-- [ ] Public certificate exported.
-- [ ] Certificate trust procedure documented.
+- [ ] COM 2 embedded WebSocket server.
+- [ ] Automatic server initialization.
+- [ ] Graceful server shutdown.
+- [ ] Authenticated device registration.
+- [ ] Secure room management.
+- [ ] WebRTC signaling exchange.
+- [ ] Heartbeat.
+- [ ] Message validation.
+- [ ] No mandatory Render dependency.
 
-### Signing
+### Connectivity
 
-- [ ] Application executable signed.
-- [ ] Application executable signature verified.
-- [ ] NSIS installer generated.
-- [ ] NSIS installer signed.
-- [ ] NSIS installer signature verified.
-- [ ] MSI installer generated.
-- [ ] MSI installer signed.
-- [ ] MSI installer signature verified.
-- [ ] Final SHA-256 checksums generated.
+- [ ] LAN connectivity preserved.
+- [ ] Public endpoint accessibility implemented.
+- [ ] Secure endpoint discovery.
+- [ ] Direct internet P2P implemented.
+- [ ] STUN integration.
+- [ ] TURN configuration support.
+- [ ] Actual TURN fallback validated where available.
+- [ ] Actual connection type reporting.
+- [ ] Cross-network functional validation.
 
-### Development automation
+### Pairing and session management
 
-- [ ] Reusable signing scripts implemented.
-- [ ] Single signed build command available.
-- [ ] Existing build workflow preserved.
-- [ ] Signing failures handled.
-- [ ] GitHub Actions signing integration prepared.
-- [ ] Future updater signing compatibility reviewed.
+- [ ] Existing pairing mechanism reused.
+- [ ] Permanent authenticated pairing.
+- [ ] Persistent device identity.
+- [ ] Multiple paired COM 1 devices.
+- [ ] Single active session enforcement.
+- [ ] Automatic authorized connection.
+- [ ] Unexpected disconnection recovery.
+- [ ] Intentional disconnection handling.
+- [ ] Device revocation.
+
+### Diagnostics
+
+- [ ] COM 1 connection indicator.
+- [ ] COM 2 connection indicator.
+- [ ] Actual server logs.
+- [ ] Actual connection logs.
+- [ ] Persistent log storage.
+- [ ] Log search.
+- [ ] Log filtering.
+- [ ] Log export.
+- [ ] Log clearing.
 
 ### Development readiness
 
-- [ ] Existing application builds successfully.
-- [ ] Existing application functionality preserved.
-- [ ] Existing application data preserved.
-- [ ] Essential validation completed.
-- [ ] Known limitations documented.
-- [ ] Phase 11 report completed.
-- [ ] Phase 12 readiness report completed.
+- [ ] Existing functionality preserved.
+- [ ] Essential functional validation completed.
+- [ ] Signed EXE installer generated.
+- [ ] Signed MSI installer generated.
+- [ ] Signatures verified.
+- [ ] Checksums generated.
+- [ ] Phase 12 report completed.
+- [ ] Phase 13 readiness report completed.
 
-## 25. Final Phase 11 report
+## 34. Final Phase 12 report
 
 Provide a concise final report containing:
 
@@ -1069,168 +1230,150 @@ Provide a concise final report containing:
 - Git branch.
 - Git commit.
 - Existing architecture.
-- Development environment.
 
 ### Implementation
 
-- Completed implementation audit.
-- Reusable modules.
-- Newly added scripts.
+- Completed UI changes.
+- Embedded server implementation.
+- Public endpoint accessibility mechanism.
+- Existing modules reused.
+- Newly added modules.
 - Modified files.
 - Dependencies added or removed.
-- Signing infrastructure changes.
 
-### Certificate information
+### Networking
 
-- Certificate subject.
-- Certificate thumbprint.
-- Certificate expiration.
-- Certificate storage location.
-- Public certificate path.
-- Timestamping status.
-- Trust setup status.
+- Local signaling endpoint.
+- Public signaling accessibility status.
+- LAN connectivity status.
+- Cross-network connectivity status.
+- STUN integration status.
+- TURN configuration status.
+- TURN validation status.
+- Actual connection types.
+- Endpoint discovery limitations.
+- NAT and CGNAT limitations.
 
-Do not include private keys or certificate passwords.
+### Pairing and session management
 
-### Build and signing results
+- Permanent pairing status.
+- Device identity persistence.
+- Multiple paired-device support.
+- Single-session enforcement.
+- Reconnection behavior.
+- Intentional disconnection behavior.
+
+### Distribution
 
 - Application executable path.
-- Application executable signing status.
 - NSIS installer path.
-- NSIS installer signing status.
 - MSI installer path.
-- MSI installer signing status.
-- Actual artifact sizes.
+- Artifact sizes.
+- Signing status.
 - SHA-256 checksums.
-- Signature verification results.
 
 ### Remaining issues
 
+- Unverified network configurations.
 - Existing implementation limitations.
-- Signing limitations.
-- Unverified functionality.
-- Missing prerequisites.
+- External endpoint requirements.
+- Zero-cost infrastructure limitations.
 - Required user approvals.
-- Phase 12 blockers.
+- Phase 13 blockers.
 
-## 26. Phase 11 readiness classification
+## 35. Phase 12 readiness classification
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 12
+READY FOR PHASE 13
 
 PARTIALLY READY — ACTION REQUIRED
 
-BLOCKED — DEVELOPMENT PREREQUISITES REQUIRED
+BLOCKED — CONNECTIVITY PREREQUISITES REQUIRED
 ```
 
-### READY FOR PHASE 12
+### READY FOR PHASE 13
 
 Use only when:
 
-- Existing implementation audit is complete.
-- Existing application builds successfully.
-- Development certificate is available.
+- Role-based UI is implemented.
+- Embedded signaling server is functional.
+- LAN connectivity is functional.
+- Cross-network connectivity is actually validated.
+- Required pairing and session management functionality is implemented.
+- Required security controls are enforced.
 - Signed development installers are generated.
-- Required signatures are verified.
-- Essential functionality remains intact.
-- No unresolved critical development blockers remain.
+- No critical connectivity blockers remain.
 
 ### PARTIALLY READY — ACTION REQUIRED
 
 Use when:
 
-- Existing implementation audit is complete.
-- Signing functionality is substantially implemented.
-- Certificate trust setup remains pending.
-- Hosted CI signing remains unverified.
-- Installer validation remains pending.
-- Other noncritical development prerequisites remain incomplete.
+- Core implementation is substantially complete.
+- Public endpoint accessibility requires user configuration.
+- Physical two-device validation remains pending.
+- TURN fallback remains unverified.
+- Some network configurations remain unsupported.
+- Other noncritical requirements remain incomplete.
 
-### BLOCKED — DEVELOPMENT PREREQUISITES REQUIRED
+### BLOCKED — CONNECTIVITY PREREQUISITES REQUIRED
 
 Use when:
 
-- Existing application fails to build.
-- Required signing tools are unavailable.
-- Certificate generation fails.
-- Required executable or installer signing fails.
-- Required signatures cannot be verified.
-- Critical existing implementation defects prevent further development.
+- Embedded server initialization fails.
+- Required authentication fails.
+- LAN connectivity fails.
+- No viable cross-network signaling route is available.
+- Critical security defects remain.
+- Required build or signing infrastructure fails.
 
 Do not fabricate readiness.
 
-## 27. Cost and infrastructure requirements
+## 36. Out-of-scope requirements
 
-| Component                     | Requirement                            |
-| ----------------------------- | -------------------------------------- |
-| Application development       | Existing repository                    |
-| Windows code signing          | Self-signed development certificate    |
-| Certificate generation        | Windows PowerShell                     |
-| Signing tools                 | Windows SDK SignTool                   |
-| Build automation              | Existing local development environment |
-| CI/CD                         | Existing GitHub Actions                |
-| Paid code-signing certificate | Not required for internal development  |
-| Cloud infrastructure          | Not required for Phase 11              |
+Do not implement during Phase 12:
 
-Requirements:
-
-- Target zero additional development signing cost.
-- Do not purchase signing certificates.
-- Do not introduce paid signing services.
-- Do not introduce new cloud infrastructure.
-- Verify applicable GitHub usage limits.
-- Document optional future production signing costs.
-- Request approval before purchasing any service.
-
-## 28. Out-of-scope requirements
-
-Do not implement during Phase 11:
-
-- New role-based UI.
-- COM 2 embedded WebSocket server.
-- Render replacement.
-- Cross-network connectivity.
-- Cloudflare Tunnel integration.
-- STUN/TURN enhancements.
-- New pairing functionality.
-- Chat & Suggestions.
-- Remote mouse and keyboard control.
-- New screen capture functionality.
-- New recording functionality.
+- New screen capture engine.
+- New system audio capture engine.
+- Full Chat & Suggestions functionality.
+- New remote mouse and keyboard control.
+- New 480p recording engine.
+- Username-based recording filename changes.
+- New recording segmentation functionality.
 - New media management functionality.
 - Mandatory five-day update policy.
 - Major architectural changes.
 - Unnecessary dependency upgrades.
+- Paid infrastructure.
 - Production release publication.
-- Antivirus exclusions.
-- Security detection bypass.
 - Extended performance testing.
 
-## 29. Final execution instructions
+## 37. Final execution instructions
 
-- Continue from the existing DualConnect repository.
-- Verify previously completed Phases 1–10.
+- Continue from the verified Phase 11 codebase.
 - Preserve the existing architecture.
 - Preserve existing application functionality.
-- Complete the implementation audit.
-- Prepare the upcoming development migration plan.
-- Review existing signing infrastructure.
-- Generate or reuse a valid development code-signing certificate.
-- Implement Windows Authenticode signing.
-- Secure private signing credentials.
-- Implement automated signed development builds.
-- Generate actual signed NSIS and MSI installers.
-- Verify actual executable and installer signatures.
-- Generate SHA-256 checksums.
-- Document authorized development computer certificate trust setup.
-- Prepare GitHub Actions signing integration.
-- Preserve future Tauri updater compatibility.
-- Perform only essential functional validation.
-- Complete Phase 11 documentation.
-- Generate the final Phase 11 readiness report.
-- Do not proceed to Phase 12 automatically.
+- Reuse existing signing infrastructure.
+- Implement revised COM 1 and COM 2 role-based UI.
+- Implement COM 2 embedded WebSocket hosting.
+- Replace mandatory Render signaling dependency.
+- Implement secure public endpoint accessibility.
+- Implement LAN and cross-network WebRTC connectivity.
+- Integrate STUN.
+- Implement TURN fallback support.
+- Enhance existing permanent pairing.
+- Implement multiple paired-device management.
+- Enforce one active session.
+- Implement automatic authorized reconnection.
+- Implement intentional disconnection handling.
+- Implement connection indicators.
+- Implement centralized connection logs.
+- Perform essential functional validation.
+- Generate signed Windows development installers.
+- Complete Phase 12 documentation.
+- Generate the Phase 13 readiness report.
+- Do not proceed to Phase 13 automatically.
 - Do not publish a production release without approval.
 
-**Start DualConnect Phase 11 development now. Complete the existing implementation audit, Windows self-signing and automated signed development build infrastructure before proceeding to Phase 12.**
+**Start DualConnect Phase 12 development now. Complete role-based UI, COM 2 self-hosted signaling, LAN and cross-network P2P connectivity before proceeding to Phase 13.**

@@ -17,6 +17,7 @@ export function Dashboard() {
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
+  const phase = useLan((v) => v.phase);
   const lastContact = useLan((v) => v.lastContact);
   const sync = management((v) => v.sync);
   const connected = s.phase === "connected";
@@ -24,10 +25,10 @@ export function Dashboard() {
     <Stack spacing={2.5}>
       <PageHeader
         title="Session overview"
-        description={device + " · Management Console · LAN control · Screen sharing"}
+        description={device + " · Management Console · Secure WebSocket · Screen sharing"}
         actions={
           <StatusBadge
-            label={connected ? "Connected" : s.phase === "disconnected" ? "Disconnected" : s.phase}
+            label={connected ? "Connected" : phase}
             tone={connected ? "success" : "default"}
           />
         }
@@ -72,7 +73,7 @@ export function Dashboard() {
               </Button>
             ) : (
               <Button variant="contained" component={Link} to="/console/connection">
-                Find a primary device
+                Host or select a device
               </Button>
             )}
           </Stack>

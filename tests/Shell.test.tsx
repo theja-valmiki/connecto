@@ -105,7 +105,7 @@ it("keeps active navigation and accessible names while collapsing", async () => 
     </MemoryRouter>,
   );
   expect(screen.getByRole("main")).toHaveTextContent("Content");
-  const dashboard = screen.getByRole("link", { name: "Dashboard" });
+  const dashboard = screen.getByRole("link", { name: "Home" });
   expect(dashboard).toHaveAttribute("aria-current", "page");
   await user.click(screen.getByLabelText("Collapse sidebar"));
   expect(screen.getByLabelText("Expand sidebar")).toHaveAttribute("aria-expanded", "false");
