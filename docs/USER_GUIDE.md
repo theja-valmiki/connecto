@@ -2,11 +2,11 @@
 
 ## COM 1 · Primary
 
-Create a session and share the short-lived code privately. Verify the name and identity before approval. Reject unexpected requests. Trust applies to identity. Screen, audio, recording and diagnostics have separate consent. Choose a test display or source and confirm what is being shared. Approve playback endpoint or supported application audio only when needed. Use local stop and revoke controls to end access.
+Set your username and [connect to COM 2](CONNECTION_GUIDE.md) using discovery or a numeric address and the private code. Verify the console identity. Reject unexpected requests. Trust applies to identity. Screen, audio, recording and diagnostics have separate consent. Choose a test display or source and confirm what is being shared. Approve playback endpoint or supported application audio only when needed. Use local stop and revoke controls to end access.
 
 ## COM 2 · Console
 
-Connect using discovery or a manual private IP and port. Open the viewer for approved content. To send a window back, select and confirm only that window. Verify that changing or closing it stops the old stream. Choose a lower profile if playback stalls. With the app focused, Ctrl+Shift+V opens or focuses an authorized viewer. F11 toggles fullscreen and Escape leaves it. Ctrl with plus, minus or zero controls zoom.
+Host the signaling server in Connection. Share the short-lived code privately and verify the requesting fingerprint before approval. Open the viewer for approved content. To send a window back, select and confirm only that window. Verify that changing or closing it stops the old stream. Choose a lower profile if playback stalls. With the app focused, Ctrl+Shift+V opens or focuses an authorized viewer. F11 toggles fullscreen and Escape leaves it. Ctrl with plus, minus or zero controls zoom.
 
 ## Record and review
 
