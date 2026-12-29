@@ -87,3 +87,11 @@ pub fn set_relay(ip: Option<std::net::IpAddr>) {
 pub fn relay() -> Option<std::net::IpAddr> {
     RELAY.read().ok().and_then(|r| *r)
 }
+
+static STUN: std::sync::RwLock<Option<std::net::SocketAddr>> = std::sync::RwLock::new(None);
+/// Use a numeric, operator-selected STUN endpoint only for paired routed sessions.
+pub fn set_stun(endpoint: Option<std::net::SocketAddr>) {
+    if let Ok(mut current) = STUN.write() {
+        *current = endpoint;
+    }
+}

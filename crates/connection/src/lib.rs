@@ -224,3 +224,17 @@ mod audio;
 pub use dualconnect_audio::protocol::Signal as AudioSignal;
 /// Authenticated session video signals for the local recording gate.
 pub use video::Signal as VideoSignal;
+
+#[test]
+fn routed_requires_numeric_unicast_and_non_system_port() {
+    assert!(routed("192.0.2.1:47921").is_ok());
+    assert!(routed("[2001:db8::1]:47921").is_ok());
+    for bad in [
+        "localhost:47921",
+        "224.0.0.1:47921",
+        "[::]:47921",
+        "192.0.2.1:80",
+    ] {
+        assert_eq!(routed(bad), Err(Fault::Address));
+    }
+}

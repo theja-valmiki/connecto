@@ -114,10 +114,15 @@ impl Session {
                     advertised: beacon.is_ok(),
                 });
             }
-            let (socket, mut address) =
+            let (socket, mut address) = if self.cfg.selected.is_some() {
+                let pair = listener.accept(self.cfg.remote).await?;
+                challenge = Challenge::new();
+                pair
+            } else {
                 timeout_at(challenge.expires, listener.accept(self.cfg.remote))
                     .await
-                    .map_err(|_| Fault::Expired)??;
+                    .map_err(|_| Fault::Expired)??
+            };
             address.set_port(self.cfg.port);
             if !resuming {
                 challenge.attempt()?;

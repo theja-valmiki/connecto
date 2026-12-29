@@ -9,7 +9,7 @@ export type Ice = {
   relay: string | null;
 };
 export const emptyIce: Ice = { stun: "", turn: "", username: "", credential: "", relay: null };
-export const routes = create(() => ({ audio: "", video: "" }));
+export const routes = create(() => ({ audio: "", video: "", data: "", ready: false }));
 let config: Ice = emptyIce;
 export function servers(c: Ice): RTCIceServer[] {
   const result: RTCIceServer[] = [];
@@ -32,7 +32,7 @@ export async function saveIce(ice: Ice) {
   await invoke("lan_command", { request: { op: "configureIce", ice } });
   config = ice;
 }
-export function mediaPeer(kind: "audio" | "video") {
+export function mediaPeer(kind: "audio" | "video" | "data") {
   let pc: RTCPeerConnection;
   try {
     pc = new RTCPeerConnection({

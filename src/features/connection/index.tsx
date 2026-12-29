@@ -55,7 +55,7 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
 
       {idle && (
         <>
-          {!!s.peers.length && (
+          {s.peers.some((p) => p.peer.primary !== primary) && (
             <TextField
               select
               label="Paired device"
@@ -205,6 +205,9 @@ export function LanPanel({ primary = false }: { primary?: boolean }) {
       </ConfirmationDialog>
       {s.phase === "Connected" ? (
         <>
+          {paths.ready && (
+            <Typography>Data channel ready · {paths.data || "Checking route"}</Typography>
+          )}
           {paths.video && <Typography>Video · {paths.video}</Typography>}
           {paths.audio && <Typography>Audio · {paths.audio}</Typography>}
           <Alert severity="success">WebSocket · TLS 1.3 · Heartbeat monitored</Alert>

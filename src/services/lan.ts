@@ -1,3 +1,4 @@
+import { openPresence, closePresence, receivePresence } from "./presence";
 import { loadIce, routes } from "./ice";
 import { version } from "../../package.json";
 import { incoming, bindManagement, type Packet } from "./management";
@@ -15,6 +16,7 @@ type Peer = { name: string; primary: boolean; id: string };
 type Pin = { peer: Peer; address: string; last: number };
 type Candidate = { name: string; address: string };
 type Event =
+  | { type: "dataSdp"; link: string; sdp: string }
   | { type: "heartbeat"; link: string }
   | { type: "management"; link: string; packet: Packet }
   | { type: "recording"; screen: boolean; audio: boolean; window: boolean }
@@ -82,9 +84,14 @@ export async function devices() {
   }
 }
 export function receive(e: Event) {
-  if (["failed", "disconnected", "reconnecting"].includes(e.type))
+  if (["failed", "disconnected", "reconnecting"].includes(e.type)) {
+    closePresence();
     routes.setState({ audio: "", video: "" });
+  }
   switch (e.type) {
+    case "dataSdp":
+      void receivePresence(e.link, e.sdp);
+      break;
     case "heartbeat":
       if (e.link === session().id) set({ lastContact: Date.now() });
       break;
@@ -157,6 +164,11 @@ export function receive(e: Event) {
         peer: e.peer,
         trusted: e.trusted,
       });
+      void openPresence(
+        e.id,
+        !e.peer.primary,
+        (sdp) => void control("dataSdp", { session: e.id, sdp }),
+      );
       break;
     case "remembered":
       record("DevicePaired");
@@ -202,6 +214,7 @@ export function bindLan() {
   return () => {
     cleanup();
     observers.forEach((stop) => stop());
+    closePresence();
     resetVideo();
     resetAudio();
     for (const p of off) void p.then((fn) => fn());
@@ -223,7 +236,7 @@ export async function command(request: Command) {
     (request.op === "control" && request.action.type === "disconnect")
   )
     localStorage.setItem("dualconnect.pause", "yes");
-  if (request.op === "cancel" && useLan.getState().code) record("ServerStopped");
+  const stopping = request.op === "cancel" && !!useLan.getState().code;
   if (opening) {
     set({
       ...idle(),
@@ -238,6 +251,7 @@ export async function command(request: Command) {
     await invoke("lan_command", {
       request: opening ? { ...request, retry: reconnect ? timeout : 0 } : request,
     });
+    if (stopping) record("ServerStopped");
     if (request.op === "revoke") record("TrustRevoked");
     if (request.op === "forget" || request.op === "revoke") await devices();
     if (request.op === "stopBrowse") set({ phase: "Disconnected", devices: [] });
@@ -275,15 +289,13 @@ export async function resumeLocal(primary: boolean, name: string) {
   if (initialized || !("__TAURI_INTERNALS__" in window)) return;
   initialized = true;
   await devices();
-  const { pin, phase } = useLan.getState();
-  if (
-    !pin ||
-    pin.peer.primary === primary ||
-    phase !== "Disconnected" ||
-    localStorage.getItem("dualconnect.pause") ||
-    !useOptions.getState().reconnect
-  )
+  const { pin, phase, error } = useLan.getState();
+  if (error || phase !== "Disconnected" || localStorage.getItem("dualconnect.pause")) return;
+  if (!primary && !pin) {
+    await command({ op: "host", port: 47921, name });
     return;
+  }
+  if (!pin || pin.peer.primary === primary || !useOptions.getState().reconnect) return;
   const selected = pin.peer.id;
   if (primary) await command({ op: "join", address: pin.address, code: "", name, selected });
   else

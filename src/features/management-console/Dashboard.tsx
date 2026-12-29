@@ -17,6 +17,7 @@ export function Dashboard() {
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
+  const issue = useLan((s) => s.error);
   const phase = useLan((v) => v.phase);
   const lastContact = useLan((v) => v.lastContact);
   const sync = management((v) => v.sync);
@@ -33,6 +34,11 @@ export function Dashboard() {
           />
         }
       />
+      {issue && (
+        <Typography role="alert" color="error">
+          {issue}
+        </Typography>
+      )}
       <Box
         sx={{
           display: "grid",
@@ -73,7 +79,9 @@ export function Dashboard() {
               </Button>
             ) : (
               <Button variant="contained" component={Link} to="/console/connection">
-                Host or select a device
+                {phase === "Waiting for COM 1"
+                  ? "View pairing and server controls"
+                  : "Host or select a device"}
               </Button>
             )}
           </Stack>

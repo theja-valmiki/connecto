@@ -36,8 +36,21 @@ impl Sender {
     ) -> Result<(Self, String)> {
         let error = Failure::Negotiation;
         let socket = UdpSocket::bind((local, 0)).map_err(|_| error)?;
-        socket.set_nonblocking(true).map_err(|_| error)?;
+
         let addr = socket.local_addr().map_err(|_| error)?;
+        let mapped = crate::STUN
+            .read()
+            .ok()
+            .and_then(|s| *s)
+            .filter(|s| s.is_ipv4() == addr.is_ipv4())
+            .and_then(|s| {
+                stunclient::StunClient::new(s)
+                    .set_timeout(Duration::from_millis(1500))
+                    .query_external_address(&socket)
+                    .ok()
+            })
+            .filter(|s| *s != addr && s.ip() != addr.ip());
+        socket.set_nonblocking(true).map_err(|_| error)?;
         let mut config = RtcConfig::new()
             .set_crypto_provider(std::sync::Arc::new(str0m::crypto::from_feature_flags()))
             .set_fingerprint_verification(true)
@@ -54,12 +67,28 @@ impl Sender {
         let mut rtc = config.build(Instant::now());
         rtc.add_local_candidate(Candidate::host(addr, "udp").map_err(|_| error)?)
             .ok_or(error)?;
+        if let Some(public) = mapped {
+            rtc.add_local_candidate(
+                Candidate::server_reflexive(public, addr, "udp").map_err(|_| error)?,
+            )
+            .ok_or(error)?;
+        }
         let offer = SdpOffer::from_sdp_string(sdp).map_err(|_| error)?;
         let answer = rtc
             .sdp_api()
             .accept_offer(offer)
             .map_err(|_| error)?
             .to_sdp_string();
+        let answer = if mapped.is_some() {
+            answer
+                .lines()
+                .filter(|l| !l.starts_with("a=candidate:") || l.contains(" typ srflx"))
+                .collect::<Vec<_>>()
+                .join("\r\n")
+                + "\r\n"
+        } else {
+            answer
+        };
         if !answer.contains("a=sendonly")
             || !answer.to_ascii_lowercase().contains(if audio {
                 "opus/48000/2"
