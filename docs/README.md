@@ -2,6 +2,10 @@
 
 **1.0.0-rc.1 is an unsigned testing candidate.** Review the [release decision](RELEASE_READINESS.md) and [known limitations](KNOWN_LIMITATIONS.md) before testing.
 
+## Phase 14 chat
+
+[User guide](CHAT_USER_GUIDE.md) | [Architecture](CHAT_ARCHITECTURE.md) | [Validation and build](PHASE_14_REPORT.md) | [Phase 15 readiness](PHASE_15_READINESS.md)
+
 ## Phase 13 media
 
 [Implementation and build](PHASE_13_REPORT.md) · [Media audit and test matrix](PHASE_13_MEDIA_REPORT.md) · [Phase 14 readiness](PHASE_14_READINESS.md)

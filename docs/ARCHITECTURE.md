@@ -44,3 +44,7 @@ The existing Zustand store owns the current validated preferences and transient 
 5. Error boundaries suppress exception details in production. A production view reload retries lazy imports. Storage errors never render arbitrary OS text.
 
 Performance marks preferences-start and preferences-ready cover the initial IPC load, legacy lookup and validation. Detailed collection is limited to visible Performance views. Diagnostic synchronization has its own consent and timer.
+
+## Phase 14 chat
+
+The console sends text and code over the existing ordered presence channel. The primary displays a read-only session view. See [chat architecture](CHAT_ARCHITECTURE.md).

@@ -39,3 +39,7 @@ The recording library reads native recording metadata. Browser H.264 and AAC ava
 ## Management
 
 Detailed telemetry requires an active console. GPU counters, complete device network rates and capture-to-display latency remain unverified or unavailable. Logs use logical UTC day buckets and a 10,000-row cap per profile. The console shows the latest 500 records. Unacknowledged history follows the primary profile across approved peers. Remote configuration currently covers only monitoring cadence. Signed updates are disabled. See [readiness](RELEASE_READINESS.md).
+
+## Chat
+
+Both endpoints need compatible chat builds. The primary retains only the latest 200 messages during a session. Retry state and drafts are in memory. An app restart preserves console history but does not resume pending sends. An interrupted write may leave a historical Pending or Sending status. Search uses SQLite lower-case matching, which folds ASCII by default. See [open tests](PHASE_15_READINESS.md).
