@@ -20,6 +20,18 @@ function Composer({ peer }: { peer: string }) {
   const [draft, set] = useState(
     () => drafts.get(peer) ?? { body: "", code: false, language: "TypeScript" },
   );
+  const disabled = !ready || busy || !!blocked || !validContent(draft.body);
+  async function sendDraft() {
+    if (
+      !disabled &&
+      (await submit(
+        draft.body,
+        draft.code ? "CODE" : "TEXT",
+        draft.code ? draft.language : "Plain Text",
+      ))
+    )
+      update({ body: "" });
+  }
   function update(change: Partial<typeof draft>) {
     const next = { ...draft, ...change };
     drafts.set(peer, next);
@@ -32,6 +44,7 @@ function Composer({ peer }: { peer: string }) {
           {[false, true].map((code) => (
             <Button
               key={String(code)}
+              disabled={busy}
               variant={code === draft.code ? "contained" : "outlined"}
               onClick={() => update({ code })}
             >
@@ -43,6 +56,7 @@ function Composer({ peer }: { peer: string }) {
               size="small"
               select
               label="Language"
+              disabled={busy}
               value={draft.language}
               onChange={(e) => update({ language: e.target.value })}
             >
@@ -56,6 +70,12 @@ function Composer({ peer }: { peer: string }) {
         </Stack>
         <TextField
           label={draft.code ? "Code snippet" : "Message"}
+          onKeyDown={(e) => {
+            if (e.ctrlKey && e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void sendDraft();
+            }
+          }}
           multiline
           minRows={3}
           maxRows={10}
@@ -66,27 +86,14 @@ function Composer({ peer }: { peer: string }) {
         />
         <Stack direction="row" sx={{ alignItems: "center" }} spacing={2}>
           <Typography variant="caption" sx={{ flex: 1 }}>
-            {new TextEncoder().encode(draft.body).length} / 16384 bytes
+            {new TextEncoder().encode(draft.body).length} / 16384 bytes | Ctrl+Enter to send
           </Typography>
           {blocked && (
             <Button disabled={!ready} onClick={retry}>
               Retry delivery
             </Button>
           )}
-          <Button
-            variant="contained"
-            disabled={!ready || busy || !!blocked || !validContent(draft.body)}
-            onClick={async () => {
-              if (
-                await submit(
-                  draft.body,
-                  draft.code ? "CODE" : "TEXT",
-                  draft.code ? draft.language : "Plain Text",
-                )
-              )
-                update({ body: "" });
-            }}
-          >
+          <Button variant="contained" disabled={disabled} onClick={() => void sendDraft()}>
             Send
           </Button>
         </Stack>
@@ -242,7 +249,7 @@ export default function Console() {
       live = false;
     };
   }, [revision]);
-  const id = active?.id || selected || peers[0]?.id;
+  const id = active?.id || peers.find((p) => p.id === selected)?.id || peers[0]?.id;
   return (
     <Stack spacing={2}>
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>

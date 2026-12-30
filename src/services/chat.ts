@@ -78,8 +78,10 @@ let interrupted = false,
   attempts = 0,
   rate = 0,
   start = 0;
+let writes = Promise.resolve();
 function status(m: Message, value: Row["status"]) {
-  void archive({ op: "Status", id: m.id, status: value })
+  writes = writes
+    .then(() => archive({ op: "Status", id: m.id, status: value }))
     .then(refresh)
     .catch(() => set({ error: "Could not update delivery history. Refresh to check." }));
 }
@@ -186,11 +188,15 @@ export async function submit(content: string, type: Message["type"], language: s
     x.primary ||
     s.busy ||
     !s.ready ||
-    queue.length >= 32 ||
+    s.blocked ||
     !validContent(content) ||
     !languages.includes(language)
   )
     return false;
+  if (queue.length >= 32) {
+    set({ error: "Delivery queue full. Wait for receipts before sending again." });
+    return false;
+  }
   const message: Message = {
     content,
     type,
@@ -226,6 +232,9 @@ export async function submit(content: string, type: Message["type"], language: s
 function valid(m: Message, x: Link) {
   return (
     m &&
+    Object.keys(m).length === 10 &&
+    typeof m.username === "string" &&
+    m.username.length <= 256 &&
     typeof m.id === "string" &&
     /^[0-9a-f]{32}$/.test(m.id) &&
     m.sessionId === root &&
@@ -283,6 +292,7 @@ export function packet(raw: unknown) {
       !x.primary &&
       p.kind === "ack" &&
       queue[0] &&
+      (inFlight === p.id || useChat.getState().blocked === p.id) &&
       p.id === queue[0].id &&
       p.seq === queue[0].sequenceNumber &&
       p.root === root
@@ -295,7 +305,7 @@ export function packet(raw: unknown) {
       set({ blocked: "", error: "" });
       record("ChatAcknowledged", "chat", p.id);
       if (!queue.length) record("ChatSyncComplete", "chat");
-      timer = setTimeout(transmit, 50);
+      if (queue.length) timer = setTimeout(transmit, 50);
       return;
     }
     const m: Message = p.message;
