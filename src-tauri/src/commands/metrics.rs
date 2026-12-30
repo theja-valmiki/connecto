@@ -20,6 +20,8 @@ use tauri::Manager;
 #[serde(deny_unknown_fields)]
 pub struct Detail {
     site: u16,
+    session: Option<u32>,
+    message: Option<u32>,
     line: Option<u32>,
     fault: Option<dualconnect_connection::Fault>,
 }
@@ -201,6 +203,8 @@ mod tests {
             Request::Append {
                 row: row.clone(),
                 detail: Some(Detail {
+                    session: None,
+                    message: None,
                     site: 1,
                     line: Some(13),
                     fault: Some(dualconnect_connection::Fault::Timeout),

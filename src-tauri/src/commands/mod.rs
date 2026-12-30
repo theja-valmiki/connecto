@@ -1,5 +1,6 @@
 //! Tauri IPC command registrations.
 
+pub mod chat;
 pub mod metrics;
 pub mod preferences;
 pub mod storage;

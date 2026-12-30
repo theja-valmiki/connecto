@@ -50,3 +50,7 @@ Management uses the established encrypted link, with independent session grants 
 Role, session, generation and source checks continue to gate capture. Recovery of an ICE transport does not reauthorize a revoked source. A new signaling session requires new grants. The recording selector includes only live tracks after the existing consent checks. Playback mute affects the local audio element.
 
 Diagnostic history uses fixed event codes for authorization changes, playback, encoder selection, quality changes, failures and resource release. The statistics reader retains counter baselines in memory. Raw RTC reports, candidate addresses, SDP, credentials, frame contents and audio samples are excluded from these new events. The existing event schema does not persist a per-session correlation identifier.
+
+## Chat boundaries
+
+Only the companion main window can invoke the chat archive. Link, role, sequence and peer checks precede display. Received content renders as text. No automatic clipboard, execution or file action is triggered. COM 2 history and exported files contain plaintext and rely on local account and filesystem protection. See [chat architecture](CHAT_ARCHITECTURE.md).

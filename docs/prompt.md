@@ -1,19 +1,18 @@
-# DualConnect — Phase 13: Screen Streaming, System Audio & Media Transport
+# DualConnect — Phase 14: Chat & Suggestions
 
 ## 1. Objective
 
-- Act as a Senior Software Architect, Rust Developer, React Developer, WebRTC Engineer, Windows Multimedia Engineer and Performance Engineer.
+- Act as a Senior Software Architect, React Developer, TypeScript Developer, Rust Developer, WebRTC Engineer and UI/UX Engineer.
 - Continue development of the existing DualConnect application.
-- Verify Phase 12 implementation.
-- Reuse existing screen capture, audio capture, encoding, decoding and WebRTC modules.
-- Implement high-quality COM 1 screen streaming to COM 2.
-- Implement COM 1 system audio streaming to COM 2.
-- Support both LAN and cross-network media transmission.
-- Integrate live screen and audio playback into the COM 2 Home page.
-- Implement adaptive streaming quality.
-- Maintain independent media lifecycle management.
-- Prepare the existing media pipeline for 480p MP4 recording during Phase 16.
-- Preserve existing application architecture and working functionality.
+- Verify Phase 13 implementation.
+- Implement the complete Chat & Suggestions functionality.
+- Enable COM 2 to send text and code snippets to COM 1.
+- Implement a read-only content viewer on COM 1.
+- Reuse the existing WebRTC data channel.
+- Implement persistent chat history on COM 2.
+- Implement chat history export.
+- Preserve existing screen streaming, system audio streaming and connectivity functionality.
+- Reuse the signed development build infrastructure implemented during Phase 11.
 
 ## 2. GitHub repository
 
@@ -32,18 +31,18 @@ release/*
 Suggested development branch:
 
 ```text
-feature/phase-13-media-streaming
+feature/phase-14-chat-suggestions
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 12 implementation.
-- Continue from the verified Phase 12 integration commit.
+- Verify Phase 13 implementation.
+- Continue from the verified Phase 13 integration commit.
 - Preserve existing Git history.
 - Preserve the MIT license.
 - Preserve unrelated user changes.
-- Reuse existing signed build infrastructure.
+- Reuse existing signing scripts.
 - Commit implementation changes separately.
 - Do not force-push.
 - Do not merge into main without approval.
@@ -57,13 +56,15 @@ Review the complete source code and available documentation.
 docs/
 ├── PROJECT_BLUEPRINT.md
 ├── ARCHITECTURE.md
-├── MEDIA_PIPELINE.md
-├── SECURITY_DESIGN.md
 ├── PHASE_10_REPORT.md
 ├── PHASE_11_REPORT.md
 ├── PHASE_12_REPORT.md
-├── PHASE_13_READINESS.md
+├── PHASE_13_REPORT.md
+├── PHASE_13_MEDIA_REPORT.md
+├── PHASE_14_READINESS.md
+├── MEDIA_PIPELINE.md
 ├── CONNECTION_GUIDE.md
+├── SECURITY_DESIGN.md
 ├── SIGNED_BUILD_GUIDE.md
 └── KNOWN_LIMITATIONS.md
 ```
@@ -71,20 +72,17 @@ docs/
 Requirements:
 
 - Verify actual implementation rather than relying solely on previous reports.
-- Review existing Windows screen capture implementation.
-- Review existing Direct3D 11 integration.
-- Review existing H.264 encoding and decoding.
-- Review existing WASAPI audio capture.
-- Review existing Opus audio encoding.
-- Review existing WebRTC media transport.
-- Review existing media playback functionality.
-- Review existing adaptive quality mechanisms.
-- Review existing recording consumers.
-- Review existing media authorization controls.
-- Review existing network recovery mechanisms.
-- Identify reusable functionality.
+- Review existing COM 1 connected content area.
+- Review existing COM 2 Chat & Suggestions page.
+- Review existing WebRTC data channels.
+- Review existing signaling and session protocols.
+- Review existing SQLite storage.
+- Review existing frontend state management.
+- Review existing theme configuration.
+- Review existing reconnection mechanisms.
+- Review existing logging infrastructure.
+- Identify reusable components and modules.
 - Identify incomplete implementations and production mocks.
-- Resolve essential media-related implementation defects.
 
 Do not rewrite completed features unnecessarily.
 
@@ -92,335 +90,227 @@ Do not rewrite completed features unnecessarily.
 
 Preserve the existing architecture.
 
-| Layer                | Technology                       |
-| -------------------- | -------------------------------- |
-| Desktop framework    | Tauri 2                          |
-| Frontend             | React + TypeScript               |
-| Build system         | Vite                             |
-| UI framework         | Material UI                      |
-| State management     | Zustand                          |
-| Native backend       | Rust                             |
-| Async runtime        | Tokio                            |
-| Windows integration  | windows-rs                       |
-| Screen capture       | Windows Graphics Capture         |
-| Graphics processing  | Direct3D 11                      |
-| Video encoding       | H.264                            |
-| Audio capture        | WASAPI Loopback                  |
-| Audio encoding       | Opus                             |
-| Media transport      | WebRTC                           |
-| Signaling            | COM 2 embedded WebSocket server  |
-| NAT traversal        | ICE + STUN                       |
-| Media relay fallback | TURN                             |
-| Database             | SQLite                           |
-| Logging              | tracing + tracing-appender       |
-| Future recording     | H.264 + AAC + MP4                |
-| CI/CD                | GitHub Actions                   |
-| Installers           | NSIS EXE + MSI                   |
-| Windows signing      | Existing Phase 11 infrastructure |
-| License              | MIT                              |
+| Layer                 | Technology                       |
+| --------------------- | -------------------------------- |
+| Desktop framework     | Tauri 2                          |
+| Frontend              | React + TypeScript               |
+| Build system          | Vite                             |
+| UI framework          | Material UI                      |
+| State management      | Zustand                          |
+| Native backend        | Rust                             |
+| Async runtime         | Tokio                            |
+| Chat transport        | WebRTC Data Channel              |
+| Signaling             | COM 2 embedded WebSocket server  |
+| Database              | SQLite                           |
+| Credential protection | Windows DPAPI                    |
+| Logging               | tracing + tracing-appender       |
+| Code rendering        | Lightweight syntax highlighting  |
+| CI/CD                 | GitHub Actions                   |
+| Installers            | NSIS EXE + MSI                   |
+| Windows signing       | Existing Phase 11 infrastructure |
+| License               | MIT                              |
 
-Do not introduce a new application framework or unnecessary multimedia dependencies.
+Do not introduce a separate chat backend, external database or messaging service.
 
-## 5. Phase 13 development roadmap
+## 5. Phase 14 development roadmap
 
 | Step  | Feature                                         |
 | ----- | ----------------------------------------------- |
-| 13.1  | Existing media pipeline audit                   |
-| 13.2  | COM 1 screen capture                            |
-| 13.3  | Video encoding and hardware acceleration        |
-| 13.4  | COM 1 system audio capture                      |
-| 13.5  | WebRTC media transport                          |
-| 13.6  | COM 2 live video playback                       |
-| 13.7  | COM 2 system audio playback                     |
-| 13.8  | Adaptive streaming quality                      |
-| 13.9  | Audio and video synchronization                 |
-| 13.10 | Media lifecycle and network recovery            |
-| 13.11 | Recording pipeline preparation                  |
-| 13.12 | Essential functional validation                 |
-| 13.13 | Signed development build and Phase 14 readiness |
+| 14.1  | Existing chat architecture review               |
+| 14.2  | Chat message model and protocol                 |
+| 14.3  | WebRTC data channel integration                 |
+| 14.4  | COM 2 Chat & Suggestions page                   |
+| 14.5  | Plain text messaging                            |
+| 14.6  | Code snippet messaging                          |
+| 14.7  | COM 1 read-only content viewer                  |
+| 14.8  | Persistent chat history                         |
+| 14.9  | Chat history export                             |
+| 14.10 | Message delivery and reconnection               |
+| 14.11 | Security and resource management                |
+| 14.12 | Essential functional validation                 |
+| 14.13 | Signed development build and Phase 15 readiness |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Media architecture
+## 6. Chat architecture
 
 ```text
-                     COM 1
-                       |
-           ┌───────────┴───────────┐
-           |                       |
-    Authorized Screen       Authorized System
-         Capture              Audio Capture
-           |                       |
-     Windows Graphics            WASAPI
-         Capture                Loopback
-           |                       |
-       Direct3D 11            Audio Processing
-           |                       |
-      H.264 Encoder            Opus Encoder
-           |                       |
-           └───────────┬───────────┘
-                       |
-              Single WebRTC Connection
-                       |
-           LAN / Internet P2P / TURN
-                       |
-                     COM 2
-                       |
-           ┌───────────┴───────────┐
-           |                       |
-      Video Decoder            Audio Decoder
-           |                       |
-       Live Viewer             Audio Playback
-           |                       |
-           └───────────┬───────────┘
-                       |
-             Future Recording Consumer
-                       |
-                 Phase 16 MP4
+                       COM 2
+                         |
+                Chat & Suggestions
+                         |
+              ┌──────────┴──────────┐
+              |                     |
+          Plain Text           Code Snippets
+              |                     |
+              └──────────┬──────────┘
+                         |
+                  Message Processing
+                         |
+              ┌──────────┴──────────┐
+              |                     |
+        SQLite History       WebRTC Data Channel
+              |                     |
+         Chat Export                |
+                                    |
+                                  COM 1
+                                    |
+                           Read-only Content Viewer
+```
+
+Existing media architecture:
+
+```text
+COM 1 ───── Screen Video ──────► COM 2
+
+COM 1 ───── System Audio ──────► COM 2
+
+COM 1 ◄──── Text / Code ───────── COM 2
 ```
 
 Requirements:
 
-- COM 1 is the screen and system audio source.
-- COM 2 is the media receiver.
-- COM 2 must not transmit its entire screen to COM 1.
-- COM 2 Chat & Suggestions content will use a WebRTC data channel during Phase 14.
-- Maintain a single WebRTC peer connection per active session.
-- Do not establish separate connections for screen, audio and future recording.
-- Do not transmit media through the signaling WebSocket.
-- Do not upload captured media to cloud storage.
-- Preserve explicit media-sharing authorization and local stop controls.
+- COM 2 is the only chat content sender.
+- COM 1 is the read-only chat content receiver.
+- COM 1 must not send chat messages.
+- COM 1 must not edit received messages.
+- COM 1 must not control COM 2.
+- Maintain one authenticated WebRTC peer connection per active session.
+- Reuse the existing WebRTC data channel.
+- Do not transmit the COM 2 Chat & Suggestions page as a video stream.
+- Do not capture the entire COM 2 screen.
+- Do not introduce additional network connections unnecessarily.
+- Preserve independent screen, audio and chat lifecycle management.
 
-## 7. Phase 13.1 — Existing media pipeline audit
+## 7. Phase 14.1 — Existing chat architecture review
 
-Review the existing media implementation.
+Review the following modules.
 
-| Module              | Review requirements                  |
-| ------------------- | ------------------------------------ |
-| Screen capture      | Windows capture lifecycle            |
-| Graphics processing | Direct3D 11 resources                |
-| Video encoding      | H.264 hardware and software encoding |
-| Video decoding      | Existing receiver implementation     |
-| Audio capture       | WASAPI loopback                      |
-| Audio encoding      | Opus                                 |
-| Audio decoding      | Existing playback pipeline           |
-| Media transport     | WebRTC tracks                        |
-| Adaptive quality    | Resolution, bitrate and FPS          |
-| Recording           | Existing media consumers             |
-| Diagnostics         | Actual media statistics              |
-| Recovery            | Media restart and resource cleanup   |
+| Module             | Review requirements                |
+| ------------------ | ---------------------------------- |
+| COM 1 UI           | Connected content area             |
+| COM 2 UI           | Chat & Suggestions page            |
+| State management   | Chat and session state             |
+| WebRTC             | Existing data channel              |
+| Protocol           | Existing message definitions       |
+| Authentication     | Active peer identity               |
+| Session management | Active COM 1 selection             |
+| Storage            | SQLite and migrations              |
+| Logging            | Existing diagnostic infrastructure |
+| Themes             | Light, dark and system themes      |
 
 Requirements:
 
 - Identify actual module paths.
-- Identify existing media interfaces.
-- Identify reusable capture and encoding implementations.
-- Identify unnecessary duplicate processing.
-- Identify existing resource lifecycle defects.
-- Identify unsupported Windows capabilities.
-- Preserve existing working functionality.
-- Remove production media mocks where encountered.
-- Do not replace existing modules without technical justification.
+- Identify reusable frontend components.
+- Identify reusable native interfaces.
+- Identify existing message serialization mechanisms.
+- Identify existing data-channel lifecycle management.
+- Preserve existing connection functionality.
+- Remove production placeholder chat data.
+- Do not simulate successful message delivery.
 
-## 8. Phase 13.2 — COM 1 screen capture
+## 8. Phase 14.2 — Chat message model
 
-Implement or enhance actual authorized COM 1 screen capture.
+Implement a structured message model.
 
-Requirements:
+Suggested message structure:
 
-- Reuse Windows Graphics Capture.
-- Capture the selected entire COM 1 display.
-- Support the primary display.
-- Preserve existing multiple-monitor support.
-- Support authorized monitor selection where multiple displays are available.
-- Preserve native display resolution information.
-- Detect display resolution changes.
-- Detect display disconnection.
-- Handle display configuration changes.
-- Handle capture initialization failures.
-- Handle capture termination.
-- Maintain visible screen-sharing status.
-- Provide accessible local screen-sharing revocation.
-- Release native capture resources when sharing stops.
+```typescript
+type ChatMessageType = "TEXT" | "CODE";
 
-### Windows virtual desktop compatibility
-
-- Preserve normal application behavior across Windows virtual desktops.
-- Support standard Windows Task View.
-- Preserve authorized screen capture during ordinary desktop switching where supported.
-- Preserve standard Windows window-management behavior.
-- Do not treat virtual desktops as security boundaries.
-- Do not implement hidden capture, application concealment or screen-sharing exclusion.
-
-### Capture restrictions
-
-- Do not capture Windows login interfaces.
-- Do not capture secure desktops.
-- Do not silently switch to another capture source.
-- Do not capture unauthorized displays.
-- Respect Windows and application capture restrictions.
-
-## 9. Phase 13.3 — Video encoding
-
-Reuse and enhance the existing H.264 encoding pipeline.
-
-Requirements:
-
-- Prefer supported hardware-accelerated encoding.
-- Detect actual hardware encoding capabilities.
-- Support compatible Intel, AMD and NVIDIA hardware where available.
-- Preserve existing software encoding fallback.
-- Support dynamic bitrate adjustment.
-- Support dynamic frame-rate adjustment.
-- Support supported resolution changes.
-- Preserve valid video timestamps.
-- Support keyframe generation.
-- Support keyframe requests after media recovery.
-- Prevent unnecessary frame duplication.
-- Avoid unnecessary GPU-to-CPU frame copies.
-- Use bounded media queues.
-- Release encoder resources after stream termination.
-
-Do not claim hardware acceleration when software encoding is being used.
-
-## 10. Live streaming quality
-
-Implement high-quality live streaming independently of future recording quality.
-
-| Quality profile | Resolution | Frame rate   |
-| --------------- | ---------- | ------------ |
-| High            | 1080p      | Up to 30 FPS |
-| Standard        | 720p       | Up to 30 FPS |
-| Low bandwidth   | 480p       | Adaptive     |
-| Automatic       | Adaptive   | Adaptive     |
-
-Requirements:
-
-- Preserve 1080p at 30 FPS as the existing preferred streaming target.
-- Support 720p when bandwidth or hardware capabilities are limited.
-- Support lower resolution when required for connection stability.
-- Preserve the source aspect ratio.
-- Avoid unnecessary upscaling.
-- Support automatic quality selection.
-- Support manual quality selection from COM 2 within authorized capabilities.
-- Display actual effective streaming quality.
-- Display requested quality separately from effective quality.
-- Preserve higher-quality live streaming when future recording uses 480p.
-
-Do not hardcode a fixed bitrate for every network configuration.
-
-## 11. Phase 13.4 — COM 1 system audio capture
-
-Implement actual authorized system audio capture using WASAPI Loopback.
-
-Requirements:
-
-- Capture COM 1 system playback audio.
-- Capture audio from the authorized playback endpoint.
-- Include supported audio played by applications through that endpoint.
-- Do not capture microphone input.
-- Do not initialize microphone capture devices.
-- Detect the default audio playback endpoint.
-- Handle audio endpoint changes.
-- Handle audio device disconnection.
-- Handle audio capture interruption.
-- Support silence correctly.
-- Preserve audio timestamps.
-- Implement bounded audio buffering.
-- Prevent audio buffer accumulation.
-- Release audio capture resources when sharing stops.
-- Maintain visible audio-sharing status.
-- Provide accessible local audio-sharing revocation.
-
-Do not bypass protected audio restrictions.
-
-Document any Windows limitations involving protected content or multiple simultaneous playback endpoints.
-
-## 12. Audio encoding
-
-Reuse the existing Opus encoding implementation.
-
-Requirements:
-
-- Use WebRTC-compatible Opus audio encoding.
-- Preserve supported sample rates and channel configurations.
-- Perform resampling only when required.
-- Preserve audio timing.
-- Support network-appropriate bitrate adjustment.
-- Avoid unnecessary audio transcoding.
-- Handle encoder initialization failures.
-- Handle temporary audio interruption.
-- Preserve video streaming when audio encoding fails.
-- Release audio encoder resources after stream termination.
-
-Do not introduce AAC encoding into the live WebRTC audio path.
-
-AAC encoding remains part of the future MP4 recording pipeline.
-
-## 13. Phase 13.5 — WebRTC media transport
-
-Reuse the connectivity architecture implemented during Phase 12.
-
-```text
-COM 1
-  |
-  ├── Video Track
-  ├── Audio Track
-  └── Data Channel
-          |
-    WebRTC Peer Connection
-          |
-        COM 2
+interface ChatMessage {
+  id: string;
+  sessionId: string;
+  senderDeviceId: string;
+  recipientDeviceId: string;
+  type: ChatMessageType;
+  content: string;
+  language?: string;
+  createdAt: string;
+  sequenceNumber: number;
+}
 ```
 
-Requirements:
-
-- Use the existing authenticated peer connection.
-- Attach the COM 1 screen video track.
-- Attach the COM 1 system audio track.
-- Preserve the existing WebRTC data channel.
-- Support SDP negotiation.
-- Support ICE candidate negotiation.
-- Preserve direct LAN connectivity.
-- Preserve direct internet P2P connectivity.
-- Preserve TURN fallback where required and available.
-- Preserve encrypted media transport.
-- Support independent video and audio track lifecycle management.
-- Handle media negotiation failures.
-- Handle track initialization failures.
-- Prevent duplicate peer connections.
-- Prevent duplicate media tracks.
-- Preserve existing pairing and session authorization.
-
-Do not introduce additional media servers.
-
-## 14. Signaling and media separation
-
-Maintain the following responsibilities.
-
-| Component              | Responsibility                       |
-| ---------------------- | ------------------------------------ |
-| COM 2 WebSocket server | Signaling and session negotiation    |
-| WebRTC video track     | COM 1 screen transmission            |
-| WebRTC audio track     | COM 1 system audio transmission      |
-| WebRTC data channel    | Authorized application communication |
-| TURN                   | Media relay fallback when required   |
+Reuse existing compatible protocol definitions where available.
 
 Requirements:
 
-- Do not send video frames through WebSocket signaling.
-- Do not send audio samples through WebSocket signaling.
-- Do not encode media as Base64 signaling messages.
-- Do not create a separate recording transmission.
-- Preserve actual selected ICE candidate information.
-- Report whether media uses direct P2P or TURN.
-- Preserve Phase 12 connection indicators and logs.
+- Generate unique message identifiers.
+- Associate every message with an authenticated session.
+- Associate every message with the intended COM 1 device.
+- Support plain text messages.
+- Support code snippet messages.
+- Support optional programming language metadata.
+- Preserve message timestamps.
+- Preserve message ordering.
+- Validate message schemas.
+- Validate message sizes.
+- Reject malformed messages.
+- Prevent duplicate message processing.
+- Maintain protocol-version compatibility.
 
-## 15. Phase 13.6 — COM 2 Home page live viewer
+Do not introduce file attachments, images, voice messages or executable content.
 
-Integrate actual COM 1 screen playback into the COM 2 Home page.
+## 9. Chat protocol
+
+Suggested message categories:
+
+| Message            | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| CHAT_MESSAGE       | Text or code snippet delivery              |
+| CHAT_ACK           | Message receipt acknowledgement            |
+| CHAT_SYNC_REQUEST  | Authorized history synchronization request |
+| CHAT_SYNC_RESPONSE | Missing message synchronization            |
+| CHAT_ERROR         | Message processing failure                 |
+
+Requirements:
+
+- Reuse the existing protocol envelope.
+- Authenticate the active session.
+- Validate sender and recipient identities.
+- Validate message sequence numbers.
+- Reject messages from unauthorized devices.
+- Reject messages from expired sessions.
+- Reject messages intended for another COM 1 device.
+- Prevent duplicate message insertion.
+- Maintain reliable message ordering.
+
+COM 1 acknowledgements and synchronization requests are protocol-level operations only.
+
+Do not provide a user-facing chat composer on COM 1.
+
+## 10. Phase 14.3 — WebRTC data channel integration
+
+Reuse the existing WebRTC peer connection.
+
+Requirements:
+
+- Use a reliable and ordered data channel for chat messages.
+- Reuse the existing compatible data channel where appropriate.
+- Create a dedicated logical chat channel only when technically required.
+- Preserve existing screen video tracks.
+- Preserve existing system audio tracks.
+- Preserve existing signaling functionality.
+- Support direct LAN connections.
+- Support direct internet P2P connections.
+- Support existing TURN fallback.
+- Preserve encrypted transport.
+- Handle data-channel initialization.
+- Handle data-channel closure.
+- Handle data-channel errors.
+- Handle temporary connection interruption.
+- Implement bounded message queues.
+- Respect data-channel backpressure.
+- Prevent duplicate channel initialization.
+
+Do not transmit chat content through an external messaging server.
+
+## 11. Phase 14.4 — COM 2 Chat & Suggestions page
+
+Implement the complete Chat & Suggestions page.
 
 Suggested layout:
 
@@ -428,497 +318,629 @@ Suggested layout:
 ┌──────────────────────────────────────────────────────────┐
 │ DualConnect                                             │
 ├────────────────┬─────────────────────────────────────────┤
-│ Home           │ COM 1: Connected Device                 │
-│ Chat           │ Username: lorem                        │
-│ Media          │ Connection: Direct P2P                  │
-│ Logs           ├─────────────────────────────────────────┤
-│ Settings       │                                         │
+│ Home           │ Chat & Suggestions                      │
+│ Chat           │ Connected: lorem                        │
+│ Media          ├─────────────────────────────────────────┤
+│ Logs           │                                         │
+│ Settings       │ Previous text message                   │
 │                │                                         │
-│                │          COM 1 Live Screen              │
-│                │                                         │
+│                │ ┌─────────────────────────────────────┐ │
+│                │ │ Java                                │ │
+│                │ │ public class Main {                 │ │
+│                │ │     // Example                      │ │
+│                │ │ }                                   │ │
+│                │ └─────────────────────────────────────┘ │
 │                │                                         │
 │                ├─────────────────────────────────────────┤
-│                │ Quality: Auto   Audio: On   Fullscreen  │
+│                │ Text | Code                             │
 │                │                                         │
+│                │ Enter message...                        │
+│                │                                 Send    │
 │                │                              Connected ●│
 └────────────────┴─────────────────────────────────────────┘
 ```
 
 Requirements:
 
-- Display the actual received COM 1 screen.
-- Display the connected COM 1 username.
-- Display actual device connection information.
-- Display actual streaming resolution.
-- Display actual frame rate where available.
-- Display actual connection type.
-- Preserve source aspect ratio.
-- Support viewer resizing.
-- Support fullscreen playback.
-- Preserve existing detached viewer functionality where compatible.
-- Display loading states while waiting for media.
-- Display actionable media errors.
-- Display unavailable video states accurately.
-- Preserve the authenticated connection when the viewer is closed.
-- Do not display simulated video or media statistics.
+- Integrate with existing COM 2 navigation.
+- Display the active COM 1 username.
+- Display actual connection status.
+- Display message history.
+- Display message timestamps.
+- Display message delivery status.
+- Implement a message composer.
+- Support switching between Text and Code modes.
+- Implement Send functionality.
+- Implement multiline content.
+- Implement chat history search.
+- Implement chat history export.
+- Implement appropriate empty states.
+- Implement actionable error states.
+- Preserve unsent drafts when navigating between COM 2 pages.
+- Preserve existing application themes.
 
-Recording controls remain reserved for Phase 16.
+Do not display messages from unrelated paired devices in the active conversation.
 
-Remote mouse and keyboard control remains reserved for Phase 15.
-
-## 16. Video decoding and rendering
-
-Requirements:
-
-- Reuse existing H.264 decoding functionality.
-- Prefer supported hardware decoding.
-- Preserve software decoding fallback.
-- Render actual decoded frames.
-- Avoid unnecessary frame copying.
-- Handle video resolution changes.
-- Handle decoder initialization failures.
-- Handle corrupted or incomplete frames.
-- Request recovery keyframes where supported.
-- Prevent uncontrolled frame queue growth.
-- Prevent unnecessary frontend re-rendering.
-- Release decoder and rendering resources when no longer required.
-
-Do not initialize multiple independent decoders for the same viewer unnecessarily.
-
-## 17. Phase 13.7 — COM 2 audio playback
-
-Implement actual playback of received COM 1 system audio.
+## 12. Phase 14.5 — Plain text messaging
 
 Requirements:
 
-- Decode received Opus audio.
-- Play received audio through the selected COM 2 playback endpoint.
-- Support volume adjustment.
-- Support playback mute and unmute.
-- Preserve volume preferences.
-- Handle COM 2 playback endpoint changes.
-- Handle playback device disconnection.
-- Handle temporary audio interruption.
-- Preserve video playback when audio playback fails.
-- Release audio playback resources after disconnection.
+- Support plain text messages.
+- Support multiline messages.
+- Support Unicode characters.
+- Preserve line breaks.
+- Preserve meaningful whitespace.
+- Support long text within configured message limits.
+- Reject empty or whitespace-only messages.
+- Support keyboard shortcuts for sending messages.
+- Support multiline entry without accidental submission.
+- Clear the composer after successful local message submission.
+- Preserve unsent content when submission fails.
+- Display the message in the COM 2 history.
+- Deliver the message to the active COM 1.
+- Display the received message in the COM 1 viewer.
 
-COM 2 playback mute must not automatically terminate COM 1 audio transmission.
+Treat all received text as untrusted display content.
 
-Future recording must consume authorized received audio independently of COM 2 playback volume and mute settings.
+Do not render arbitrary HTML.
 
-## 18. Phase 13.8 — Adaptive streaming quality
+## 13. Phase 14.6 — Code snippet messaging
 
-Reuse and enhance the existing adaptive quality implementation.
+Implement dedicated code snippet support.
 
-Evaluate actual available media statistics:
-
-- Available bandwidth.
-- Packet loss.
-- Network round-trip time.
-- Jitter.
-- Effective video bitrate.
-- Effective audio bitrate.
-- Frame rate.
-- Dropped frames.
-- Encoder performance.
-- Decoder performance.
-
-Requirements:
-
-- Reduce video quality when network conditions deteriorate.
-- Restore video quality when network conditions improve.
-- Avoid frequent quality oscillation.
-- Preserve audio continuity where practical.
-- Support automatic bitrate adjustment.
-- Support supported resolution adjustment.
-- Support supported frame-rate adjustment.
-- Preserve manual quality preferences.
-- Display actual effective quality.
-- Support both direct P2P and TURN connections.
-- Avoid unnecessary stream restarts.
-- Preserve future recording consumer compatibility.
-
-Do not fabricate network or media statistics.
-
-## 19. Phase 13.9 — Audio and video synchronization
-
-Requirements:
-
-- Preserve consistent media timestamps.
-- Reuse existing WebRTC synchronization mechanisms.
-- Maintain appropriate audio and video buffering.
-- Handle network jitter.
-- Handle temporary media interruption.
-- Prevent uncontrolled latency accumulation.
-- Maintain synchronized playback after quality changes.
-- Maintain synchronized playback after authorized reconnection.
-- Handle dropped video frames safely.
-- Preserve audio continuity where supported.
-- Prepare consistent timestamps for future MP4 recording.
-
-Do not generate fabricated media samples to conceal implementation defects.
-
-## 20. Phase 13.10 — Media lifecycle management
-
-Implement independent media lifecycle states.
+Suggested programming language options:
 
 ```text
-Disconnected
-      |
-Authenticated Connection
-      |
-Media Authorization
-      |
-Initialize Capture
-      |
-Initialize Encoders
-      |
-Attach WebRTC Tracks
-      |
-Start Media Transmission
-      |
-COM 2 Live Playback
-      |
-Stop / Disconnect / Permission Revocation
-      |
-Release Media Resources
-```
-
-Suggested media states:
-
-```text
-IDLE
-INITIALIZING
-STREAMING
-PAUSED
-RECOVERING
-STOPPED
-ERROR
+Plain Text
+Java
+JavaScript
+TypeScript
+Python
+Rust
+SQL
+HTML
+CSS
+JSON
+XML
+Bash
+PowerShell
+C
+C++
+C#
 ```
 
 Requirements:
 
-- Maintain separate screen and audio lifecycle states.
-- Initialize capture only when authorized.
-- Prevent duplicate capture initialization.
-- Prevent duplicate encoding tasks.
-- Prevent orphaned media tasks.
-- Support cancellation.
-- Release native Windows handles.
-- Release Direct3D resources.
-- Release encoder and decoder resources.
-- Release audio resources.
-- Preserve unrelated healthy media tracks.
-- Integrate media lifecycle events with existing diagnostics.
+- Support programming language selection.
+- Support multiline code entry.
+- Preserve code indentation.
+- Preserve whitespace.
+- Preserve special characters.
+- Preserve line breaks.
+- Support lightweight syntax highlighting.
+- Support monospaced fonts.
+- Support horizontal scrolling for long code lines.
+- Support readable code rendering in light and dark themes.
+- Support code copying on COM 2.
+- Display the selected programming language.
+- Preserve code formatting during transmission.
+- Preserve code formatting in persistent history.
+- Preserve code formatting during export.
 
-## 21. Network interruption and recovery
+Do not execute received code.
 
-Reuse the Phase 12 connection recovery mechanism.
+Do not introduce:
+
+- Embedded terminals.
+- Remote code execution.
+- Automatic clipboard injection.
+- Automatic code execution.
+- Automatic file creation on COM 1.
+
+## 14. Phase 14.7 — COM 1 read-only content viewer
+
+Implement the connected Chat & Suggestions viewer on COM 1.
+
+### Disconnected state
 
 ```text
-Active Media Session
+┌──────────────────────────────────────────┐
+│ DualConnect                              │
+│                                          │
+│          Waiting for connection          │
+│                                          │
+│                                          │
+│                              Settings  ● │
+└──────────────────────────────────────────┘
+```
+
+### Connected state
+
+```text
+┌──────────────────────────────────────────┐
+│ DualConnect                              │
+│                                          │
+│ Chat & Suggestions                       │
+│                                          │
+│ Received text content                    │
+│                                          │
+│ ┌──────────────────────────────────────┐ │
+│ │ Java                                 │ │
+│ │ public class Main {                  │ │
+│ │     // Example                       │ │
+│ │ }                                    │ │
+│ └──────────────────────────────────────┘ │
+│                                          │
+│                              Settings  ● │
+└──────────────────────────────────────────┘
+```
+
+Requirements:
+
+- Display received content only after successful authenticated connection.
+- Display actual text messages.
+- Display actual code snippets.
+- Preserve message ordering.
+- Preserve code formatting.
+- Support readable scrolling.
+- Automatically scroll to new content when appropriate.
+- Preserve the current reading position when reviewing older content.
+- Support standard window resizing.
+- Preserve fullscreen behavior where already supported.
+- Preserve standard Windows virtual desktop compatibility.
+- Preserve light and dark themes.
+- Preserve the bottom-right settings icon.
+- Preserve the connection status indicator.
+- Preserve accessible local emergency disconnection.
+- Preserve visible screen-sharing and recording indicators where applicable.
+
+COM 1 must not contain:
+
+- Chat input fields.
+- Send buttons.
+- Message editing controls.
+- Message deletion controls.
+- File upload controls.
+- Chat history export controls.
+- COM 2 management navigation.
+
+Do not implement application concealment or meeting-platform detection bypass.
+
+## 15. COM 1 content lifecycle
+
+Implement the following lifecycle.
+
+```text
+Application Launch
+        |
+Waiting for Connection
+        |
+Authenticated Session Established
+        |
+Initialize Read-only Viewer
+        |
+Receive Text / Code Messages
+        |
+Render Content
+        |
+Unexpected Disconnection
+        |
+Return to Waiting Screen
+        |
+Authorized Reconnection
+        |
+Restore Appropriate Session Content
+```
+
+Requirements:
+
+- Initialize the chat viewer only when required.
+- Prevent unauthorized content display.
+- Clear active content when switching to an unrelated session.
+- Prevent stale messages from another device.
+- Preserve appropriate in-memory content during temporary interruption.
+- Restore authorized session content after reconnection.
+- Return to the waiting screen after intentional disconnection.
+- Clear session-specific resources after termination.
+
+Do not implement a persistent chat database on COM 1.
+
+## 16. Phase 14.8 — Persistent chat history
+
+Store chat history locally on COM 2 using the existing SQLite database.
+
+Suggested schema:
+
+```sql
+CREATE TABLE chat_messages (
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    sender_device_id TEXT NOT NULL,
+    recipient_device_id TEXT NOT NULL,
+    message_type TEXT NOT NULL,
+    content TEXT NOT NULL,
+    language TEXT,
+    sequence_number INTEGER NOT NULL,
+    delivery_status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    delivered_at TEXT
+);
+```
+
+Adapt the schema to existing database conventions.
+
+Requirements:
+
+- Reuse the existing SQLite connection management.
+- Implement safe database migrations.
+- Persist plain text messages.
+- Persist code snippet messages.
+- Persist message timestamps.
+- Persist message delivery status.
+- Associate messages with the correct paired device.
+- Associate messages with the correct session.
+- Preserve message ordering.
+- Prevent duplicate message records.
+- Add appropriate indexes.
+- Support efficient history retrieval.
+- Support pagination or incremental loading.
+- Preserve chat history across application restarts.
+- Preserve chat history during application upgrades.
+- Handle database errors without terminating healthy media streams.
+
+Do not reset existing SQLite databases.
+
+Do not upload chat history to cloud storage.
+
+## 17. Chat history management
+
+Implement local history management on COM 2.
+
+Requirements:
+
+- Display previous conversations.
+- Support paired-device filtering.
+- Support username-based filtering where applicable.
+- Support session filtering.
+- Support date-based filtering.
+- Support message content search.
+- Support message type filtering.
+- Preserve chronological ordering.
+- Support clearing selected chat history with confirmation.
+- Prevent accidental deletion of unrelated conversations.
+- Preserve chat history until explicitly deleted.
+
+Do not introduce automatic cloud synchronization.
+
+## 18. Phase 14.9 — Chat history export
+
+Implement chat history export from COM 2.
+
+Supported formats:
+
+| Format   | Purpose                                |
+| -------- | -------------------------------------- |
+| TXT      | Plain text conversation export         |
+| Markdown | Formatted text and code snippet export |
+| JSON     | Structured conversation data export    |
+
+Requirements:
+
+- Export the selected conversation.
+- Support exporting a selected date range.
+- Preserve message timestamps.
+- Preserve text formatting.
+- Preserve code indentation.
+- Preserve programming language metadata.
+- Preserve message ordering.
+- Support standard Windows Save File dialogs.
+- Generate safe filenames.
+- Prevent unintended file overwrites.
+- Display successful export status.
+- Display actionable export errors.
+- Preserve original database records.
+- Do not expose authentication credentials in exported files.
+
+Example Markdown export:
+
+```text
+# DualConnect Chat History
+
+Device: lorem
+Date: YYYY-MM-DD
+
+[10:30:00] Text
+
+Example text message.
+
+[10:31:00] Code — Java
+
+public class Main {
+    // Example
+}
+```
+
+Do not automatically export chat history to external services.
+
+## 19. Phase 14.10 — Message delivery status
+
+Implement actual message delivery states.
+
+| Status    | Meaning                                  |
+| --------- | ---------------------------------------- |
+| Pending   | Stored locally and awaiting transmission |
+| Sending   | Transmission in progress                 |
+| Delivered | Receipt acknowledged by COM 1            |
+| Failed    | Delivery failed                          |
+
+Requirements:
+
+- Display actual message delivery status.
+- Generate unique message identifiers.
+- Require a receipt acknowledgement before marking a message as delivered.
+- Prevent duplicate message rendering.
+- Prevent duplicate database insertion.
+- Handle acknowledgement timeouts.
+- Support retrying failed messages.
+- Preserve original message identifiers during retries.
+- Preserve message ordering.
+- Display actionable failure information.
+
+Do not treat successful local data-channel submission as confirmed remote delivery.
+
+## 20. Network interruption and chat recovery
+
+Reuse the Phase 12 connection lifecycle.
+
+```text
+Active Chat Session
         |
 Unexpected Network Interruption
         |
-Stop Affected Media Transmission
+Suspend Message Transmission
         |
-Release or Suspend Affected Resources
+Preserve Local Message History
         |
-Phase 12 Reconnection
+Authenticated Reconnection
         |
-Revalidate Peer Identity and Authorization
+Validate Device and Session
         |
-Restore Authorized Media Tracks
+Synchronize Missing Messages
         |
-Resume Live Playback
+Resume Chat Communication
 ```
 
 Requirements:
 
-- Detect media transport interruption.
-- Detect signaling interruption.
-- Distinguish signaling failures from media failures.
-- Notify dependent media consumers.
-- Preserve recoverable recording data if existing recording is active.
-- Prevent duplicate media initialization after reconnection.
-- Restore authorized screen streaming.
-- Restore authorized system audio streaming.
-- Request a recovery keyframe where supported.
-- Preserve existing quality preferences.
-- Stop recovery after intentional disconnection.
-- Stop recovery after permission revocation.
-- Preserve Phase 12 session management rules.
+- Preserve COM 2 chat history during network interruption.
+- Preserve unsent message drafts.
+- Track unacknowledged messages.
+- Restore the chat channel after authorized reconnection.
+- Synchronize missing messages for the appropriate session.
+- Prevent duplicate message delivery.
+- Preserve message ordering.
+- Prevent delivery to another COM 1 device.
+- Use bounded retry queues.
+- Stop automatic delivery after intentional disconnection.
+- Stop automatic delivery after permission revocation.
 
-Do not implement seamless network switching.
+Do not create a separate reconnection mechanism that conflicts with Phase 12.
 
-New recording segmentation and automatic recording resumption remain in Phase 16.
+## 21. Multiple paired-device handling
 
-## 22. Intentional disconnection
-
-When COM 2 manually disconnects:
-
-- Stop the active media session.
-- Stop COM 1 screen capture.
-- Stop COM 1 system audio capture.
-- Stop video encoding.
-- Stop audio encoding.
-- Stop COM 2 playback.
-- Notify existing recording consumers.
-- Release affected media resources.
-- Return COM 1 to the waiting screen.
-- Display the disconnected state on COM 2.
-- Prevent automatic session restart.
-- Wait for COM 2 to initiate another authorized session.
-
-Local permission revocation or emergency disconnection on COM 1 must immediately stop the affected activity.
-
-## 23. Failure isolation
-
-| Failure                  | Expected result                                    |
-| ------------------------ | -------------------------------------------------- |
-| Screen capture fails     | Preserve healthy authorized audio                  |
-| Audio capture fails      | Preserve healthy video                             |
-| Hardware encoder fails   | Use supported software fallback                    |
-| Video decoder fails      | Preserve healthy audio and signaling               |
-| Audio playback fails     | Preserve healthy video                             |
-| Viewer closes            | Preserve authorized media consumers where required |
-| Signaling fails          | Evaluate existing media health                     |
-| WebRTC transport fails   | Initiate authorized recovery                       |
-| TURN becomes unavailable | Attempt supported recovery or report failure       |
-| Monitor disconnects      | Stop affected capture safely                       |
-| Permission revoked       | Stop affected activity immediately                 |
-| Application exits        | Release media resources                            |
-
-Do not terminate unrelated healthy subsystems unnecessarily.
-
-## 24. Windows lifecycle handling
-
-Preserve existing Windows integration.
-
-Handle:
-
-- Windows session lock.
-- Windows session unlock.
-- Sleep.
-- Wake.
-- Display resolution changes.
-- Monitor disconnection.
-- Audio endpoint changes.
-- Graphics device loss.
-- Application shutdown.
-- Role switching.
+COM 2 may maintain multiple permanently paired COM 1 devices.
 
 Requirements:
 
-- Suspend affected capture when session validity cannot be established.
-- Do not capture secure Windows interfaces.
-- Revalidate affected authorizations after recovery.
-- Prevent duplicate native resources.
-- Prevent orphaned media processing tasks.
-- Preserve normal Windows security behavior.
+- Associate chat history with the correct device identity.
+- Display the currently selected COM 1.
+- Allow message transmission only to the active authenticated COM 1.
+- Preserve previous conversations independently.
+- Prevent accidental message delivery to another paired device.
+- Preserve drafts separately where required.
+- Clear active conversation state when switching devices.
+- Require explicit selection before sending content to a different device.
+- Preserve single active session enforcement.
 
-## 25. Phase 13.11 — Recording pipeline preparation
+Do not implement simultaneous chat broadcasting.
 
-Prepare the existing media pipeline for Phase 16 recording.
+## 22. Interaction with existing media functionality
 
-```text
-Received WebRTC Media
-          |
-    Media Processing
-          |
-    ┌─────┴───────────┐
-    |                 |
-Live Playback    Recording Consumer
-1080p / 720p      Future 480p MP4
-```
+Preserve Phase 13 functionality.
 
 Requirements:
 
-- Identify the existing recording consumer interface.
-- Reuse received media for future recording.
-- Keep live playback and recording consumers independent.
-- Preserve media timestamps.
-- Preserve synchronized audio and video.
-- Support independent consumer lifecycle management.
-- Avoid duplicate network transmission.
-- Prepare independent recording resolution conversion.
-- Preserve existing recording functionality where compatible.
-- Ensure future recording is unaffected by local playback mute.
-- Ensure future recording is unaffected by viewer resizing.
+- Chat messaging must operate alongside COM 1 screen streaming.
+- Chat messaging must operate alongside COM 1 system audio streaming.
+- Navigating to the Chat & Suggestions page must not unnecessarily terminate authorized media.
+- Navigating back to Home must preserve the existing media session.
+- Chat message processing must not block media encoding.
+- Chat message processing must not block audio playback.
+- Chat synchronization must not cause uncontrolled media latency.
+- Preserve future recording consumer compatibility.
+- Preserve independent media and chat lifecycle states.
 
-Future recording requirements:
+Do not introduce duplicate screen capture or audio capture pipelines.
 
-| Component                 | Target                             |
-| ------------------------- | ---------------------------------- |
-| Recording location        | COM 2 only                         |
-| Recording format          | MP4                                |
-| Video codec               | H.264                              |
-| Audio codec               | AAC                                |
-| Recording resolution      | 480p                               |
-| Live streaming resolution | Adaptive, preferably 1080p or 720p |
-| Recording filename        | COM 1 username                     |
-| Recording organization    | Date-wise folders                  |
+## 23. Frontend state management
 
-Do not implement new recording controls, filename changes, recording segmentation or new MP4 generation functionality during Phase 13.
+Reuse existing Zustand stores.
 
-## 26. Media diagnostics and logging
+Requirements:
 
-Reuse the existing COM 2 Logs page and tracing infrastructure.
+- Maintain active conversation state.
+- Maintain current session identity.
+- Maintain active COM 1 device identity.
+- Maintain message history state.
+- Maintain message composer state.
+- Maintain message delivery status.
+- Maintain synchronization state.
+- Maintain chat loading and error states.
+- Prevent unnecessary global application re-rendering.
+- Prevent duplicate state updates.
+- Clear stale session-specific state.
+- Preserve existing application preferences.
 
-Log:
+Do not introduce a second frontend state-management framework.
 
-- Screen capture initialization.
-- Screen capture authorization status.
-- Screen capture termination.
-- Selected video encoder.
-- Hardware acceleration availability.
-- Software fallback activation.
-- Audio capture initialization.
-- Audio endpoint changes.
-- Audio capture termination.
-- WebRTC media negotiation.
-- Video track initialization.
-- Audio track initialization.
-- Effective quality changes.
-- Media transport interruption.
-- Media recovery.
-- Video decoding errors.
-- Audio playback errors.
-- Media resource cleanup.
+## 24. Phase 14.11 — Security requirements
+
+Mandatory requirements:
+
+- Authenticated device identity.
+- Authorized active sessions.
+- Encrypted WebRTC data-channel transport.
+- Native message validation.
+- Message size limits.
+- Message rate limiting.
+- Bounded queues.
+- Safe content rendering.
+- Restricted Tauri IPC capabilities.
+- Secure SQLite access.
+- Safe filesystem export.
+- Session-specific message isolation.
+- Immediate permission revocation.
+
+Reject:
+
+- Unauthorized chat messages.
+- Messages from revoked devices.
+- Messages from expired sessions.
+- Messages intended for another device.
+- Malformed message payloads.
+- Oversized message payloads.
+- Unexpected executable content.
+- Unsafe HTML rendering.
+- Unsafe filesystem paths.
+
+Do not use arbitrary HTML injection or execute received JavaScript, scripts or code snippets.
+
+## 25. Chat diagnostics and logging
+
+Reuse the existing COM 2 Logs page.
+
+Log the following events:
+
+- Chat channel initialization.
+- Chat channel availability.
+- Chat message submission.
+- Chat message acknowledgement.
+- Chat delivery failure.
+- Chat synchronization initialization.
+- Chat synchronization completion.
+- Duplicate message rejection.
+- Unauthorized message rejection.
+- Chat database errors.
+- Chat export completion.
+- Chat export failure.
+- Chat channel termination.
 
 Requirements:
 
 - Include timestamps.
 - Include severity levels.
 - Include sanitized session references.
+- Include message identifiers where appropriate.
 - Preserve existing log retention policies.
-- Avoid excessive per-frame logging.
-- Avoid excessive per-audio-packet logging.
 - Display actionable error information.
 
-Do not log captured screen content, audio samples, credentials, authentication tokens or private application content.
+Do not log:
 
-## 27. Security and privacy requirements
+- Actual private chat message content.
+- Code snippet content.
+- Authentication tokens.
+- Private cryptographic keys.
+- Pairing secrets.
+- Captured screen content.
+- Audio samples.
 
-Mandatory requirements:
+## 26. Performance and resource management
 
-- Authenticated device connections.
-- Explicit screen-sharing authorization.
-- Explicit system audio-sharing authorization.
-- Encrypted WebRTC media transport.
-- Visible screen-sharing indicators.
-- Visible audio-sharing indicators.
-- Accessible local stop controls.
-- Immediate permission revocation.
-- Restricted Tauri IPC capabilities.
-- Secure native resource management.
-- No microphone capture.
-- No unauthorized media transmission.
-- No automatic cloud uploads.
-- No hidden capture.
-- No hidden recording.
-- No application concealment.
-- No meeting-platform detection bypass.
-- No screen-sharing exclusion.
-- No Windows security bypass.
+Requirements:
 
-Permanent device pairing must not substitute for media authorization.
+- Reuse the existing WebRTC connection.
+- Avoid additional network connections.
+- Avoid unnecessary message serialization.
+- Avoid unnecessary frontend rendering.
+- Use bounded message queues.
+- Use incremental chat history loading.
+- Use lightweight syntax highlighting.
+- Avoid loading unnecessary programming language grammars.
+- Avoid storing duplicate message copies unnecessarily.
+- Release session-specific resources after disconnection.
+- Preserve existing screen and audio streaming performance.
+- Preserve existing application memory targets.
 
-## 28. Performance requirements
+Do not introduce a heavyweight code editor framework unless technically justified.
 
-Preserve existing approved performance targets.
+Do not perform extended performance benchmarking during this phase.
 
-| Metric                        | Existing target                                     |
-| ----------------------------- | --------------------------------------------------- |
-| Preferred live streaming      | 1080p / 30 FPS                                      |
-| LAN end-to-end media latency  | ≤150 ms                                             |
-| Active application CPU        | ≤20% with hardware acceleration, hardware dependent |
-| Native idle working set       | ≤50 MB                                              |
-| Total idle application memory | ≤150 MB original target                             |
-| Future recording resolution   | 480p                                                |
+## 27. Cost and infrastructure requirements
 
-Implementation requirements:
-
-- Prefer hardware acceleration.
-- Avoid unnecessary frame copies.
-- Avoid unnecessary media transcoding.
-- Avoid duplicate capture pipelines.
-- Avoid duplicate peer connections.
-- Use bounded queues.
-- Use asynchronous processing.
-- Prevent unnecessary frontend rendering.
-- Initialize media resources only when required.
-- Release media resources after termination.
-
-Do not silently revise existing performance targets.
-
-Do not treat internet latency as equivalent to LAN latency.
-
-Do not perform extended benchmarking during this phase.
-
-## 29. Cost and infrastructure requirements
-
-| Component             | Requirement                        |
-| --------------------- | ---------------------------------- |
-| Screen capture        | Native Windows APIs                |
-| Audio capture         | Native Windows APIs                |
-| Encoding and decoding | Existing supported implementations |
-| Signaling             | Existing COM 2 embedded server     |
-| Media transport       | Direct WebRTC where possible       |
-| NAT traversal         | Existing free STUN configuration   |
-| Relay fallback        | Existing TURN configuration        |
-| Media storage         | No cloud storage                   |
-| Windows signing       | Existing Phase 11 infrastructure   |
+| Component               | Requirement                            |
+| ----------------------- | -------------------------------------- |
+| Chat transport          | Existing WebRTC data channel           |
+| Signaling               | Existing COM 2 embedded server         |
+| Chat storage            | Existing local SQLite                  |
+| Code highlighting       | Lightweight open-source implementation |
+| Chat export             | Local filesystem                       |
+| Cloud messaging service | Not required                           |
+| External database       | Not required                           |
+| AI API                  | Not required                           |
+| Windows signing         | Existing Phase 11 infrastructure       |
 
 Requirements:
 
 - Target zero additional infrastructure cost.
-- Do not introduce paid media processing services.
-- Do not introduce paid streaming platforms.
-- Do not introduce cloud recording services.
-- Do not introduce additional mandatory media servers.
-- Review third-party codec redistribution requirements.
-- Document any external relay limitations.
+- Do not introduce paid messaging services.
+- Do not introduce paid AI services.
+- Do not introduce cloud chat storage.
+- Do not introduce unnecessary external APIs.
+- Review licenses for newly introduced dependencies.
 
-## 30. Phase 13.12 — Essential functional validation
+## 28. Phase 14.12 — Essential functional validation
 
 Use authorized physical Windows computers where available.
 
-| Scenario                      | Expected result                             |
-| ----------------------------- | ------------------------------------------- |
-| COM 1 screen capture          | Actual authorized display capture           |
-| COM 2 live viewer             | Actual received video                       |
-| 1080p streaming               | Supported where hardware and network permit |
-| 720p streaming                | Supported                                   |
-| Adaptive quality              | Actual quality adjustment                   |
-| Hardware encoding             | Used where supported                        |
-| Software fallback             | Functional where supported                  |
-| COM 1 system audio            | Actual received audio                       |
-| Microphone capture            | Not initialized                             |
-| COM 2 volume control          | Functional                                  |
-| COM 2 playback mute           | Functional                                  |
-| Audio/video synchronization   | Functional                                  |
-| Fullscreen viewer             | Functional                                  |
-| Same-LAN media streaming      | Functional                                  |
-| Cross-network media streaming | Functional where reachable                  |
-| TURN media transport          | Functional where available                  |
-| Network interruption          | Authorized recovery                         |
-| Intentional disconnection     | Media stopped                               |
-| Local permission revocation   | Affected media stopped                      |
-| Audio failure                 | Healthy video preserved                     |
-| Video failure                 | Healthy audio preserved                     |
-| Application shutdown          | Resources released                          |
+| Scenario                   | Expected result                  |
+| -------------------------- | -------------------------------- |
+| COM 2 text message         | Delivered to COM 1               |
+| Multiline text             | Formatting preserved             |
+| Unicode text               | Rendered correctly               |
+| COM 2 code snippet         | Delivered to COM 1               |
+| Code indentation           | Preserved                        |
+| Syntax highlighting        | Functional                       |
+| COM 1 chat viewer          | Read-only                        |
+| COM 1 message sending      | Not available                    |
+| Message acknowledgement    | Actual delivery confirmed        |
+| Duplicate message          | Not rendered twice               |
+| Chat history               | Persisted on COM 2               |
+| Application restart        | History preserved                |
+| Chat history search        | Functional                       |
+| Device filtering           | Functional                       |
+| Date filtering             | Functional                       |
+| TXT export                 | Valid file                       |
+| Markdown export            | Formatting preserved             |
+| JSON export                | Valid structured data            |
+| Network interruption       | Pending state preserved          |
+| Authorized reconnection    | Appropriate history synchronized |
+| Intentional disconnection  | Automatic delivery stopped       |
+| Device switching           | Conversation isolated            |
+| Unauthorized message       | Rejected                         |
+| Screen streaming with chat | Functional                       |
+| System audio with chat     | Functional                       |
+| Light and dark themes      | Functional                       |
 
 Requirements:
 
-- Use authorized test content.
-- Verify actual screen frames.
-- Verify actual system audio.
-- Verify simultaneous video and audio transmission.
-- Verify actual selected connection type.
-- Verify existing pairing functionality remains intact.
-- Verify existing role-based UI remains functional.
-- Verify existing recording functionality is not broken.
+- Verify actual message transmission.
+- Verify actual COM 1 rendering.
+- Verify actual SQLite records.
+- Verify actual exported files.
+- Verify message ordering.
+- Verify message acknowledgement.
+- Verify existing media functionality remains intact.
+- Verify existing connection functionality remains intact.
 - Record actual validation results.
 - Mark unavailable hardware-dependent scenarios as pending.
 
@@ -930,7 +952,7 @@ Do not perform:
 - Repetitive performance benchmarking.
 - Unnecessary full application regression testing.
 
-## 31. Essential build checks
+## 29. Essential build checks
 
 Execute existing script equivalents where required.
 
@@ -953,12 +975,12 @@ Requirements:
 
 - Resolve compilation errors.
 - Resolve relevant lint failures.
-- Run relevant existing media-related regression tests.
+- Run relevant existing chat and data-channel regression tests.
 - Preserve dependency lockfiles.
 - Do not suppress errors without documented justification.
 - Do not fabricate successful validation results.
 
-## 32. Phase 13.13 — Signed development build
+## 30. Phase 14.13 — Signed development build
 
 Reuse the signing infrastructure implemented during Phase 11.
 
@@ -987,16 +1009,16 @@ Requirements:
 - Do not silently fall back to unsigned installers.
 - Do not publish production releases.
 
-## 33. Documentation requirements
+## 31. Documentation requirements
 
 Create or update necessary documentation.
 
 ```text
 docs/
-├── PHASE_13_REPORT.md
-├── PHASE_13_MEDIA_REPORT.md
-├── PHASE_14_READINESS.md
-├── MEDIA_PIPELINE.md
+├── PHASE_14_REPORT.md
+├── CHAT_ARCHITECTURE.md
+├── CHAT_USER_GUIDE.md
+├── PHASE_15_READINESS.md
 ├── ARCHITECTURE.md
 ├── SECURITY_DESIGN.md
 └── KNOWN_LIMITATIONS.md
@@ -1011,99 +1033,89 @@ Each implementation report must include:
 - Newly added modules.
 - Modified files.
 - Dependencies added or removed.
+- Database migrations.
+- Protocol changes.
 - Implementation decisions.
 - Actual validation results.
 - Known limitations.
 - Remaining blockers.
 
-## 34. Final acceptance criteria
+## 32. Final acceptance criteria
 
-### Screen capture
+### COM 2 Chat & Suggestions
 
-- [ ] Existing screen capture implementation reviewed.
-- [ ] Actual authorized COM 1 screen capture.
-- [ ] Supported display selection.
-- [ ] Display configuration handling.
-- [ ] Visible screen-sharing status.
-- [ ] Local permission revocation.
-- [ ] Native resource cleanup.
+- [ ] Complete Chat & Suggestions page.
+- [ ] Plain text message composer.
+- [ ] Code snippet composer.
+- [ ] Programming language selection.
+- [ ] Syntax highlighting.
+- [ ] Multiline content.
+- [ ] Message delivery status.
+- [ ] Active COM 1 identification.
+- [ ] Existing theme support.
 
-### Video processing
+### COM 1 viewer
 
-- [ ] Actual H.264 encoding.
-- [ ] Hardware acceleration detection.
-- [ ] Supported software fallback.
-- [ ] Actual video decoding.
-- [ ] 1080p streaming where supported.
-- [ ] 720p streaming.
-- [ ] Adaptive bitrate.
-- [ ] Adaptive resolution.
-- [ ] Adaptive frame rate.
+- [ ] Waiting screen before connection.
+- [ ] Read-only viewer after connection.
+- [ ] Actual text message rendering.
+- [ ] Actual code snippet rendering.
+- [ ] Preserved code indentation.
+- [ ] No chat composer.
+- [ ] No message editing.
+- [ ] No message deletion.
+- [ ] Existing connection indicator.
+- [ ] Existing settings icon.
+- [ ] Accessible local safety controls.
 
-### System audio
-
-- [ ] Actual WASAPI loopback capture.
-- [ ] Actual Opus encoding.
-- [ ] Actual COM 2 audio playback.
-- [ ] Volume control.
-- [ ] Playback mute and unmute.
-- [ ] Audio endpoint recovery.
-- [ ] No microphone capture.
-- [ ] Audio resource cleanup.
-
-### Media transport
+### Transport
 
 - [ ] Existing WebRTC connection reused.
-- [ ] Single peer connection.
-- [ ] Actual video track.
-- [ ] Actual audio track.
-- [ ] Existing data channel preserved.
-- [ ] Direct LAN media transmission.
-- [ ] Cross-network media transmission.
-- [ ] TURN media transport where available.
-- [ ] Encrypted media transport.
+- [ ] Reliable ordered chat delivery.
+- [ ] Encrypted message transport.
+- [ ] Message acknowledgements.
+- [ ] Duplicate message prevention.
+- [ ] Session-specific message isolation.
+- [ ] LAN chat transmission.
+- [ ] Cross-network chat transmission where reachable.
+- [ ] Existing TURN compatibility.
 
-### COM 2 viewer
+### Chat history
 
-- [ ] Actual live screen playback.
-- [ ] Actual connected username.
-- [ ] Actual streaming quality information.
-- [ ] Actual connection type.
-- [ ] Fullscreen playback.
-- [ ] Loading and error states.
-- [ ] No production media mocks.
+- [ ] Local SQLite persistence.
+- [ ] Safe database migrations.
+- [ ] Persistent message history.
+- [ ] Device-specific conversations.
+- [ ] Chat history search.
+- [ ] Date filtering.
+- [ ] TXT export.
+- [ ] Markdown export.
+- [ ] JSON export.
+- [ ] History deletion confirmation.
 
-### Media lifecycle
+### Connection lifecycle
 
-- [ ] Independent screen and audio lifecycle.
-- [ ] Audio and video synchronization.
-- [ ] Unexpected interruption recovery.
+- [ ] Unexpected interruption handling.
+- [ ] Authorized reconnection.
+- [ ] Missing message synchronization.
 - [ ] Intentional disconnection handling.
-- [ ] Permission revocation handling.
-- [ ] Failure isolation.
-- [ ] Resource cleanup.
-
-### Recording preparation
-
-- [ ] Existing recording consumer reviewed.
-- [ ] Shared received media pipeline.
-- [ ] Independent playback and recording consumers.
-- [ ] Consistent media timestamps.
-- [ ] Future 480p recording compatibility.
-- [ ] No duplicate media transmission.
+- [ ] Multiple paired-device isolation.
+- [ ] Single active session enforcement.
 
 ### Development readiness
 
-- [ ] Existing functionality preserved.
+- [ ] Existing screen streaming preserved.
+- [ ] Existing system audio streaming preserved.
+- [ ] Existing connection functionality preserved.
 - [ ] Essential functional validation completed.
 - [ ] Signed EXE installer generated.
 - [ ] Signed MSI installer generated.
 - [ ] Signatures verified.
 - [ ] Checksums generated.
-- [ ] Phase 13 report completed.
-- [ ] Phase 14 readiness report completed.
+- [ ] Phase 14 report completed.
+- [ ] Phase 15 readiness report completed.
 
-## 35. Final Phase 13 report
+## 33. Final Phase 14 report
 
 Provide a concise final report containing:
 
@@ -1117,36 +1129,33 @@ Provide a concise final report containing:
 
 ### Implementation
 
-- Completed screen capture functionality.
-- Completed system audio functionality.
-- Completed media transport functionality.
-- Completed COM 2 viewer functionality.
+- Completed COM 2 chat functionality.
+- Completed COM 1 viewer functionality.
+- Text messaging implementation.
+- Code snippet implementation.
+- WebRTC data-channel integration.
 - Existing modules reused.
 - Newly added modules.
 - Modified files.
 - Dependencies added or removed.
 
-### Media information
+### Storage
 
-- Supported capture sources.
-- Effective streaming resolution.
-- Effective frame rate.
-- Video encoding implementation.
-- Hardware acceleration status.
-- Software fallback status.
-- Audio capture implementation.
-- Audio encoding implementation.
-- Audio playback status.
-- Audio and video synchronization status.
-- Actual connection types tested.
-- Media recovery status.
+- SQLite schema changes.
+- Database migration status.
+- Chat history persistence status.
+- History search status.
+- Supported export formats.
+- Conversation isolation status.
 
-### Recording preparation
+### Connectivity
 
-- Existing recording consumer status.
-- Shared media pipeline status.
-- Future 480p recording compatibility.
-- Required Phase 16 changes.
+- LAN chat validation.
+- Cross-network chat validation.
+- Message acknowledgement status.
+- Message recovery status.
+- Reconnection status.
+- Intentional disconnection status.
 
 ### Distribution
 
@@ -1159,107 +1168,113 @@ Provide a concise final report containing:
 
 ### Remaining issues
 
-- Unverified media capabilities.
-- Hardware-dependent limitations.
+- Unverified functionality.
+- Existing implementation limitations.
 - Network-dependent limitations.
-- Existing implementation defects.
 - Required user approvals.
-- Phase 14 blockers.
+- Phase 15 blockers.
 
-## 36. Phase 13 readiness classification
+## 34. Phase 14 readiness classification
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 14
+READY FOR PHASE 15
 
 PARTIALLY READY — ACTION REQUIRED
 
-BLOCKED — MEDIA PREREQUISITES REQUIRED
+BLOCKED — CHAT PREREQUISITES REQUIRED
 ```
 
-### READY FOR PHASE 14
+### READY FOR PHASE 15
 
 Use only when:
 
-- Actual COM 1 screen streaming is functional.
-- Actual COM 1 system audio streaming is functional.
-- COM 2 live playback is functional.
-- Required WebRTC media transport is functional.
-- Required media authorization controls are enforced.
-- Media lifecycle management is functional.
+- COM 2 text messaging is functional.
+- COM 2 code snippet messaging is functional.
+- COM 1 read-only content rendering is functional.
+- Actual WebRTC message delivery is functional.
+- Chat history persistence is functional.
+- Chat history export is functional.
+- Required security controls are enforced.
+- Existing media functionality remains intact.
 - Signed development installers are generated.
-- No critical media blockers remain.
+- No critical chat implementation blockers remain.
 
 ### PARTIALLY READY — ACTION REQUIRED
 
 Use when:
 
-- Core media functionality is substantially complete.
+- Core chat functionality is substantially complete.
 - Physical two-device validation remains pending.
-- Some hardware capabilities remain unverified.
-- Cross-network media validation remains pending.
-- TURN media transport remains unverified.
+- Cross-network chat validation remains pending.
+- Some export or recovery scenarios remain unverified.
 - Other noncritical requirements remain incomplete.
 
-### BLOCKED — MEDIA PREREQUISITES REQUIRED
+### BLOCKED — CHAT PREREQUISITES REQUIRED
 
 Use when:
 
-- Screen capture fails.
-- Required system audio capture fails.
-- Video encoding or decoding fails.
-- WebRTC media transmission fails.
-- Required media authorization controls fail.
-- Critical resource lifecycle defects remain.
+- Required WebRTC data-channel communication fails.
+- COM 1 cannot receive or render messages.
+- Required chat persistence fails.
+- Required session isolation fails.
+- Critical security defects remain.
 - Required build or signing infrastructure fails.
 
 Do not fabricate readiness.
 
-## 37. Out-of-scope requirements
+## 35. Out-of-scope requirements
 
-Do not implement during Phase 13:
+Do not implement during Phase 14:
 
-- Full Chat & Suggestions functionality.
-- COM 2 full-screen transmission to COM 1.
+- Bidirectional user-facing chat.
+- COM 1 message composer.
+- File attachments.
+- Image messaging.
+- Voice messaging.
+- AI-generated suggestions.
+- External AI integrations.
+- Remote code execution.
+- Automatic clipboard injection.
+- COM 2 screen capture for chat transmission.
 - New remote mouse and keyboard control.
 - New 480p MP4 recording functionality.
-- Username-based recording filenames.
-- Date-wise recording storage changes.
 - New recording segmentation.
 - New media management functionality.
 - Mandatory five-day update policy.
 - Major architectural changes.
 - Unnecessary dependency upgrades.
-- Paid media infrastructure.
+- Paid infrastructure.
 - Production release publication.
 - Extended performance testing.
 
-## 38. Final execution instructions
+## 36. Final execution instructions
 
-- Continue from the verified Phase 12 codebase.
+- Continue from the verified Phase 13 codebase.
 - Preserve the existing architecture.
 - Preserve existing working functionality.
 - Reuse existing signed build infrastructure.
-- Review the existing media pipeline.
-- Reuse existing Windows screen capture functionality.
-- Implement authorized COM 1 screen streaming.
-- Implement authorized COM 1 system audio streaming.
-- Reuse H.264 video encoding.
-- Reuse Opus audio encoding.
+- Review existing chat and data-channel implementations.
+- Implement structured chat message models.
 - Reuse the existing WebRTC peer connection.
-- Implement COM 2 live screen playback.
-- Implement COM 2 audio playback.
-- Implement adaptive streaming quality.
-- Maintain audio and video synchronization.
-- Implement independent media lifecycle management.
-- Integrate authorized network recovery.
-- Prepare the shared media pipeline for Phase 16 recording.
+- Implement the COM 2 Chat & Suggestions page.
+- Implement plain text messaging.
+- Implement formatted code snippet messaging.
+- Implement the COM 1 read-only content viewer.
+- Implement reliable message delivery and acknowledgements.
+- Implement persistent SQLite chat history on COM 2.
+- Implement history search and filtering.
+- Implement TXT, Markdown and JSON export.
+- Implement authorized message recovery after reconnection.
+- Preserve existing screen and system audio streaming.
+- Preserve single active session enforcement.
+- Enforce session-specific message isolation.
 - Perform essential functional validation.
 - Generate signed Windows development installers.
-- Complete Phase 13 documentation.
-- Generate the Phase 14 readiness report.
-- Do not proceed to Phase 14 automatically.
+- Complete Phase 14 documentation.
+- Generate the Phase 15 readiness report.
+- Do not proceed to Phase 15 automatically.
 - Do not publish a production release without approval.
 
-**Start DualConnect Phase 13 development now. Complete COM 1 screen streaming, system audio streaming, COM 2 live playback and shared media pipeline preparation before proceeding to Phase 14.**
+**Start DualConnect Phase 14 development now. Complete COM 2 Chat & Suggestions, COM 1 read-only content viewing, persistent chat history and reliable WebRTC message delivery before proceeding to Phase 15.**

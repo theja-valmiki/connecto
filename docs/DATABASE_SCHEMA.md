@@ -16,3 +16,7 @@ Authorization history describes recorded intervals. It does not store usable per
 ## Phase 9 diagnostics
 
 The main window uses fixed files primary-events.sqlite and console-events.sqlite under application-local data. Each events table has a composite primary key (remote, id), UTC stamp, received time, code, acked flag and UTC day bucket. Indexes cover timestamps, pending work and rotation. Each transaction prunes expired daily buckets and the boundary day at 30 days. The newest 10,000 rows survive the size cap, so older unsent rows can expire sooner. Rotation uses logical days in a single database. List queries read 100 rows at a time. Recording metadata and files are separate.
+
+## Console chat
+
+The additive chat_v1 table in console-events.sqlite stores id, peer, session, day, body and status as text. The unique id prevents reinsertion. Indexes cover peer and peer/session/day. Diagnostics cleanup does not remove chat rows. Only explicit filtered deletion clears history.

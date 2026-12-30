@@ -3,7 +3,7 @@ import { Typography } from "@mui/material";
 import { useEffect } from "react";
 import { useAppStore } from "@stores/useAppStore";
 import { resumeLocal } from "@services/lan";
-import { AppCard, PageHeader } from "@components/common";
+const Chat = lazy(() => import("../chat/Console"));
 import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
@@ -31,17 +31,7 @@ export default function ConsoleEntry() {
   return (
     <MainLayout resolvedTheme={theme.palette.mode}>
       <Routes>
-        <Route
-          path="chat"
-          element={
-            <AppCard>
-              <PageHeader
-                title="Chat & Suggestions"
-                description="Messaging is planned for Phase 14. No messages can be sent yet."
-              />
-            </AppCard>
-          }
-        />
+        <Route path="chat" element={<Chat />} />
         <Route index element={<Dashboard />} />
         <Route path="settings" element={<Settings role="COM2" />} />
         <Route path="diagnostics" element={<Diagnostics home="/console" />} />

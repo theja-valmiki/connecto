@@ -88,6 +88,7 @@ pub fn run() {
             commands::storage::external_mp4,
             commands::metrics::local_metrics,
             commands::metrics::diagnostics,
+            commands::chat::chat,
             commands::viewer::open_viewer,
             commands::viewer::current_desktop,
             commands::viewer::return_viewer,

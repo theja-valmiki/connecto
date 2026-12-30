@@ -145,6 +145,19 @@ pub enum Code {
     Applied,
     Rejected,
     StorageFailure,
+    ChatOpening,
+    ChatReady,
+    ChatSubmitted,
+    ChatAcknowledged,
+    ChatFailed,
+    ChatSyncStarted,
+    ChatSyncComplete,
+    ChatDuplicate,
+    ChatRejected,
+    ChatDatabaseError,
+    ChatExported,
+    ChatExportFailed,
+    ChatClosed,
 }
 /// A redacted event. Source role is derived at storage time.
 #[derive(Clone, Debug, Serialize, Deserialize)]
