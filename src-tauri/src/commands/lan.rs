@@ -112,7 +112,7 @@ fn start(window: WebviewWindow, j: &mut Jobs, cfg: lan::Config) {
     j.tx = Some(tx.clone());
     j.task = Some(tokio::spawn(async move {
         let view = window.clone();
-        let result = Box::pin(lan::run(cfg, rx, move |event| {
+        let result = Box::pin(lan::run_detailed(cfg, rx, move |event| {
             if let Some(shared) = &observer
                 && let Ok(mut state) = shared.lock()
             {
@@ -126,7 +126,10 @@ fn start(window: WebviewWindow, j: &mut Jobs, cfg: lan::Config) {
         {
             *state = Gate::default();
         }
-        let event = result.map_or_else(|error| Event::Failed { error }, |()| Event::Disconnected);
+        let event = result.map_or_else(
+            |(error, site, line)| Event::Failed { error, site, line },
+            |()| Event::Disconnected,
+        );
         let _ = window.emit_to("main", "lan-state", event);
     }));
 }
@@ -164,7 +167,15 @@ fn browse(window: &WebviewWindow, jobs: &mut Jobs) {
         })
         .await
         {
-            let _ = view.emit_to("main", "lan-state", Event::Failed { error });
+            let _ = view.emit_to(
+                "main",
+                "lan-state",
+                Event::Failed {
+                    error,
+                    site: "browse",
+                    line: line!(),
+                },
+            );
         }
     }));
 }

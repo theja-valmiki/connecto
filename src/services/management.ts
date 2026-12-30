@@ -72,7 +72,7 @@ export function cancelPoll() {
 }
 function pending(change: Change) {
   set({ change, status: "Awaiting COM 1 approval" });
-  record("Proposed");
+  record("Proposed", "proposed");
   clearTimeout(timeout);
   timeout = setTimeout(() => set({ change: null, status: "Expired" }), 60000);
 }
@@ -100,7 +100,7 @@ export function decide(accepted: boolean) {
     change: null,
     status: failed ? "Save failed" : accepted ? "Applied" : "Rejected",
   });
-  record(accepted ? "Applied" : "Rejected");
+  record(accepted ? "Applied" : "Rejected", "decision");
 }
 async function sync() {
   const link = session().id;
@@ -144,7 +144,7 @@ export async function incoming(link: string, p: Packet) {
   ) {
     clearTimeout(timeout);
     set({ seconds: p.seconds, change: null, status: p.accepted ? "Applied" : "Rejected" });
-    record(p.accepted ? "Applied" : "Rejected");
+    record(p.accepted ? "Applied" : "Rejected", "incoming");
   } else if (allowed.logs) {
     try {
       if (p.kind === "Batch" && !primary()) {

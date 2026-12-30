@@ -65,9 +65,22 @@ export function download(name: string, data: unknown) {
       ? new Blob(
           [
             [
-              "time,device,severity,module,message,id",
+              "time,device,severity,module,message,id,stage,reason,function,source",
               ...data.map((r) =>
-                [r.time, r.device, r.severity, r.module, r.message, r.id].join(","),
+                [
+                  r.time,
+                  r.device,
+                  r.severity,
+                  r.module,
+                  r.message,
+                  r.id,
+                  r.stage,
+                  r.reason,
+                  r.functionName,
+                  r.source,
+                ]
+                  .map((value) => '"' + String(value ?? "").replaceAll('"', '""') + '"')
+                  .join(","),
               ),
             ].join("\r\n"),
           ],

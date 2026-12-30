@@ -179,7 +179,7 @@ export function videoEvent(e: VideoEvent) {
     }
     if (s.kind === "live") {
       if (!current.effective || current.effective.includes("Hardware") !== s.hardware)
-        record(s.hardware ? "HardwareEncoder" : "SoftwareEncoder");
+        record(s.hardware ? "HardwareEncoder" : "SoftwareEncoder", "encoder");
       update({
         status: e.outgoing ? "Sending video" : current.status,
         minimized: false,

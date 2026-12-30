@@ -11,7 +11,7 @@ use tokio::{
 };
 
 /// Sanitized failures suitable for IPC.
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[allow(missing_docs, reason = "Self-describing IPC error codes")]
 pub enum Fault {
     Address,
@@ -212,7 +212,7 @@ mod protocol;
 mod session;
 mod signaling;
 pub use protocol::{Action, Event, Permission};
-pub use session::{Config, run};
+pub use session::{Config, run, run_detailed};
 #[cfg(test)]
 mod integration;
 
