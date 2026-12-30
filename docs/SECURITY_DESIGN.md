@@ -44,3 +44,9 @@ Only COM 2 main-window commands may open the SQLite catalog or accept binary MP4
 ## Phase 9 boundaries
 
 Management uses the established encrypted link, with independent session grants and local role checks. Paired identity alone grants no diagnostics. Native code checks the sender, envelope sequence, response ID, payload type, interval and event count. Raw messages never enter the diagnostic transport. Only the main window can request diagnostic storage. The console alone can import remote rows. Storage uses fixed paths and parameterized values. Local files inherit Windows profile protection. See [security review](SECURITY_REPORT.md).
+
+## Phase 13 media diagnostics
+
+Role, session, generation and source checks continue to gate capture. Recovery of an ICE transport does not reauthorize a revoked source. A new signaling session requires new grants. The recording selector includes only live tracks after the existing consent checks. Playback mute affects the local audio element.
+
+Diagnostic history uses fixed event codes for authorization changes, playback, encoder selection, quality changes, failures and resource release. The statistics reader retains counter baselines in memory. Raw RTC reports, candidate addresses, SDP, credentials, frame contents and audio samples are excluded from these new events. The existing event schema does not persist a per-session correlation identifier.

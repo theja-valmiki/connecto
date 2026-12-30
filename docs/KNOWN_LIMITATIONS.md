@@ -12,6 +12,10 @@ Physical two-device multicast, adapter changes, sleep and wake, firewall prompts
 
 A routed address must be provided manually after LAN pairing. Public discovery, real NAT traversal and TURN fallback are unverified. The control listener uses a native preamble before WebSocket, so an ordinary HTTPS tunnel is insufficient. Data, audio and video still use separate peer connections. See the [connection guide](CONNECTION_GUIDE.md).
 
+## Phase 13 live media
+
+The viewer and recorder share received tracks. One WebRTC connection across video, audio and data is still pending. A common jitter target is browser-dependent. Actual synchronization, media recovery, GPU fallback, hardware decoding and TURN playback require the [two-device media matrix](PHASE_13_MEDIA_REPORT.md). No change to Windows trust or Smart App Control is part of this phase.
+
 ## Screen sharing
 
 Two-device playback, actual hardware selection, driver fallback, DPI and resize behavior, detached transitions and sleep or adapter changes require Windows device validation. A stalled native transform may delay worker exit. UDP filtering or unavailable H.264 Main support can prevent playback.

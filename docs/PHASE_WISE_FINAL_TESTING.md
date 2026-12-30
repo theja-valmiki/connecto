@@ -1,4 +1,4 @@
-# DualConnect 1.0.0-rc.1 | Phase 1–12 completion and final testing
+# DualConnect 1.0.0-rc.1 | Phase 1–13 completion and final testing
 
 **Previous production baseline · 0.8.0** · 27 December 2026 · [main 2fc417f](https://github.com/theja-valmiki/connecto/commit/2fc417f33e87ed7b8a058772a7116c8e357dafc6) · [Production PR #8](https://github.com/theja-valmiki/connecto/pull/8)
 
@@ -26,6 +26,7 @@ Completed means the feature or check has implementation evidence. Pending means 
 | 10 · Release             | RC versioning, mock isolation, SQLite update, audit, Windows CI, EXE and MSI generation, checksums, extracted app startup and test guides | Two unresolved RustSec advisories, physical acceptance, setup lifecycle, signing, signed updates, performance and approval |
 | 11 · Development signing | [Signed EXE, NSIS, MSI, payload checks and audit](PHASE_11_REPORT.md)                                                                     | App Control blocked startup, authorized trust, setup lifecycle, hosted signing and physical device checks                  |
 | 12 · P2P                 | [Role setup, COM 2 signaling, bounded sessions, paired devices and ICE configuration](PHASE_12_REPORT.md)                                 | Physical LAN and WAN, public endpoint, TURN, install and security acceptance                                               |
+| 13 · Live media          | [Home viewer, measured RTP feedback, adaptive caps and shared recorder inputs](PHASE_13_REPORT.md)                                        | Single transport, physical capture, sync, hardware, LAN and TURN validation                                                |
 
 See [test evidence](TEST_REPORT.md) for current installer and CI status.
 
