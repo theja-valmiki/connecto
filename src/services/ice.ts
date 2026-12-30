@@ -41,11 +41,11 @@ export function mediaPeer(kind: "audio" | "video" | "data") {
       iceTransportPolicy: "all",
     });
   } catch {
-    record("IceError");
+    record("IceError", "setup");
     pc = new RTCPeerConnection({ iceServers: [], bundlePolicy: "max-bundle" });
   }
-  record("IceNegotiation");
-  pc.addEventListener("icecandidateerror", () => record("IceError"));
+  record("IceNegotiation", "negotiation");
+  pc.addEventListener("icecandidateerror", () => record("IceError", "candidate"));
   pc.addEventListener("connectionstatechange", () => {
     if (pc.connectionState !== "connected") {
       routes.setState({ [kind]: "" });
@@ -64,10 +64,10 @@ export function mediaPeer(kind: "audio" | "video" | "data") {
           if (!local || !remote) return;
           const relay = [local, remote].some((c) => c.candidateType === "relay");
           routes.setState({ [kind]: relay ? "TURN relay" : "Direct ICE" });
-          record(relay ? "RelayMedia" : "DirectMedia");
+          record(relay ? "RelayMedia" : "DirectMedia", "route");
         });
       })
-      .catch(() => record("IceError"));
+      .catch(() => record("IceError", "stats"));
   });
   return pc;
 }

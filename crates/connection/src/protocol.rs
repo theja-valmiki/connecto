@@ -228,9 +228,13 @@ pub enum Event {
     Remembered,
     Warning {
         error: Fault,
+        site: &'static str,
+        line: u32,
     },
     Failed {
         error: Fault,
+        site: &'static str,
+        line: u32,
     },
     Disconnected,
 }

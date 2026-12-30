@@ -116,8 +116,8 @@ it("incoming stop, viewer failure and stale events cannot revoke local sharing",
 it("configures the outgoing window without changing incoming quality", () => {
   const previous = requested(),
     orig = useWindowQuality.getState();
-  useWindowQuality.setState({ resolution: "720p", fps: 15, adaptive: false });
-  expect(requested(useWindowQuality.getState())).toEqual({ height: 720, fps: 15, adaptive: false });
+  useWindowQuality.setState({ resolution: "360p", fps: 15, adaptive: false });
+  expect(requested(useWindowQuality.getState())).toEqual({ height: 360, fps: 15, adaptive: false });
   expect(requested()).toEqual(previous);
   useWindowQuality.setState(orig);
 });
@@ -142,8 +142,13 @@ it("releases the receiver on last close and keeps authorization for a new offer"
   vi.mocked(invoke).mockResolvedValue(undefined);
   try {
     const close = watchVideo();
+    const recorder = watchVideo();
     await Promise.resolve();
     close();
+    close();
+    await Promise.resolve();
+    expect(closePeer).not.toHaveBeenCalled();
+    recorder();
     await Promise.resolve();
     expect(closePeer).toHaveBeenCalledTimes(1);
     expect(useVideo.getState().authorized).toBe(true);
@@ -177,4 +182,12 @@ it("clears management scopes on a new native session", () => {
   expect(session().allowed.metrics).toBe(true);
   connect("second");
   expect(Object.values(session().allowed).some(Boolean)).toBe(false);
+});
+
+it("caps stale and unrestricted quality requests at 480p", () => {
+  for (const resolution of ["Original", "540p", "720p", "1080p", "1440p", "480p"]) {
+    expect(requested({ ...useWindowQuality.getState(), resolution, adaptive: false }).height).toBe(
+      480,
+    );
+  }
 });

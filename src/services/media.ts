@@ -2,13 +2,13 @@ import { useOptions } from "./options";
 import { create } from "zustand";
 import { useSession } from "./session";
 export const profiles = {
-  Performance: ["720p", 30],
-  Balanced: ["1080p", 30],
-  "High quality": ["1080p", 60],
+  Performance: ["360p", 30],
+  Balanced: ["480p", 30],
+  "High quality": ["480p", 60],
 } as const;
 export const mediaDefaults = {
   profile: "Balanced",
-  resolution: "1080p",
+  resolution: "480p",
   fps: 30,
   adaptive: true,
   volume: 100,
@@ -23,7 +23,7 @@ export const mediaDefaults = {
 export type Media = typeof mediaDefaults;
 export const useMedia = create<Media>(() => mediaDefaults);
 export function quality(m: Media) {
-  return m.adaptive && m.weak ? "720p / 15 FPS" : m.resolution + " / " + m.fps + " FPS";
+  return m.adaptive && m.weak ? "360p / 15 FPS" : m.resolution + " / " + m.fps + " FPS";
 }
 export function profilePatch(profile: keyof typeof profiles) {
   const [resolution, fps] = profiles[profile];

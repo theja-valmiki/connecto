@@ -132,7 +132,7 @@ Some(Action::Cadence{session,seconds}) if primary && session==link.id => {gate.c
                                     }
                                     out
                                 }
-                                Err(error) => { (self.emit)(Event::Warning { error }); None }
+                                Err(error) => { (self.emit)(Event::Warning { error, site: "control", line: line!() }); None }
                             }
                         }
                         Some(Action::Disconnect) | None => Some(Body::Disconnect),
@@ -155,7 +155,7 @@ Some(Action::Cadence{session,seconds}) if primary && session==link.id => {gate.c
                             pending.insert(p, tx+1);
                             Some(Body::Request(p))
                         }
-                        _ => { (self.emit)(Event::Warning { error: Fault::Denied }); None }
+                        _ => { (self.emit)(Event::Warning { error: Fault::Denied, site: "control", line: line!() }); None }
                     },
                     next = &mut frame => {
                         consumed = true;

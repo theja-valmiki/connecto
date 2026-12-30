@@ -1,3 +1,4 @@
+import { resolutions } from "@services/options";
 import { RecordingControls } from "@components/RecordingControls";
 import { AudioPlayback } from "@components/AudioControls";
 import { Link } from "react-router-dom";
@@ -22,7 +23,7 @@ export function ViewerPage() {
     <Stack spacing={2}>
       <PageHeader
         title="Media"
-        description="Private LAN · View-only video"
+        description="Encrypted WebRTC · View-only video"
         actions={
           <Button
             variant="contained"
@@ -91,7 +92,7 @@ function QualityPanel({ outgoing }: { outgoing: boolean }) {
         <Choice
           label="Resolution"
           value={m.resolution}
-          options={["720p", "1080p", "1440p", "Original"]}
+          options={resolutions}
           onChange={(resolution) => patch({ resolution })}
         />
         <Choice

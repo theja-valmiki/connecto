@@ -213,6 +213,9 @@ impl Video {
         }
     }
     fn configure(&mut self, q: Quality) {
+        if self.q == q {
+            return;
+        }
         self.q = q;
         self.rate = q.bitrate();
         self.restart();
@@ -255,7 +258,7 @@ impl Video {
         }
         if self.q.adaptive
             && self.updated.elapsed() > Duration::from_secs(4)
-            && let Some(estimate) = self.rtc.as_ref().and_then(|r| r.estimate)
+            && let Some(estimate) = self.rtc.as_mut().and_then(|r| r.estimate.take())
         {
             let next = super::stream::adapt(self.rate, self.q.bitrate(), estimate);
             if next != self.rate {
@@ -265,11 +268,7 @@ impl Video {
         }
         let capture = self.capture.as_mut().ok_or(Failure::DeviceLost)?;
         let before = self.encoder.status().map(|(c, hw)| (c.width, c.height, hw));
-        let mut effective = self.q;
-        if self.q.adaptive && self.rate < self.q.bitrate() / 2 {
-            effective.fps = effective.fps.min(15);
-            effective.height = 720;
-        }
+        let effective = self.q.effective(self.rate);
         if self.encoder.pump(capture, effective, self.rate)? {
             self.last_frame = Instant::now();
         }

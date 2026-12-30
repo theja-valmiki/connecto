@@ -1,19 +1,18 @@
-# DualConnect — Phase 12: Role-Based UI, Self-Hosted P2P & Cross-Network Connectivity
+# DualConnect — Phase 13: Screen Streaming, System Audio & Media Transport
 
 ## 1. Objective
 
-- Act as a Senior Software Architect, React Developer, Rust Developer, WebRTC Engineer, Network Engineer and Windows Application Engineer.
+- Act as a Senior Software Architect, Rust Developer, React Developer, WebRTC Engineer, Windows Multimedia Engineer and Performance Engineer.
 - Continue development of the existing DualConnect application.
-- Review and verify Phase 11 implementation.
-- Reuse the signed development build infrastructure implemented during Phase 11.
-- Implement the revised COM 1 and COM 2 role-based UI.
-- Implement an embedded WebSocket signaling server on COM 2.
-- Replace mandatory external Render hosting with COM 2 self-hosting.
-- Support LAN and cross-network P2P connectivity.
-- Target zero additional infrastructure cost.
-- Enhance existing permanent device pairing.
-- Implement connection lifecycle management.
-- Implement connection status indicators and centralized connection logs.
+- Verify Phase 12 implementation.
+- Reuse existing screen capture, audio capture, encoding, decoding and WebRTC modules.
+- Implement high-quality COM 1 screen streaming to COM 2.
+- Implement COM 1 system audio streaming to COM 2.
+- Support both LAN and cross-network media transmission.
+- Integrate live screen and audio playback into the COM 2 Home page.
+- Implement adaptive streaming quality.
+- Maintain independent media lifecycle management.
+- Prepare the existing media pipeline for 480p MP4 recording during Phase 16.
 - Preserve existing application architecture and working functionality.
 
 ## 2. GitHub repository
@@ -33,18 +32,18 @@ release/*
 Suggested development branch:
 
 ```text
-feature/phase-12-p2p-connectivity
+feature/phase-13-media-streaming
 ```
 
 Requirements:
 
 - Inspect existing repository status.
-- Verify Phase 11 implementation.
-- Continue from the verified Phase 11 integration commit.
+- Verify Phase 12 implementation.
+- Continue from the verified Phase 12 integration commit.
 - Preserve existing Git history.
 - Preserve the MIT license.
 - Preserve unrelated user changes.
-- Reuse existing signing scripts.
+- Reuse existing signed build infrastructure.
 - Commit implementation changes separately.
 - Do not force-push.
 - Do not merge into main without approval.
@@ -58,33 +57,34 @@ Review the complete source code and available documentation.
 docs/
 ├── PROJECT_BLUEPRINT.md
 ├── ARCHITECTURE.md
-├── PHASE_10_REPORT.md
-├── PHASE_11_BASELINE_REPORT.md
-├── PHASE_11_SIGNING_REPORT.md
-├── PHASE_11_REPORT.md
-├── PHASE_12_READINESS.md
-├── DEVELOPMENT_SIGNING_GUIDE.md
-├── SIGNED_BUILD_GUIDE.md
+├── MEDIA_PIPELINE.md
 ├── SECURITY_DESIGN.md
+├── PHASE_10_REPORT.md
+├── PHASE_11_REPORT.md
+├── PHASE_12_REPORT.md
+├── PHASE_13_READINESS.md
+├── CONNECTION_GUIDE.md
+├── SIGNED_BUILD_GUIDE.md
 └── KNOWN_LIMITATIONS.md
 ```
 
 Requirements:
 
 - Verify actual implementation rather than relying solely on previous reports.
-- Review existing role management.
-- Review existing frontend components.
-- Review existing application preferences.
-- Review existing networking modules.
-- Review existing WebRTC implementation.
-- Review existing signaling protocol.
-- Review existing pairing code verification.
-- Review existing trusted-device management.
-- Review existing SQLite and DPAPI implementations.
-- Review existing diagnostics and logging.
-- Review existing signed build infrastructure.
+- Review existing Windows screen capture implementation.
+- Review existing Direct3D 11 integration.
+- Review existing H.264 encoding and decoding.
+- Review existing WASAPI audio capture.
+- Review existing Opus audio encoding.
+- Review existing WebRTC media transport.
+- Review existing media playback functionality.
+- Review existing adaptive quality mechanisms.
+- Review existing recording consumers.
+- Review existing media authorization controls.
+- Review existing network recovery mechanisms.
 - Identify reusable functionality.
-- Identify changes required for cross-network connectivity.
+- Identify incomplete implementations and production mocks.
+- Resolve essential media-related implementation defects.
 
 Do not rewrite completed features unnecessarily.
 
@@ -92,965 +92,845 @@ Do not rewrite completed features unnecessarily.
 
 Preserve the existing architecture.
 
-| Layer                     | Technology                                    |
-| ------------------------- | --------------------------------------------- |
-| Desktop framework         | Tauri 2                                       |
-| Frontend                  | React + TypeScript                            |
-| Build system              | Vite                                          |
-| UI framework              | Material UI                                   |
-| State management          | Zustand                                       |
-| Native backend            | Rust                                          |
-| Async runtime             | Tokio                                         |
-| Embedded WebSocket server | Axum or compatible existing implementation    |
-| Signaling                 | WebSocket / WSS                               |
-| Media transport           | WebRTC                                        |
-| NAT traversal             | ICE + STUN                                    |
-| Media relay fallback      | TURN                                          |
-| Local discovery           | mDNS                                          |
-| Database                  | SQLite                                        |
-| Credential protection     | Windows DPAPI                                 |
-| Logging                   | tracing + tracing-appender                    |
-| Windows integration       | windows-rs                                    |
-| CI/CD                     | GitHub Actions                                |
-| Installers                | NSIS EXE + MSI                                |
-| Windows signing           | Existing Phase 11 Authenticode infrastructure |
-| License                   | MIT                                           |
+| Layer                | Technology                       |
+| -------------------- | -------------------------------- |
+| Desktop framework    | Tauri 2                          |
+| Frontend             | React + TypeScript               |
+| Build system         | Vite                             |
+| UI framework         | Material UI                      |
+| State management     | Zustand                          |
+| Native backend       | Rust                             |
+| Async runtime        | Tokio                            |
+| Windows integration  | windows-rs                       |
+| Screen capture       | Windows Graphics Capture         |
+| Graphics processing  | Direct3D 11                      |
+| Video encoding       | H.264                            |
+| Audio capture        | WASAPI Loopback                  |
+| Audio encoding       | Opus                             |
+| Media transport      | WebRTC                           |
+| Signaling            | COM 2 embedded WebSocket server  |
+| NAT traversal        | ICE + STUN                       |
+| Media relay fallback | TURN                             |
+| Database             | SQLite                           |
+| Logging              | tracing + tracing-appender       |
+| Future recording     | H.264 + AAC + MP4                |
+| CI/CD                | GitHub Actions                   |
+| Installers           | NSIS EXE + MSI                   |
+| Windows signing      | Existing Phase 11 infrastructure |
+| License              | MIT                              |
 
-Do not introduce a new application framework or unnecessary dependencies.
+Do not introduce a new application framework or unnecessary multimedia dependencies.
 
-## 5. Phase 12 development roadmap
+## 5. Phase 13 development roadmap
 
-| Step   | Feature                                         |
-| ------ | ----------------------------------------------- |
-| 12.1   | Role-based UI                                   |
-| 12.2.1 | COM 2 embedded WebSocket hosting                |
-| 12.2.2 | Public endpoint accessibility                   |
-| 12.2.3 | LAN and cross-network WebRTC connectivity       |
-| 12.2.4 | TURN fallback integration                       |
-| 12.2.5 | Permanent pairing and session management        |
-| 12.2.6 | Connection indicators and centralized logs      |
-| 12.3   | Two-computer functional validation              |
-| 12.4   | Signed development build and Phase 13 readiness |
+| Step  | Feature                                         |
+| ----- | ----------------------------------------------- |
+| 13.1  | Existing media pipeline audit                   |
+| 13.2  | COM 1 screen capture                            |
+| 13.3  | Video encoding and hardware acceleration        |
+| 13.4  | COM 1 system audio capture                      |
+| 13.5  | WebRTC media transport                          |
+| 13.6  | COM 2 live video playback                       |
+| 13.7  | COM 2 system audio playback                     |
+| 13.8  | Adaptive streaming quality                      |
+| 13.9  | Audio and video synchronization                 |
+| 13.10 | Media lifecycle and network recovery            |
+| 13.11 | Recording pipeline preparation                  |
+| 13.12 | Essential functional validation                 |
+| 13.13 | Signed development build and Phase 14 readiness |
 
 Implement all steps sequentially.
 
 Do not stop after every intermediate step unless a genuine blocker requires user input.
 
-## 6. Revised application architecture
+## 6. Media architecture
 
 ```text
-                    DualConnect
-                         |
-                  Single Installer
-                         |
-                First Launch Role Setup
-                         |
-          ┌──────────────┴──────────────┐
-          |                             |
-        COM 1                         COM 2
-     Primary Client              Management Console
-          |                             |
-          ├── Username                  ├── Home
-          ├── Waiting Screen            ├── Chat & Suggestions
-          ├── Read-only Chat            ├── Media
-          ├── Settings                  ├── Logs
-          └── Connection Status         ├── Settings
-                                        ├── WebSocket Server
-                                        └── Connection Status
-          |                             |
-          └─────── Secure Signaling ────┘
-                         |
-                  WebRTC Connection
-                         |
-           ┌─────────────┴─────────────┐
-           |                           |
-      Direct LAN P2P             Internet P2P
-                                       |
-                                 TURN Fallback
-                                 When Required
+                     COM 1
+                       |
+           ┌───────────┴───────────┐
+           |                       |
+    Authorized Screen       Authorized System
+         Capture              Audio Capture
+           |                       |
+     Windows Graphics            WASAPI
+         Capture                Loopback
+           |                       |
+       Direct3D 11            Audio Processing
+           |                       |
+      H.264 Encoder            Opus Encoder
+           |                       |
+           └───────────┬───────────┘
+                       |
+              Single WebRTC Connection
+                       |
+           LAN / Internet P2P / TURN
+                       |
+                     COM 2
+                       |
+           ┌───────────┴───────────┐
+           |                       |
+      Video Decoder            Audio Decoder
+           |                       |
+       Live Viewer             Audio Playback
+           |                       |
+           └───────────┬───────────┘
+                       |
+             Future Recording Consumer
+                       |
+                 Phase 16 MP4
 ```
 
 Requirements:
 
-- Single application.
-- Single source code repository.
-- Single installer for both roles.
-- Role-based initialization.
-- COM 2 hosts the embedded signaling server.
-- COM 1 operates as a signaling client.
-- COM 2 manages active sessions.
-- Multiple permanently paired COM 1 devices.
-- Maximum one active media session per COM 2.
-- No mandatory external signaling server.
-- No mandatory paid cloud infrastructure.
-- No external database.
-- Preserve offline LAN operation.
+- COM 1 is the screen and system audio source.
+- COM 2 is the media receiver.
+- COM 2 must not transmit its entire screen to COM 1.
+- COM 2 Chat & Suggestions content will use a WebRTC data channel during Phase 14.
+- Maintain a single WebRTC peer connection per active session.
+- Do not establish separate connections for screen, audio and future recording.
+- Do not transmit media through the signaling WebSocket.
+- Do not upload captured media to cloud storage.
+- Preserve explicit media-sharing authorization and local stop controls.
 
-## 7. Phase 12.1 — First-launch role selection
+## 7. Phase 13.1 — Existing media pipeline audit
 
-Reuse and enhance existing onboarding.
+Review the existing media implementation.
 
-Requirements:
-
-- Display role selection during first application launch.
-- Support COM 1 and COM 2.
-- Persist the selected role.
-- Restore the previous role after application restart.
-- Support role switching through Settings.
-- Initialize only services required by the selected role.
-- Shut down role-specific services before switching roles.
-- Preserve existing device identity.
-- Preserve existing trusted-device information.
-- Preserve existing application data.
-- Require confirmation before switching roles during an active session.
-
-Do not initialize COM 2 hosting or recording services in COM 1 mode.
-
-## 8. COM 1 username configuration
+| Module              | Review requirements                  |
+| ------------------- | ------------------------------------ |
+| Screen capture      | Windows capture lifecycle            |
+| Graphics processing | Direct3D 11 resources                |
+| Video encoding      | H.264 hardware and software encoding |
+| Video decoding      | Existing receiver implementation     |
+| Audio capture       | WASAPI loopback                      |
+| Audio encoding      | Opus                                 |
+| Audio decoding      | Existing playback pipeline           |
+| Media transport     | WebRTC tracks                        |
+| Adaptive quality    | Resolution, bitrate and FPS          |
+| Recording           | Existing media consumers             |
+| Diagnostics         | Actual media statistics              |
+| Recovery            | Media restart and resource cleanup   |
 
 Requirements:
 
-- Require a username before establishing an active session.
-- Display username configuration during initial setup.
-- Remember the previously entered username.
-- Allow username modification before connecting.
-- Reject empty or whitespace-only usernames.
-- Validate username length.
-- Preserve the username across application restarts.
-- Transmit the username only through an authenticated connection.
-- Display the connected COM 1 username on COM 2.
-- Keep the username consistent throughout an active session.
+- Identify actual module paths.
+- Identify existing media interfaces.
+- Identify reusable capture and encoding implementations.
+- Identify unnecessary duplicate processing.
+- Identify existing resource lifecycle defects.
+- Identify unsupported Windows capabilities.
+- Preserve existing working functionality.
+- Remove production media mocks where encountered.
+- Do not replace existing modules without technical justification.
 
-The username will be reused for recording filenames during Phase 16.
+## 8. Phase 13.2 — COM 1 screen capture
 
-Do not implement recording filename changes during this phase.
-
-## 9. COM 1 application UI
-
-COM 1 must have a minimal application interface.
-
-### Disconnected state
-
-```text
-┌──────────────────────────────────────────┐
-│ DualConnect                              │
-│                                          │
-│                                          │
-│          Waiting for connection          │
-│                                          │
-│              Loading...                  │
-│                                          │
-│                                          │
-│                              Settings  ● │
-└──────────────────────────────────────────┘
-```
-
-### Connected state
-
-```text
-┌──────────────────────────────────────────┐
-│ DualConnect                              │
-│                                          │
-│          Chat & Suggestions              │
-│                                          │
-│          Read-only content               │
-│          received from COM 2             │
-│                                          │
-│                                          │
-│                              Settings  ● │
-└──────────────────────────────────────────┘
-```
+Implement or enhance actual authorized COM 1 screen capture.
 
 Requirements:
 
-- Remove unnecessary sidebar navigation from COM 1.
-- Do not display COM 2 management pages.
-- Display a waiting screen before successful connection.
-- Display actual connecting status.
-- Display actual reconnecting status.
-- Display actionable connection errors.
-- Display Chat & Suggestions content area only after successful authenticated connection.
-- Return to the waiting screen after disconnection.
-- Preserve standard Windows virtual desktop compatibility.
-- Preserve native window controls.
-- Preserve light and dark themes.
-- Display the settings icon beside the bottom-right connection indicator.
-- Maintain accessible local emergency disconnection and permission revocation controls.
+- Reuse Windows Graphics Capture.
+- Capture the selected entire COM 1 display.
+- Support the primary display.
+- Preserve existing multiple-monitor support.
+- Support authorized monitor selection where multiple displays are available.
+- Preserve native display resolution information.
+- Detect display resolution changes.
+- Detect display disconnection.
+- Handle display configuration changes.
+- Handle capture initialization failures.
+- Handle capture termination.
+- Maintain visible screen-sharing status.
+- Provide accessible local screen-sharing revocation.
+- Release native capture resources when sharing stops.
 
-Do not implement full Chat & Suggestions functionality during Phase 12.
+### Windows virtual desktop compatibility
 
-Prepare the connected content area for Phase 14.
+- Preserve normal application behavior across Windows virtual desktops.
+- Support standard Windows Task View.
+- Preserve authorized screen capture during ordinary desktop switching where supported.
+- Preserve standard Windows window-management behavior.
+- Do not treat virtual desktops as security boundaries.
+- Do not implement hidden capture, application concealment or screen-sharing exclusion.
 
-## 10. COM 1 settings
+### Capture restrictions
 
-The COM 1 Settings interface must contain:
+- Do not capture Windows login interfaces.
+- Do not capture secure desktops.
+- Do not silently switch to another capture source.
+- Do not capture unauthorized displays.
+- Respect Windows and application capture restrictions.
 
-- Role selection.
-- Theme selection.
+## 9. Phase 13.3 — Video encoding
 
-Requirements:
-
-- Support COM 1 and COM 2 role switching.
-- Support light theme.
-- Support dark theme.
-- Preserve system theme support if already implemented.
-- Persist selected preferences.
-- Keep Settings minimal.
-- Preserve separate local safety and disconnection controls.
-- Do not expose COM 2 management settings.
-
-## 11. COM 2 application UI
-
-Implement the following navigation structure.
-
-```text
-COM 2
-├── Home
-├── Chat & Suggestions
-├── Media
-├── Logs
-└── Settings
-```
-
-### Home
-
-Prepare the following components:
-
-- Connected device information.
-- COM 1 username.
-- Paired-device selection.
-- Device availability.
-- Connection type.
-- Connection status.
-- Connect and Disconnect controls.
-- Live screen viewer area.
-- Recording controls area.
-
-Reuse existing viewer functionality where available.
-
-Do not implement new recording functionality during this phase.
-
-### Chat & Suggestions
-
-- Prepare the page structure.
-- Preserve existing relevant functionality.
-- Reserve the full implementation for Phase 14.
-
-### Media
-
-- Preserve existing recording library functionality.
-- Prepare the revised navigation.
-- Reserve media management enhancements for Phase 17.
-
-### Logs
-
-- Implement actual connection and hosting logs.
-- Support persistent log history.
-
-### Settings
-
-- Role selection.
-- Theme selection.
-- Paired-device management.
-- Hosting configuration.
-- Network configuration.
-- Existing applicable application preferences.
-
-Do not display simulated connection success, device information or media statistics.
-
-## 12. Phase 12.2.1 — Embedded WebSocket hosting
-
-Replace mandatory external Render signaling with an embedded WebSocket server running directly on COM 2.
-
-Previous architecture:
-
-```text
-COM 1 ───── Render WebSocket Server ───── COM 2
-```
-
-Revised architecture:
-
-```text
-COM 1 WebSocket Client
-           |
-           |
-      COM 2 Application
-           |
-    Embedded WebSocket Server
-```
-
-Implement the equivalent functionality of the previously developed Node.js WebSocket relay server.
-
-Existing reference behavior:
-
-```javascript
-import { WebSocketServer } from "ws";
-
-const PORT = process.env.PORT || 9000;
-const wss = new WebSocketServer({ port: PORT });
-
-const rooms = new Map();
-
-wss.on("connection", (socket) => {
-  let roomId = null;
-
-  socket.on("message", (data) => {
-    let msg;
-
-    try {
-      msg = JSON.parse(data.toString());
-    } catch {
-      return;
-    }
-
-    if (msg.type === "JOIN") {
-      roomId = msg.roomId;
-
-      if (!rooms.has(roomId)) {
-        rooms.set(roomId, new Set());
-      }
-
-      rooms.get(roomId).add(socket);
-      return;
-    }
-
-    if (roomId && rooms.has(roomId)) {
-      for (const peer of rooms.get(roomId)) {
-        if (peer !== socket && peer.readyState === peer.OPEN) {
-          peer.send(JSON.stringify(msg));
-        }
-      }
-    }
-  });
-
-  socket.on("close", () => {
-    if (roomId && rooms.has(roomId)) {
-      rooms.get(roomId).delete(socket);
-    }
-  });
-});
-```
-
-Use this code as a behavioral reference only.
-
-Do not directly reuse its unauthenticated room-joining mechanism.
+Reuse and enhance the existing H.264 encoding pipeline.
 
 Requirements:
 
-- Implement the embedded server using Rust and Tokio.
-- Reuse existing compatible networking dependencies where available.
-- Use Axum WebSocket support if required.
-- Automatically initialize the server when COM 2 launches.
-- Use port 9000 as the default configurable port.
-- Detect unavailable ports.
-- Display actual server initialization errors.
-- Support authenticated WebSocket connections.
-- Support device registration.
-- Support room creation and joining.
-- Support signaling message forwarding.
-- Support WebRTC negotiation.
-- Support heartbeat messages.
-- Support device availability.
-- Support graceful shutdown.
-- Remove disconnected sockets.
-- Remove empty rooms.
-- Prevent duplicate room membership.
-- Prevent unauthorized room access.
-- Enforce bounded message sizes.
-- Implement message validation and rate limiting.
-- Integrate with existing pairing and session management.
-- Stop the server when COM 2 closes or changes role.
+- Prefer supported hardware-accelerated encoding.
+- Detect actual hardware encoding capabilities.
+- Support compatible Intel, AMD and NVIDIA hardware where available.
+- Preserve existing software encoding fallback.
+- Support dynamic bitrate adjustment.
+- Support dynamic frame-rate adjustment.
+- Support supported resolution changes.
+- Preserve valid video timestamps.
+- Support keyframe generation.
+- Support keyframe requests after media recovery.
+- Prevent unnecessary frame duplication.
+- Avoid unnecessary GPU-to-CPU frame copies.
+- Use bounded media queues.
+- Release encoder resources after stream termination.
 
-Do not introduce a separate Node.js runtime.
+Do not claim hardware acceleration when software encoding is being used.
 
-## 13. Signaling protocol
+## 10. Live streaming quality
 
-Reuse the existing signaling protocol wherever possible.
+Implement high-quality live streaming independently of future recording quality.
 
-Suggested message categories:
-
-| Message       | Purpose                           |
-| ------------- | --------------------------------- |
-| REGISTER      | Authenticated device registration |
-| JOIN          | Authorized session membership     |
-| PAIR_REQUEST  | Initial pairing request           |
-| PAIR_RESPONSE | Pairing result                    |
-| OFFER         | WebRTC SDP offer                  |
-| ANSWER        | WebRTC SDP answer                 |
-| ICE_CANDIDATE | ICE candidate exchange            |
-| DEVICE_STATUS | Device availability               |
-| SESSION_START | Authorized session initialization |
-| DISCONNECT    | Intentional disconnection         |
-| HEARTBEAT     | Connection health                 |
-| ERROR         | Protocol or connection error      |
+| Quality profile | Resolution | Frame rate   |
+| --------------- | ---------- | ------------ |
+| High            | 1080p      | Up to 30 FPS |
+| Standard        | 720p       | Up to 30 FPS |
+| Low bandwidth   | 480p       | Adaptive     |
+| Automatic       | Adaptive   | Adaptive     |
 
 Requirements:
 
-- Preserve existing compatible message definitions.
-- Include protocol-version information.
-- Validate message schemas.
-- Authenticate devices before forwarding messages.
-- Associate messages with the correct session.
-- Reject messages from unauthorized devices.
-- Reject expired session messages.
-- Reject malformed messages.
-- Prevent replay of sensitive authentication messages.
-- Do not expose credentials through signaling logs.
-- Do not transmit screen video or audio through the signaling WebSocket.
+- Preserve 1080p at 30 FPS as the existing preferred streaming target.
+- Support 720p when bandwidth or hardware capabilities are limited.
+- Support lower resolution when required for connection stability.
+- Preserve the source aspect ratio.
+- Avoid unnecessary upscaling.
+- Support automatic quality selection.
+- Support manual quality selection from COM 2 within authorized capabilities.
+- Display actual effective streaming quality.
+- Display requested quality separately from effective quality.
+- Preserve higher-quality live streaming when future recording uses 480p.
 
-## 14. COM 2 server lifecycle
+Do not hardcode a fixed bitrate for every network configuration.
 
-Implement actual server lifecycle management.
+## 11. Phase 13.4 — COM 1 system audio capture
+
+Implement actual authorized system audio capture using WASAPI Loopback.
+
+Requirements:
+
+- Capture COM 1 system playback audio.
+- Capture audio from the authorized playback endpoint.
+- Include supported audio played by applications through that endpoint.
+- Do not capture microphone input.
+- Do not initialize microphone capture devices.
+- Detect the default audio playback endpoint.
+- Handle audio endpoint changes.
+- Handle audio device disconnection.
+- Handle audio capture interruption.
+- Support silence correctly.
+- Preserve audio timestamps.
+- Implement bounded audio buffering.
+- Prevent audio buffer accumulation.
+- Release audio capture resources when sharing stops.
+- Maintain visible audio-sharing status.
+- Provide accessible local audio-sharing revocation.
+
+Do not bypass protected audio restrictions.
+
+Document any Windows limitations involving protected content or multiple simultaneous playback endpoints.
+
+## 12. Audio encoding
+
+Reuse the existing Opus encoding implementation.
+
+Requirements:
+
+- Use WebRTC-compatible Opus audio encoding.
+- Preserve supported sample rates and channel configurations.
+- Perform resampling only when required.
+- Preserve audio timing.
+- Support network-appropriate bitrate adjustment.
+- Avoid unnecessary audio transcoding.
+- Handle encoder initialization failures.
+- Handle temporary audio interruption.
+- Preserve video streaming when audio encoding fails.
+- Release audio encoder resources after stream termination.
+
+Do not introduce AAC encoding into the live WebRTC audio path.
+
+AAC encoding remains part of the future MP4 recording pipeline.
+
+## 13. Phase 13.5 — WebRTC media transport
+
+Reuse the connectivity architecture implemented during Phase 12.
 
 ```text
-COM 2 Application Launch
-           |
-Initialize Device Identity
-           |
-Load Existing Paired Devices
-           |
-Start Embedded WebSocket Server
-           |
-Initialize Network Accessibility
-           |
-Accept Authenticated Connections
-           |
-Manage Active Session
-           |
-Application Exit / Role Change
-           |
-Graceful Server Shutdown
+COM 1
+  |
+  ├── Video Track
+  ├── Audio Track
+  └── Data Channel
+          |
+    WebRTC Peer Connection
+          |
+        COM 2
 ```
 
 Requirements:
 
-- Prevent duplicate server instances.
-- Prevent orphaned background tasks.
-- Handle port conflicts.
-- Handle server startup failure.
-- Support controlled server restart.
-- Preserve existing paired-device information.
-- Release network resources during shutdown.
-- Report actual server status through COM 2 logs.
-- Do not install unnecessary Windows background services.
+- Use the existing authenticated peer connection.
+- Attach the COM 1 screen video track.
+- Attach the COM 1 system audio track.
+- Preserve the existing WebRTC data channel.
+- Support SDP negotiation.
+- Support ICE candidate negotiation.
+- Preserve direct LAN connectivity.
+- Preserve direct internet P2P connectivity.
+- Preserve TURN fallback where required and available.
+- Preserve encrypted media transport.
+- Support independent video and audio track lifecycle management.
+- Handle media negotiation failures.
+- Handle track initialization failures.
+- Prevent duplicate peer connections.
+- Prevent duplicate media tracks.
+- Preserve existing pairing and session authorization.
 
-## 15. Phase 12.2.2 — Public endpoint accessibility
+Do not introduce additional media servers.
 
-Make the COM 2 embedded WebSocket server reachable from different networks.
+## 14. Signaling and media separation
 
-Evaluate the following approaches.
+Maintain the following responsibilities.
 
-| Approach               | Usage                                     |
-| ---------------------- | ----------------------------------------- |
-| Local IP               | Same LAN connectivity                     |
-| Public IPv4            | Internet connectivity where supported     |
-| Public IPv6            | Internet connectivity where supported     |
-| Router port forwarding | Authorized publicly reachable connections |
-| Free secure tunnel     | Alternative signaling accessibility       |
-
-Requirements:
-
-- Detect available local network addresses.
-- Preserve existing mDNS discovery.
-- Preserve manual IP connectivity.
-- Detect publicly reachable endpoint availability.
-- Support secure public WebSocket endpoints.
-- Use authenticated and encrypted signaling.
-- Evaluate free tunnel integration where direct accessibility is unavailable.
-- Integrate a suitable zero-cost option only after reviewing its limitations.
-- Handle endpoint changes.
-- Integrate endpoint information with existing pairing.
-- Preserve LAN connectivity when public accessibility is unavailable.
-- Display actionable endpoint errors.
-- Document firewall and router requirements.
-- Require approval before changing router or firewall configuration.
-
-Do not assume COM 2 has a publicly reachable IP address.
-
-Do not expose an unauthenticated WebSocket server to the internet.
-
-Do not introduce mandatory Render, Cloudflare Workers, D1 or a separate device registry.
-
-If endpoint discovery cannot be implemented reliably without an external service, report the limitation and request approval before introducing one.
-
-## 16. Public endpoint discovery
+| Component              | Responsibility                       |
+| ---------------------- | ------------------------------------ |
+| COM 2 WebSocket server | Signaling and session negotiation    |
+| WebRTC video track     | COM 1 screen transmission            |
+| WebRTC audio track     | COM 1 system audio transmission      |
+| WebRTC data channel    | Authorized application communication |
+| TURN                   | Media relay fallback when required   |
 
 Requirements:
 
-- Integrate endpoint discovery with existing pairing code verification.
-- Persist the authenticated COM 2 identity.
-- Persist applicable connection endpoint information.
-- Support manual endpoint entry as a fallback.
-- Handle changed COM 2 network addresses.
-- Revalidate peer identity after endpoint changes.
-- Prevent connection to an impersonated COM 2 server.
-- Do not treat a pairing code as a substitute for endpoint discovery.
-- Do not assume temporary tunnel URLs remain valid after restart.
-- Document whether automatic cross-network reconnection is supported by the selected accessibility mechanism.
+- Do not send video frames through WebSocket signaling.
+- Do not send audio samples through WebSocket signaling.
+- Do not encode media as Base64 signaling messages.
+- Do not create a separate recording transmission.
+- Preserve actual selected ICE candidate information.
+- Report whether media uses direct P2P or TURN.
+- Preserve Phase 12 connection indicators and logs.
 
-## 17. Phase 12.2.3 — WebRTC LAN and cross-network connectivity
+## 15. Phase 13.6 — COM 2 Home page live viewer
 
-Reuse and enhance the existing WebRTC implementation.
+Integrate actual COM 1 screen playback into the COM 2 Home page.
 
-Connection priority:
+Suggested layout:
 
 ```text
-Attempt Connection
-        |
-Direct LAN Connectivity
-        |
-If Unavailable
-        |
-Direct Internet P2P using ICE/STUN
-        |
-If Direct Connectivity Fails
-        |
-TURN Relay Fallback
-        |
-If Unavailable
-        |
-Report Actual Connection Failure
+┌──────────────────────────────────────────────────────────┐
+│ DualConnect                                             │
+├────────────────┬─────────────────────────────────────────┤
+│ Home           │ COM 1: Connected Device                 │
+│ Chat           │ Username: lorem                        │
+│ Media          │ Connection: Direct P2P                  │
+│ Logs           ├─────────────────────────────────────────┤
+│ Settings       │                                         │
+│                │                                         │
+│                │          COM 1 Live Screen              │
+│                │                                         │
+│                │                                         │
+│                ├─────────────────────────────────────────┤
+│                │ Quality: Auto   Audio: On   Fullscreen  │
+│                │                                         │
+│                │                              Connected ●│
+└────────────────┴─────────────────────────────────────────┘
 ```
 
 Requirements:
 
-- Support same-LAN connectivity.
-- Support same-Wi-Fi connectivity.
-- Support Wi-Fi-to-Ethernet connectivity.
-- Support different Wi-Fi networks.
-- Support different internet providers.
-- Support mobile hotspot connectivity.
-- Support geographically separated devices.
-- Integrate ICE candidate negotiation.
-- Integrate suitable free STUN services.
-- Prefer direct P2P connectivity.
-- Preserve encrypted WebRTC transport.
-- Maintain one peer connection per active session.
-- Support video tracks.
-- Support audio tracks.
-- Support WebRTC data channels.
-- Preserve existing media functionality.
-- Report the selected connection type.
-- Handle negotiation failures.
-- Handle connection timeouts.
-- Handle unavailable network interfaces.
+- Display the actual received COM 1 screen.
+- Display the connected COM 1 username.
+- Display actual device connection information.
+- Display actual streaming resolution.
+- Display actual frame rate where available.
+- Display actual connection type.
+- Preserve source aspect ratio.
+- Support viewer resizing.
+- Support fullscreen playback.
+- Preserve existing detached viewer functionality where compatible.
+- Display loading states while waiting for media.
+- Display actionable media errors.
+- Display unavailable video states accurately.
+- Preserve the authenticated connection when the viewer is closed.
+- Do not display simulated video or media statistics.
 
-Do not implement seamless network switching during active sessions.
+Recording controls remain reserved for Phase 16.
 
-Network interruption must trigger the existing recovery lifecycle.
+Remote mouse and keyboard control remains reserved for Phase 15.
 
-## 18. Signaling and media separation
+## 16. Video decoding and rendering
 
-Maintain the following architecture.
+Requirements:
+
+- Reuse existing H.264 decoding functionality.
+- Prefer supported hardware decoding.
+- Preserve software decoding fallback.
+- Render actual decoded frames.
+- Avoid unnecessary frame copying.
+- Handle video resolution changes.
+- Handle decoder initialization failures.
+- Handle corrupted or incomplete frames.
+- Request recovery keyframes where supported.
+- Prevent uncontrolled frame queue growth.
+- Prevent unnecessary frontend re-rendering.
+- Release decoder and rendering resources when no longer required.
+
+Do not initialize multiple independent decoders for the same viewer unnecessarily.
+
+## 17. Phase 13.7 — COM 2 audio playback
+
+Implement actual playback of received COM 1 system audio.
+
+Requirements:
+
+- Decode received Opus audio.
+- Play received audio through the selected COM 2 playback endpoint.
+- Support volume adjustment.
+- Support playback mute and unmute.
+- Preserve volume preferences.
+- Handle COM 2 playback endpoint changes.
+- Handle playback device disconnection.
+- Handle temporary audio interruption.
+- Preserve video playback when audio playback fails.
+- Release audio playback resources after disconnection.
+
+COM 2 playback mute must not automatically terminate COM 1 audio transmission.
+
+Future recording must consume authorized received audio independently of COM 2 playback volume and mute settings.
+
+## 18. Phase 13.8 — Adaptive streaming quality
+
+Reuse and enhance the existing adaptive quality implementation.
+
+Evaluate actual available media statistics:
+
+- Available bandwidth.
+- Packet loss.
+- Network round-trip time.
+- Jitter.
+- Effective video bitrate.
+- Effective audio bitrate.
+- Frame rate.
+- Dropped frames.
+- Encoder performance.
+- Decoder performance.
+
+Requirements:
+
+- Reduce video quality when network conditions deteriorate.
+- Restore video quality when network conditions improve.
+- Avoid frequent quality oscillation.
+- Preserve audio continuity where practical.
+- Support automatic bitrate adjustment.
+- Support supported resolution adjustment.
+- Support supported frame-rate adjustment.
+- Preserve manual quality preferences.
+- Display actual effective quality.
+- Support both direct P2P and TURN connections.
+- Avoid unnecessary stream restarts.
+- Preserve future recording consumer compatibility.
+
+Do not fabricate network or media statistics.
+
+## 19. Phase 13.9 — Audio and video synchronization
+
+Requirements:
+
+- Preserve consistent media timestamps.
+- Reuse existing WebRTC synchronization mechanisms.
+- Maintain appropriate audio and video buffering.
+- Handle network jitter.
+- Handle temporary media interruption.
+- Prevent uncontrolled latency accumulation.
+- Maintain synchronized playback after quality changes.
+- Maintain synchronized playback after authorized reconnection.
+- Handle dropped video frames safely.
+- Preserve audio continuity where supported.
+- Prepare consistent timestamps for future MP4 recording.
+
+Do not generate fabricated media samples to conceal implementation defects.
+
+## 20. Phase 13.10 — Media lifecycle management
+
+Implement independent media lifecycle states.
 
 ```text
-COM 1 ◄──── Secure Signaling ────► COM 2
-                                    |
-                             Embedded Server
-
-COM 1 ◄──── Direct WebRTC ───────► COM 2
-            Video / Audio / Data
-```
-
-Requirements:
-
-- Use WebSocket signaling for session negotiation.
-- Use WebRTC for actual media transport.
-- Use WebRTC data channels for authorized application communication.
-- Do not route screen video through WebSocket signaling.
-- Do not route system audio through WebSocket signaling.
-- Do not introduce duplicate media transmission.
-- Keep signaling and media lifecycle states independent where practical.
-
-The embedded WebSocket server is not a TURN server.
-
-## 19. Phase 12.2.4 — TURN fallback integration
-
-Implement TURN configuration support for restrictive network environments.
-
-Requirements:
-
-- Support TURN relay fallback when direct ICE connectivity fails.
-- Support configurable TURN server URLs.
-- Support secure TURN credential configuration.
-- Support applicable UDP, TCP and TLS transports.
-- Protect TURN credentials using existing secure storage.
-- Do not expose TURN credentials in logs.
-- Prefer direct connectivity before relay connectivity.
-- Report whether the selected ICE candidate pair uses a relay.
-- Handle TURN authentication failures.
-- Handle TURN server unavailability.
-- Preserve LAN connectivity when TURN is unavailable.
-
-### COM 2 self-hosted TURN evaluation
-
-Evaluate whether COM 2 can host an accessible TURN service.
-
-Requirements:
-
-- Verify public network accessibility.
-- Verify required relay port accessibility.
-- Evaluate NAT and CGNAT limitations.
-- Evaluate Windows compatibility.
-- Evaluate supported zero-cost TURN implementations.
-- Do not implement a custom TURN protocol from scratch.
-- Do not expose an unrestricted public relay.
-- Require authentication and appropriate resource limits.
-
-If COM 2 cannot provide a publicly reachable TURN service, support an externally reachable TURN endpoint supplied by the user.
-
-Do not introduce paid TURN services without approval.
-
-A free signaling tunnel does not automatically provide TURN media relaying.
-
-Do not claim universal cross-network connectivity until actual network scenarios are validated.
-
-## 20. Phase 12.2.5 — Permanent device pairing
-
-Reuse the existing pairing code verification mechanism.
-
-Requirements:
-
-- Preserve existing device identity generation.
-- Preserve existing cryptographic authentication.
-- Preserve existing trusted-device storage.
-- Support initial pairing code verification.
-- Require initial local approval.
-- Implement pairing code expiration.
-- Implement single-use pairing codes.
-- Implement failed-attempt rate limiting.
-- Persist authorized paired devices.
-- Protect persistent credentials using Windows DPAPI.
-- Restore paired-device information after application restart.
-- Support paired-device revocation.
-- Reject revoked devices.
-- Reject invalid device identities.
-- Reject unauthorized session requests.
-- Prevent repeated pairing prompts for valid persistent pairing.
-
-Permanent pairing must not bypass media, recording or remote-control authorization requirements.
-
-## 21. Multiple COM 1 device management
-
-COM 2 must support multiple permanently paired COM 1 devices.
-
-Example:
-
-```text
-COM 2
-├── COM 1 — Device A — Available
-├── COM 1 — Device B — Connected
-└── COM 1 — Device C — Offline
-```
-
-Requirements:
-
-- Display paired-device information.
-- Display device availability.
-- Display the configured username where available.
-- Display last connection information.
-- Allow COM 2 to select one available COM 1.
-- Allow only one active media session.
-- Prevent simultaneous active sessions.
-- Reject conflicting session requests.
-- Support intentional device switching.
-- Terminate the previous session safely before connecting another device.
-- Preserve existing paired devices when switching active sessions.
-
-## 22. Automatic connection lifecycle
-
-Implement the following lifecycle.
-
-```text
-COM 1 Launch
+Disconnected
       |
-Load Saved Username
+Authenticated Connection
       |
-Load Permanent Pairing
+Media Authorization
       |
-Locate COM 2 Endpoint
+Initialize Capture
       |
-Authenticate COM 2
+Initialize Encoders
       |
-Wait for Session Availability
+Attach WebRTC Tracks
       |
-Establish Authorized Connection
+Start Media Transmission
       |
-Display Connected Content Area
+COM 2 Live Playback
+      |
+Stop / Disconnect / Permission Revocation
+      |
+Release Media Resources
 ```
 
-Requirements:
-
-- Automatically attempt connection when COM 1 launches.
-- Reuse valid permanent pairing.
-- Restore authorized connectivity when COM 2 becomes available.
-- Respect COM 2 active-device selection.
-- Do not create conflicting active sessions.
-- Display the waiting screen until an authenticated session is established.
-- Preserve existing authorization controls.
-
-## 23. Unexpected network interruption
-
-Implement the following recovery lifecycle.
+Suggested media states:
 
 ```text
-Active Connection
-       |
-Unexpected Network Failure
-       |
-Terminate Affected Media Session
-       |
-Notify Dependent Services
-       |
-Display Reconnecting State
-       |
-Retry Authenticated Connection
-       |
-Network Available
-       |
-Restore Authorized Session
-```
-
-Requirements:
-
-- Detect unexpected connection loss.
-- Notify existing media and recording modules.
-- Preserve recoverable recording data.
-- Reuse existing reconnection behavior where compatible.
-- Use bounded retry intervals and backoff.
-- Preserve the existing reconnection timeout unless a revision is approved.
-- Revalidate authenticated device identity.
-- Revalidate affected authorizations.
-- Prevent duplicate media initialization.
-- Restore the session only when permitted.
-- Stop reconnection after permission revocation.
-- Handle application shutdown correctly.
-
-Recording segmentation and automatic recording resumption enhancements remain in Phase 16.
-
-## 24. Intentional disconnection
-
-When COM 2 manually disconnects:
-
-- Terminate the active session.
-- Stop affected media communication.
-- Notify existing recording services.
-- Return COM 1 to the waiting screen.
-- Set both connection indicators to disconnected.
-- Prevent automatic session re-establishment.
-- Wait for COM 2 to initiate a new session.
-- Preserve permanent device pairing.
-
-Persist the intentional-disconnection state where necessary to prevent an application restart from unintentionally reconnecting.
-
-Local emergency disconnection or permission revocation on COM 1 must also stop the affected activity immediately.
-
-## 25. Phase 12.2.6 — Connection status indicators
-
-Implement a small bottom-right connection indicator on both COM 1 and COM 2.
-
-| Color  | Status       |
-| ------ | ------------ |
-| Green  | Connected    |
-| Grey   | Disconnected |
-| Yellow | Connecting   |
-| Orange | Reconnecting |
-| Red    | Error        |
-
-Requirements:
-
-- Display actual authenticated session status.
-- Do not display connected merely because the WebSocket server is running.
-- Do not display connected merely because a socket is open.
-- Update status immediately after lifecycle changes.
-- Display status through a tooltip.
-- Display actionable error information.
-- Preserve visibility in light and dark themes.
-- Support accessible status descriptions.
-- Place the COM 1 settings icon beside the indicator.
-
-Keep connection status separate from screen-sharing, recording and remote-control authorization indicators.
-
-## 26. Centralized connection logs
-
-Implement the Logs page on COM 2.
-
-Log the following events:
-
-- Embedded server startup.
-- Embedded server shutdown.
-- Port initialization.
-- Public endpoint availability.
-- Public endpoint changes.
-- Device registration.
-- Device discovery.
-- Pairing requests.
-- Pairing results.
-- Authentication failures.
-- Session establishment.
-- WebRTC negotiation.
-- Direct LAN connection.
-- Direct internet P2P connection.
-- TURN relay connection.
-- Network interruption.
-- Reconnection attempts.
-- Successful reconnection.
-- Intentional disconnection.
-- Permission revocation.
-- Server errors.
-- Protocol errors.
-
-Log levels:
-
-```text
-DEBUG
-INFO
-WARN
+IDLE
+INITIALIZING
+STREAMING
+PAUSED
+RECOVERING
+STOPPED
 ERROR
 ```
 
 Requirements:
 
-- Reuse existing tracing infrastructure.
+- Maintain separate screen and audio lifecycle states.
+- Initialize capture only when authorized.
+- Prevent duplicate capture initialization.
+- Prevent duplicate encoding tasks.
+- Prevent orphaned media tasks.
+- Support cancellation.
+- Release native Windows handles.
+- Release Direct3D resources.
+- Release encoder and decoder resources.
+- Release audio resources.
+- Preserve unrelated healthy media tracks.
+- Integrate media lifecycle events with existing diagnostics.
+
+## 21. Network interruption and recovery
+
+Reuse the Phase 12 connection recovery mechanism.
+
+```text
+Active Media Session
+        |
+Unexpected Network Interruption
+        |
+Stop Affected Media Transmission
+        |
+Release or Suspend Affected Resources
+        |
+Phase 12 Reconnection
+        |
+Revalidate Peer Identity and Authorization
+        |
+Restore Authorized Media Tracks
+        |
+Resume Live Playback
+```
+
+Requirements:
+
+- Detect media transport interruption.
+- Detect signaling interruption.
+- Distinguish signaling failures from media failures.
+- Notify dependent media consumers.
+- Preserve recoverable recording data if existing recording is active.
+- Prevent duplicate media initialization after reconnection.
+- Restore authorized screen streaming.
+- Restore authorized system audio streaming.
+- Request a recovery keyframe where supported.
+- Preserve existing quality preferences.
+- Stop recovery after intentional disconnection.
+- Stop recovery after permission revocation.
+- Preserve Phase 12 session management rules.
+
+Do not implement seamless network switching.
+
+New recording segmentation and automatic recording resumption remain in Phase 16.
+
+## 22. Intentional disconnection
+
+When COM 2 manually disconnects:
+
+- Stop the active media session.
+- Stop COM 1 screen capture.
+- Stop COM 1 system audio capture.
+- Stop video encoding.
+- Stop audio encoding.
+- Stop COM 2 playback.
+- Notify existing recording consumers.
+- Release affected media resources.
+- Return COM 1 to the waiting screen.
+- Display the disconnected state on COM 2.
+- Prevent automatic session restart.
+- Wait for COM 2 to initiate another authorized session.
+
+Local permission revocation or emergency disconnection on COM 1 must immediately stop the affected activity.
+
+## 23. Failure isolation
+
+| Failure                  | Expected result                                    |
+| ------------------------ | -------------------------------------------------- |
+| Screen capture fails     | Preserve healthy authorized audio                  |
+| Audio capture fails      | Preserve healthy video                             |
+| Hardware encoder fails   | Use supported software fallback                    |
+| Video decoder fails      | Preserve healthy audio and signaling               |
+| Audio playback fails     | Preserve healthy video                             |
+| Viewer closes            | Preserve authorized media consumers where required |
+| Signaling fails          | Evaluate existing media health                     |
+| WebRTC transport fails   | Initiate authorized recovery                       |
+| TURN becomes unavailable | Attempt supported recovery or report failure       |
+| Monitor disconnects      | Stop affected capture safely                       |
+| Permission revoked       | Stop affected activity immediately                 |
+| Application exits        | Release media resources                            |
+
+Do not terminate unrelated healthy subsystems unnecessarily.
+
+## 24. Windows lifecycle handling
+
+Preserve existing Windows integration.
+
+Handle:
+
+- Windows session lock.
+- Windows session unlock.
+- Sleep.
+- Wake.
+- Display resolution changes.
+- Monitor disconnection.
+- Audio endpoint changes.
+- Graphics device loss.
+- Application shutdown.
+- Role switching.
+
+Requirements:
+
+- Suspend affected capture when session validity cannot be established.
+- Do not capture secure Windows interfaces.
+- Revalidate affected authorizations after recovery.
+- Prevent duplicate native resources.
+- Prevent orphaned media processing tasks.
+- Preserve normal Windows security behavior.
+
+## 25. Phase 13.11 — Recording pipeline preparation
+
+Prepare the existing media pipeline for Phase 16 recording.
+
+```text
+Received WebRTC Media
+          |
+    Media Processing
+          |
+    ┌─────┴───────────┐
+    |                 |
+Live Playback    Recording Consumer
+1080p / 720p      Future 480p MP4
+```
+
+Requirements:
+
+- Identify the existing recording consumer interface.
+- Reuse received media for future recording.
+- Keep live playback and recording consumers independent.
+- Preserve media timestamps.
+- Preserve synchronized audio and video.
+- Support independent consumer lifecycle management.
+- Avoid duplicate network transmission.
+- Prepare independent recording resolution conversion.
+- Preserve existing recording functionality where compatible.
+- Ensure future recording is unaffected by local playback mute.
+- Ensure future recording is unaffected by viewer resizing.
+
+Future recording requirements:
+
+| Component                 | Target                             |
+| ------------------------- | ---------------------------------- |
+| Recording location        | COM 2 only                         |
+| Recording format          | MP4                                |
+| Video codec               | H.264                              |
+| Audio codec               | AAC                                |
+| Recording resolution      | 480p                               |
+| Live streaming resolution | Adaptive, preferably 1080p or 720p |
+| Recording filename        | COM 1 username                     |
+| Recording organization    | Date-wise folders                  |
+
+Do not implement new recording controls, filename changes, recording segmentation or new MP4 generation functionality during Phase 13.
+
+## 26. Media diagnostics and logging
+
+Reuse the existing COM 2 Logs page and tracing infrastructure.
+
+Log:
+
+- Screen capture initialization.
+- Screen capture authorization status.
+- Screen capture termination.
+- Selected video encoder.
+- Hardware acceleration availability.
+- Software fallback activation.
+- Audio capture initialization.
+- Audio endpoint changes.
+- Audio capture termination.
+- WebRTC media negotiation.
+- Video track initialization.
+- Audio track initialization.
+- Effective quality changes.
+- Media transport interruption.
+- Media recovery.
+- Video decoding errors.
+- Audio playback errors.
+- Media resource cleanup.
+
+Requirements:
+
 - Include timestamps.
 - Include severity levels.
-- Include event categories.
-- Include sanitized device references.
-- Implement persistent date-wise log storage.
-- Preserve existing applicable retention policies.
-- Support log search.
-- Support severity filtering.
-- Support date filtering.
-- Support log export.
-- Support log clearing with confirmation.
-- Preserve logs across application restarts.
+- Include sanitized session references.
+- Preserve existing log retention policies.
+- Avoid excessive per-frame logging.
+- Avoid excessive per-audio-packet logging.
+- Display actionable error information.
 
-Do not log:
+Do not log captured screen content, audio samples, credentials, authentication tokens or private application content.
 
-- Passwords.
-- Private cryptographic keys.
-- Authentication tokens.
-- TURN credentials.
-- Pairing secrets.
-- Captured media.
-- Private chat content.
-- Keyboard input.
+## 27. Security and privacy requirements
 
-## 27. Security requirements
+Mandatory requirements:
 
-Preserve and enhance existing security controls.
-
-Requirements:
-
-- Authenticated device identity.
-- Secure pairing.
-- Encrypted signaling.
-- Encrypted WebRTC transport.
-- Secure credential storage.
+- Authenticated device connections.
+- Explicit screen-sharing authorization.
+- Explicit system audio-sharing authorization.
+- Encrypted WebRTC media transport.
+- Visible screen-sharing indicators.
+- Visible audio-sharing indicators.
+- Accessible local stop controls.
+- Immediate permission revocation.
 - Restricted Tauri IPC capabilities.
-- Message validation.
-- Session authorization.
-- Device revocation.
-- Local emergency disconnection.
-- Visible sharing indicators.
-- Visible recording indicators.
-- Explicit authorization for affected media and control activities.
-- Least-privilege networking configuration.
-- Secure public endpoint configuration.
+- Secure native resource management.
+- No microphone capture.
+- No unauthorized media transmission.
+- No automatic cloud uploads.
+- No hidden capture.
+- No hidden recording.
+- No application concealment.
+- No meeting-platform detection bypass.
+- No screen-sharing exclusion.
+- No Windows security bypass.
 
-Do not implement:
+Permanent device pairing must not substitute for media authorization.
 
-- Unauthorized device connections.
-- Hidden screen capture.
-- Hidden recording.
-- Application concealment.
-- Meeting-platform detection bypass.
-- Windows security bypass.
-- Automatic antivirus exclusions.
-- Unrestricted public relay access.
+## 28. Performance requirements
 
-## 28. Cost and infrastructure requirements
+Preserve existing approved performance targets.
 
-| Component                      | Requirement                            |
-| ------------------------------ | -------------------------------------- |
-| WebSocket signaling hosting    | COM 2                                  |
-| Local discovery                | Existing mDNS                          |
-| LAN connectivity               | Direct                                 |
-| Internet connectivity          | Direct WebRTC where possible           |
-| NAT traversal                  | Free STUN                              |
-| Public signaling accessibility | Zero-cost supported option             |
-| TURN fallback                  | Self-hosted or available free endpoint |
-| Database                       | Existing local SQLite                  |
-| Credential storage             | Existing Windows DPAPI                 |
-| Cloud recording storage        | Not required                           |
-| Windows signing                | Existing Phase 11 infrastructure       |
-| External paid backend          | Not required                           |
+| Metric                        | Existing target                                     |
+| ----------------------------- | --------------------------------------------------- |
+| Preferred live streaming      | 1080p / 30 FPS                                      |
+| LAN end-to-end media latency  | ≤150 ms                                             |
+| Active application CPU        | ≤20% with hardware acceleration, hardware dependent |
+| Native idle working set       | ≤50 MB                                              |
+| Total idle application memory | ≤150 MB original target                             |
+| Future recording resolution   | 480p                                                |
 
-Requirements:
+Implementation requirements:
 
-- Target zero additional paid infrastructure.
-- Do not purchase hosting services.
-- Do not purchase domains without approval.
-- Do not introduce paid relay services.
-- Do not introduce mandatory external databases.
-- Do not introduce unnecessary external APIs.
-- Document free-tier limits.
-- Document network configurations where zero-cost connectivity cannot be achieved reliably.
+- Prefer hardware acceleration.
+- Avoid unnecessary frame copies.
+- Avoid unnecessary media transcoding.
+- Avoid duplicate capture pipelines.
+- Avoid duplicate peer connections.
+- Use bounded queues.
+- Use asynchronous processing.
+- Prevent unnecessary frontend rendering.
+- Initialize media resources only when required.
+- Release media resources after termination.
 
-## 29. Phase 12.3 — Essential functional validation
+Do not silently revise existing performance targets.
 
-Use two authorized physical Windows computers where available.
+Do not treat internet latency as equivalent to LAN latency.
 
-Validate:
+Do not perform extended benchmarking during this phase.
 
-| Scenario                     | Expected result                         |
-| ---------------------------- | --------------------------------------- |
-| COM 1 role selection         | Successful                              |
-| COM 2 role selection         | Successful                              |
-| Username persistence         | Successful                              |
-| COM 2 server startup         | Actual server available                 |
-| COM 2 server shutdown        | Resources released                      |
-| Same LAN connection          | Successful                              |
-| Same Wi-Fi connection        | Successful                              |
-| Different Wi-Fi networks     | Successful where reachable              |
-| Different internet providers | Successful where reachable              |
-| Mobile hotspot               | Successful where reachable              |
-| Permanent pairing            | Persisted                               |
-| Multiple paired devices      | Supported                               |
-| Multiple active sessions     | Rejected                                |
-| Direct P2P                   | Actual negotiated connection            |
-| TURN fallback                | Actual relay connection where available |
-| Network interruption         | Recovery initiated                      |
-| Network restoration          | Authorized reconnection                 |
-| Intentional disconnection    | No automatic session restart            |
-| Device revocation            | Connection rejected                     |
-| Connection indicators        | Actual status                           |
-| Connection logs              | Actual events                           |
-| Application restart          | Preferences preserved                   |
-| Role switching               | Correct service lifecycle               |
+## 29. Cost and infrastructure requirements
+
+| Component             | Requirement                        |
+| --------------------- | ---------------------------------- |
+| Screen capture        | Native Windows APIs                |
+| Audio capture         | Native Windows APIs                |
+| Encoding and decoding | Existing supported implementations |
+| Signaling             | Existing COM 2 embedded server     |
+| Media transport       | Direct WebRTC where possible       |
+| NAT traversal         | Existing free STUN configuration   |
+| Relay fallback        | Existing TURN configuration        |
+| Media storage         | No cloud storage                   |
+| Windows signing       | Existing Phase 11 infrastructure   |
 
 Requirements:
 
-- Perform actual functional validation.
-- Use authorized test devices.
-- Verify existing media functionality is not broken.
+- Target zero additional infrastructure cost.
+- Do not introduce paid media processing services.
+- Do not introduce paid streaming platforms.
+- Do not introduce cloud recording services.
+- Do not introduce additional mandatory media servers.
+- Review third-party codec redistribution requirements.
+- Document any external relay limitations.
+
+## 30. Phase 13.12 — Essential functional validation
+
+Use authorized physical Windows computers where available.
+
+| Scenario                      | Expected result                             |
+| ----------------------------- | ------------------------------------------- |
+| COM 1 screen capture          | Actual authorized display capture           |
+| COM 2 live viewer             | Actual received video                       |
+| 1080p streaming               | Supported where hardware and network permit |
+| 720p streaming                | Supported                                   |
+| Adaptive quality              | Actual quality adjustment                   |
+| Hardware encoding             | Used where supported                        |
+| Software fallback             | Functional where supported                  |
+| COM 1 system audio            | Actual received audio                       |
+| Microphone capture            | Not initialized                             |
+| COM 2 volume control          | Functional                                  |
+| COM 2 playback mute           | Functional                                  |
+| Audio/video synchronization   | Functional                                  |
+| Fullscreen viewer             | Functional                                  |
+| Same-LAN media streaming      | Functional                                  |
+| Cross-network media streaming | Functional where reachable                  |
+| TURN media transport          | Functional where available                  |
+| Network interruption          | Authorized recovery                         |
+| Intentional disconnection     | Media stopped                               |
+| Local permission revocation   | Affected media stopped                      |
+| Audio failure                 | Healthy video preserved                     |
+| Video failure                 | Healthy audio preserved                     |
+| Application shutdown          | Resources released                          |
+
+Requirements:
+
+- Use authorized test content.
+- Verify actual screen frames.
+- Verify actual system audio.
+- Verify simultaneous video and audio transmission.
+- Verify actual selected connection type.
+- Verify existing pairing functionality remains intact.
+- Verify existing role-based UI remains functional.
 - Verify existing recording functionality is not broken.
-- Verify existing application settings remain intact.
-- Record actual network configurations tested.
-- Record actual connection types.
-- Mark unavailable scenarios as pending.
-
-Do not treat localhost testing as proof of cross-network connectivity.
+- Record actual validation results.
+- Mark unavailable hardware-dependent scenarios as pending.
 
 Do not perform:
 
 - Idle resource sampling.
 - Soak testing.
 - Eight-hour endurance testing.
-- Unnecessary performance benchmarking.
-- Repetitive long-running validation.
+- Repetitive performance benchmarking.
+- Unnecessary full application regression testing.
 
-## 30. Essential build checks
+## 31. Essential build checks
 
 Execute existing script equivalents where required.
 
@@ -1073,12 +953,12 @@ Requirements:
 
 - Resolve compilation errors.
 - Resolve relevant lint failures.
-- Run relevant existing regression tests.
+- Run relevant existing media-related regression tests.
 - Preserve dependency lockfiles.
 - Do not suppress errors without documented justification.
-- Do not fabricate validation results.
+- Do not fabricate successful validation results.
 
-## 31. Phase 12.4 — Signed development build
+## 32. Phase 13.13 — Signed development build
 
 Reuse the signing infrastructure implemented during Phase 11.
 
@@ -1091,7 +971,7 @@ Expected build command:
 Requirements:
 
 - Reuse the existing development signing certificate.
-- Do not generate a new certificate unnecessarily.
+- Do not regenerate the certificate unnecessarily.
 - Generate the actual Windows x64 application executable.
 - Generate the NSIS EXE installer.
 - Generate the MSI installer.
@@ -1107,24 +987,18 @@ Requirements:
 - Do not silently fall back to unsigned installers.
 - Do not publish production releases.
 
-## 32. Documentation requirements
+## 33. Documentation requirements
 
-Create or update the following documentation.
+Create or update necessary documentation.
 
 ```text
 docs/
-├── PHASE_12_1_REPORT.md
-├── PHASE_12_2_1_REPORT.md
-├── PHASE_12_2_2_REPORT.md
-├── PHASE_12_2_3_REPORT.md
-├── PHASE_12_2_4_REPORT.md
-├── PHASE_12_2_5_REPORT.md
-├── PHASE_12_2_6_REPORT.md
-├── PHASE_12_3_REPORT.md
-├── PHASE_12_REPORT.md
-├── PHASE_13_READINESS.md
-├── CONNECTION_GUIDE.md
+├── PHASE_13_REPORT.md
+├── PHASE_13_MEDIA_REPORT.md
+├── PHASE_14_READINESS.md
+├── MEDIA_PIPELINE.md
 ├── ARCHITECTURE.md
+├── SECURITY_DESIGN.md
 └── KNOWN_LIMITATIONS.md
 ```
 
@@ -1142,71 +1016,81 @@ Each implementation report must include:
 - Known limitations.
 - Remaining blockers.
 
-## 33. Final acceptance criteria
+## 34. Final acceptance criteria
 
-### Role-based UI
+### Screen capture
 
-- [ ] Single installer architecture preserved.
-- [ ] COM 1 and COM 2 role selection.
-- [ ] Persistent role preferences.
-- [ ] Mandatory COM 1 username.
-- [ ] Username persistence.
-- [ ] COM 1 waiting screen.
-- [ ] COM 1 connected content area.
-- [ ] Minimal COM 1 settings.
-- [ ] COM 2 Home page.
-- [ ] COM 2 Chat & Suggestions page structure.
-- [ ] COM 2 Media page.
-- [ ] COM 2 Logs page.
-- [ ] COM 2 Settings page.
+- [ ] Existing screen capture implementation reviewed.
+- [ ] Actual authorized COM 1 screen capture.
+- [ ] Supported display selection.
+- [ ] Display configuration handling.
+- [ ] Visible screen-sharing status.
+- [ ] Local permission revocation.
+- [ ] Native resource cleanup.
 
-### Embedded hosting
+### Video processing
 
-- [ ] COM 2 embedded WebSocket server.
-- [ ] Automatic server initialization.
-- [ ] Graceful server shutdown.
-- [ ] Authenticated device registration.
-- [ ] Secure room management.
-- [ ] WebRTC signaling exchange.
-- [ ] Heartbeat.
-- [ ] Message validation.
-- [ ] No mandatory Render dependency.
+- [ ] Actual H.264 encoding.
+- [ ] Hardware acceleration detection.
+- [ ] Supported software fallback.
+- [ ] Actual video decoding.
+- [ ] 1080p streaming where supported.
+- [ ] 720p streaming.
+- [ ] Adaptive bitrate.
+- [ ] Adaptive resolution.
+- [ ] Adaptive frame rate.
 
-### Connectivity
+### System audio
 
-- [ ] LAN connectivity preserved.
-- [ ] Public endpoint accessibility implemented.
-- [ ] Secure endpoint discovery.
-- [ ] Direct internet P2P implemented.
-- [ ] STUN integration.
-- [ ] TURN configuration support.
-- [ ] Actual TURN fallback validated where available.
-- [ ] Actual connection type reporting.
-- [ ] Cross-network functional validation.
+- [ ] Actual WASAPI loopback capture.
+- [ ] Actual Opus encoding.
+- [ ] Actual COM 2 audio playback.
+- [ ] Volume control.
+- [ ] Playback mute and unmute.
+- [ ] Audio endpoint recovery.
+- [ ] No microphone capture.
+- [ ] Audio resource cleanup.
 
-### Pairing and session management
+### Media transport
 
-- [ ] Existing pairing mechanism reused.
-- [ ] Permanent authenticated pairing.
-- [ ] Persistent device identity.
-- [ ] Multiple paired COM 1 devices.
-- [ ] Single active session enforcement.
-- [ ] Automatic authorized connection.
-- [ ] Unexpected disconnection recovery.
+- [ ] Existing WebRTC connection reused.
+- [ ] Single peer connection.
+- [ ] Actual video track.
+- [ ] Actual audio track.
+- [ ] Existing data channel preserved.
+- [ ] Direct LAN media transmission.
+- [ ] Cross-network media transmission.
+- [ ] TURN media transport where available.
+- [ ] Encrypted media transport.
+
+### COM 2 viewer
+
+- [ ] Actual live screen playback.
+- [ ] Actual connected username.
+- [ ] Actual streaming quality information.
+- [ ] Actual connection type.
+- [ ] Fullscreen playback.
+- [ ] Loading and error states.
+- [ ] No production media mocks.
+
+### Media lifecycle
+
+- [ ] Independent screen and audio lifecycle.
+- [ ] Audio and video synchronization.
+- [ ] Unexpected interruption recovery.
 - [ ] Intentional disconnection handling.
-- [ ] Device revocation.
+- [ ] Permission revocation handling.
+- [ ] Failure isolation.
+- [ ] Resource cleanup.
 
-### Diagnostics
+### Recording preparation
 
-- [ ] COM 1 connection indicator.
-- [ ] COM 2 connection indicator.
-- [ ] Actual server logs.
-- [ ] Actual connection logs.
-- [ ] Persistent log storage.
-- [ ] Log search.
-- [ ] Log filtering.
-- [ ] Log export.
-- [ ] Log clearing.
+- [ ] Existing recording consumer reviewed.
+- [ ] Shared received media pipeline.
+- [ ] Independent playback and recording consumers.
+- [ ] Consistent media timestamps.
+- [ ] Future 480p recording compatibility.
+- [ ] No duplicate media transmission.
 
 ### Development readiness
 
@@ -1216,10 +1100,10 @@ Each implementation report must include:
 - [ ] Signed MSI installer generated.
 - [ ] Signatures verified.
 - [ ] Checksums generated.
-- [ ] Phase 12 report completed.
-- [ ] Phase 13 readiness report completed.
+- [ ] Phase 13 report completed.
+- [ ] Phase 14 readiness report completed.
 
-## 34. Final Phase 12 report
+## 35. Final Phase 13 report
 
 Provide a concise final report containing:
 
@@ -1233,147 +1117,149 @@ Provide a concise final report containing:
 
 ### Implementation
 
-- Completed UI changes.
-- Embedded server implementation.
-- Public endpoint accessibility mechanism.
+- Completed screen capture functionality.
+- Completed system audio functionality.
+- Completed media transport functionality.
+- Completed COM 2 viewer functionality.
 - Existing modules reused.
 - Newly added modules.
 - Modified files.
 - Dependencies added or removed.
 
-### Networking
+### Media information
 
-- Local signaling endpoint.
-- Public signaling accessibility status.
-- LAN connectivity status.
-- Cross-network connectivity status.
-- STUN integration status.
-- TURN configuration status.
-- TURN validation status.
-- Actual connection types.
-- Endpoint discovery limitations.
-- NAT and CGNAT limitations.
+- Supported capture sources.
+- Effective streaming resolution.
+- Effective frame rate.
+- Video encoding implementation.
+- Hardware acceleration status.
+- Software fallback status.
+- Audio capture implementation.
+- Audio encoding implementation.
+- Audio playback status.
+- Audio and video synchronization status.
+- Actual connection types tested.
+- Media recovery status.
 
-### Pairing and session management
+### Recording preparation
 
-- Permanent pairing status.
-- Device identity persistence.
-- Multiple paired-device support.
-- Single-session enforcement.
-- Reconnection behavior.
-- Intentional disconnection behavior.
+- Existing recording consumer status.
+- Shared media pipeline status.
+- Future 480p recording compatibility.
+- Required Phase 16 changes.
 
 ### Distribution
 
 - Application executable path.
 - NSIS installer path.
 - MSI installer path.
-- Artifact sizes.
+- Actual artifact sizes.
 - Signing status.
 - SHA-256 checksums.
 
 ### Remaining issues
 
-- Unverified network configurations.
-- Existing implementation limitations.
-- External endpoint requirements.
-- Zero-cost infrastructure limitations.
+- Unverified media capabilities.
+- Hardware-dependent limitations.
+- Network-dependent limitations.
+- Existing implementation defects.
 - Required user approvals.
-- Phase 13 blockers.
+- Phase 14 blockers.
 
-## 35. Phase 12 readiness classification
+## 36. Phase 13 readiness classification
 
 Select exactly one final status:
 
 ```text
-READY FOR PHASE 13
+READY FOR PHASE 14
 
 PARTIALLY READY — ACTION REQUIRED
 
-BLOCKED — CONNECTIVITY PREREQUISITES REQUIRED
+BLOCKED — MEDIA PREREQUISITES REQUIRED
 ```
 
-### READY FOR PHASE 13
+### READY FOR PHASE 14
 
 Use only when:
 
-- Role-based UI is implemented.
-- Embedded signaling server is functional.
-- LAN connectivity is functional.
-- Cross-network connectivity is actually validated.
-- Required pairing and session management functionality is implemented.
-- Required security controls are enforced.
+- Actual COM 1 screen streaming is functional.
+- Actual COM 1 system audio streaming is functional.
+- COM 2 live playback is functional.
+- Required WebRTC media transport is functional.
+- Required media authorization controls are enforced.
+- Media lifecycle management is functional.
 - Signed development installers are generated.
-- No critical connectivity blockers remain.
+- No critical media blockers remain.
 
 ### PARTIALLY READY — ACTION REQUIRED
 
 Use when:
 
-- Core implementation is substantially complete.
-- Public endpoint accessibility requires user configuration.
+- Core media functionality is substantially complete.
 - Physical two-device validation remains pending.
-- TURN fallback remains unverified.
-- Some network configurations remain unsupported.
+- Some hardware capabilities remain unverified.
+- Cross-network media validation remains pending.
+- TURN media transport remains unverified.
 - Other noncritical requirements remain incomplete.
 
-### BLOCKED — CONNECTIVITY PREREQUISITES REQUIRED
+### BLOCKED — MEDIA PREREQUISITES REQUIRED
 
 Use when:
 
-- Embedded server initialization fails.
-- Required authentication fails.
-- LAN connectivity fails.
-- No viable cross-network signaling route is available.
-- Critical security defects remain.
+- Screen capture fails.
+- Required system audio capture fails.
+- Video encoding or decoding fails.
+- WebRTC media transmission fails.
+- Required media authorization controls fail.
+- Critical resource lifecycle defects remain.
 - Required build or signing infrastructure fails.
 
 Do not fabricate readiness.
 
-## 36. Out-of-scope requirements
+## 37. Out-of-scope requirements
 
-Do not implement during Phase 12:
+Do not implement during Phase 13:
 
-- New screen capture engine.
-- New system audio capture engine.
 - Full Chat & Suggestions functionality.
+- COM 2 full-screen transmission to COM 1.
 - New remote mouse and keyboard control.
-- New 480p recording engine.
-- Username-based recording filename changes.
-- New recording segmentation functionality.
+- New 480p MP4 recording functionality.
+- Username-based recording filenames.
+- Date-wise recording storage changes.
+- New recording segmentation.
 - New media management functionality.
 - Mandatory five-day update policy.
 - Major architectural changes.
 - Unnecessary dependency upgrades.
-- Paid infrastructure.
+- Paid media infrastructure.
 - Production release publication.
 - Extended performance testing.
 
-## 37. Final execution instructions
+## 38. Final execution instructions
 
-- Continue from the verified Phase 11 codebase.
+- Continue from the verified Phase 12 codebase.
 - Preserve the existing architecture.
-- Preserve existing application functionality.
-- Reuse existing signing infrastructure.
-- Implement revised COM 1 and COM 2 role-based UI.
-- Implement COM 2 embedded WebSocket hosting.
-- Replace mandatory Render signaling dependency.
-- Implement secure public endpoint accessibility.
-- Implement LAN and cross-network WebRTC connectivity.
-- Integrate STUN.
-- Implement TURN fallback support.
-- Enhance existing permanent pairing.
-- Implement multiple paired-device management.
-- Enforce one active session.
-- Implement automatic authorized reconnection.
-- Implement intentional disconnection handling.
-- Implement connection indicators.
-- Implement centralized connection logs.
+- Preserve existing working functionality.
+- Reuse existing signed build infrastructure.
+- Review the existing media pipeline.
+- Reuse existing Windows screen capture functionality.
+- Implement authorized COM 1 screen streaming.
+- Implement authorized COM 1 system audio streaming.
+- Reuse H.264 video encoding.
+- Reuse Opus audio encoding.
+- Reuse the existing WebRTC peer connection.
+- Implement COM 2 live screen playback.
+- Implement COM 2 audio playback.
+- Implement adaptive streaming quality.
+- Maintain audio and video synchronization.
+- Implement independent media lifecycle management.
+- Integrate authorized network recovery.
+- Prepare the shared media pipeline for Phase 16 recording.
 - Perform essential functional validation.
 - Generate signed Windows development installers.
-- Complete Phase 12 documentation.
-- Generate the Phase 13 readiness report.
-- Do not proceed to Phase 13 automatically.
+- Complete Phase 13 documentation.
+- Generate the Phase 14 readiness report.
+- Do not proceed to Phase 14 automatically.
 - Do not publish a production release without approval.
 
-**Start DualConnect Phase 12 development now. Complete role-based UI, COM 2 self-hosted signaling, LAN and cross-network P2P connectivity before proceeding to Phase 13.**
+**Start DualConnect Phase 13 development now. Complete COM 1 screen streaming, system audio streaming, COM 2 live playback and shared media pipeline preparation before proceeding to Phase 14.**

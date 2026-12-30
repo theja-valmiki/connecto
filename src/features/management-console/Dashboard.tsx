@@ -1,3 +1,6 @@
+import { routes } from "@services/ice";
+import { requested, sendSignal } from "@services/video";
+import { Switch, FormControlLabel } from "@mui/material";
 import { useLan } from "@services/lan";
 import { management } from "@services/management";
 import { library } from "@services/recordings";
@@ -17,6 +20,7 @@ export function Dashboard() {
   const s = useSession(),
     device = useAppStore((v) => v.deviceName);
   const m = useMedia();
+  const paths = routes();
   const issue = useLan((s) => s.error);
   const phase = useLan((v) => v.phase);
   const lastContact = useLan((v) => v.lastContact);
@@ -25,7 +29,7 @@ export function Dashboard() {
   return (
     <Stack spacing={2.5}>
       <PageHeader
-        title="Session overview"
+        title="Live screen"
         description={device + " · Management Console · Secure WebSocket · Screen sharing"}
         actions={
           <StatusBadge
@@ -42,7 +46,7 @@ export function Dashboard() {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "minmax(0,1.6fr) minmax(220px,1fr)",
+          gridTemplateColumns: "minmax(0,2.6fr) minmax(220px,1fr)",
           gap: 2,
           "@container (max-width:680px)": { gridTemplateColumns: "1fr" },
         }}
@@ -61,12 +65,45 @@ export function Dashboard() {
               </Typography>
             )}
             <Preview />
-            <AudioPlayback />
+
             <Typography variant="body2">
-              {video.status} · {video.stats || video.effective}
+              {video.status}
+              {video.stats && " · " + video.stats}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {m.profile} · {quality(m)} · {connected ? "TLS connected" : "No link"}
+              Requested · {m.profile} · {quality(m)}
+            </Typography>
+            <Typography variant="body2">
+              Encoder · {video.effective || "Waiting for measurements"}
+            </Typography>
+            {connected && (
+              <>
+                <Typography variant="body2">
+                  Video · {paths.video || "No selected route"} · Audio ·{" "}
+                  {paths.audio || "No selected route"}
+                </Typography>
+                <FormControlLabel
+                  label="Adaptive quality"
+                  control={
+                    <Switch
+                      checked={m.adaptive}
+                      onChange={(_, adaptive) => {
+                        useMedia.setState({ adaptive });
+                        if (video.authorized)
+                          sendSignal({
+                            kind: "quality",
+                            source: video.source,
+                            quality: requested(),
+                          });
+                      }}
+                    />
+                  }
+                />
+              </>
+            )}
+            <AudioPlayback />
+            <Typography variant="caption">
+              {connected ? "Use Open viewer for fullscreen and detached playback." : ""}
             </Typography>
             {connected ? (
               <Button

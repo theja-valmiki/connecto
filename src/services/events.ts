@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { useSession } from "./session";
 import { library } from "./recordings";
 import { useAppStore } from "@stores/useAppStore";
+import { describe, detail, type Detail, type Site } from "./diagnosticDetails";
 type Severity = "info" | "warning" | "critical" | "success";
 export interface EventRow {
   id: string;
@@ -13,6 +14,10 @@ export interface EventRow {
   message: string;
   session: string;
   received?: number;
+  source?: string;
+  functionName?: string;
+  stage?: string;
+  reason?: string;
 }
 export function retain(rows: EventRow[]) {
   const seen = new Set<string>();
@@ -32,7 +37,7 @@ export function retain(rows: EventRow[]) {
     .slice(0, 500);
 }
 export type WireRow = { id: string; time: number; code: string };
-type Stored = WireRow & { remote: boolean; received: number };
+type Stored = WireRow & { remote: boolean; received: number; detail?: Detail };
 export const events = create(() => ({
   rows: [] as EventRow[],
   error: false,
@@ -58,6 +63,21 @@ const codes: Record<string, [string, Severity]> = {
   Disconnected: ["Connection", "info"],
   Interrupted: ["Connection", "warning"],
   ConnectionFailure: ["Connection", "warning"],
+  ScreenAuthorized: ["Media", "info"],
+  ScreenStopped: ["Media", "info"],
+  AudioAuthorized: ["Media", "info"],
+  AudioStopped: ["Media", "info"],
+  VideoPlaybackStarted: ["Media", "success"],
+  AudioPlaybackStarted: ["Media", "success"],
+  MediaInterrupted: ["Media", "warning"],
+  MediaRecovered: ["Media", "success"],
+  VideoFailure: ["Media", "warning"],
+  AudioFailure: ["Media", "warning"],
+  HardwareEncoder: ["Media", "info"],
+  SoftwareEncoder: ["Media", "info"],
+  QualityChanged: ["Media", "info"],
+  PlaybackDeviceChanged: ["Media", "info"],
+  MediaReleased: ["Media", "info"],
   MediaStarted: ["Media", "info"],
   MediaStopped: ["Media", "info"],
   RecordingChanged: ["Recording", "info"],
@@ -73,9 +93,10 @@ const codes: Record<string, [string, Severity]> = {
   Rejected: ["Configuration", "warning"],
   StorageFailure: ["Storage", "critical"],
 };
-function present(row: WireRow, device: string): EventRow {
+function present(row: WireRow, device: string, context?: Detail): EventRow {
   const [module, severity] = codes[row.code] ?? ["Diagnostics", "warning"];
   return {
+    ...describe(context),
     module,
     severity,
     device,
@@ -97,7 +118,7 @@ export async function refreshLogs() {
       if (seq !== revision) return;
       rows.push(
         ...page.map((r) => ({
-          ...present(r, r.remote ? "COM1" : useAppStore.getState().role || "COM2"),
+          ...present(r, r.remote ? "COM1" : useAppStore.getState().role || "COM2", r.detail),
           received: r.received,
         })),
       );
@@ -108,7 +129,7 @@ export async function refreshLogs() {
     events.setState({ error: true });
   }
 }
-export function record(code: string) {
+export function record(code: string, where?: Site | Detail) {
   const device = useAppStore.getState().role;
   if (!device || !Object.hasOwn(codes, code)) return;
   const row = {
@@ -116,13 +137,14 @@ export function record(code: string) {
     time: Math.floor(Date.now() / 1000),
     id: crypto.randomUUID().replaceAll("-", ""),
   };
-  const item = present(row, device);
+  const context = typeof where === "string" ? detail(where) : where;
+  const item = present(row, device, context);
   events.setState((s) => ({
     rows: retain([item, ...s.rows]),
     banner: s.banner?.severity === "critical" ? s.banner : item,
   }));
   if ("__TAURI_INTERNALS__" in window)
-    void database("Append", { row })
+    void database("Append", { row, detail: context })
       .then(() => {
         if (item.severity === "critical") window.dispatchEvent(new Event("critical-log"));
       })
@@ -138,6 +160,7 @@ export function log(module: string, _message: string, severity: Severity = "info
       : module === "Window"
         ? "WindowFailure"
         : "ConnectionFailure",
+    module === "Settings" ? "settings" : module === "Window" ? "window" : "windows",
   );
 }
 export function monitor() {
@@ -155,13 +178,16 @@ export function monitor() {
   });
   const off = useSession.subscribe((s, p) => {
     if (s.phase !== p.phase) {
-      if (s.phase === "connected") record("Connected");
-      else if (p.started) record("Disconnected");
+      if (s.phase === "connected") record("Connected", "transition");
+      else if (p.started) record("Disconnected", "transition");
     }
   });
   const stop = library.subscribe((s, p) => {
     if (s.notice && s.notice !== p.notice)
-      record(s.blocked ? "RecordingFailure" : "RecordingChanged");
+      record(
+        s.blocked ? "RecordingFailure" : "RecordingChanged",
+        s.blocked ? "recording" : "library",
+      );
   });
   return () => {
     clearInterval(timer);

@@ -10,6 +10,10 @@ The main WebView loads [native preferences](PREFERENCES_SCHEMA.md) before mounti
 
 A single native job owns discovery, listening or dialing and one peer session. The COM 2 listener authenticates a TCP peer before upgrading the TLS stream to WebSocket. The bounded control protocol carries session negotiation and management events. Browser peers negotiate an independent readiness data channel. Existing WebView2 and str0m media transports remain separate per source. The sender can use the approved STUN server for a mapped UDP address on routed sessions. See [connection setup](CONNECTION_GUIDE.md) for the approved relay policy and limitations.
 
+## Phase 13 media ownership
+
+Each native sender owns its capture and encoding resources. The WebView2 receiver service owns tracks. Display surfaces and the COM 2 recording coordinator borrow those tracks. Disconnect or revocation takes priority over consumer references. The existing per-track WebRTC transports have independent failure handling. See [media lifecycle](PHASE_13_MEDIA_REPORT.md) for the pending single-connection design.
+
 ## Ownership
 
 | Code                                              | Responsibility                                                                                              |

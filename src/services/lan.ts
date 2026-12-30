@@ -1,6 +1,6 @@
 import { openPresence, closePresence, receivePresence } from "./presence";
 import { loadIce, routes } from "./ice";
-import { version } from "../../package.json";
+import { messages, connectionDetail } from "./diagnosticDetails";
 import { incoming, bindManagement, type Packet } from "./management";
 import { record } from "./events";
 import { useAudio, audioEvent, resetAudio, type AudioEvent } from "./audio";
@@ -23,29 +23,9 @@ type Event =
   | { type: "waiting"; code: string; expires: number; advertised: boolean; remaining: number }
   | { type: "approval"; peer: Peer; request: string }
   | { type: "connected"; peer: Peer; id: string; started: number; trusted: boolean }
-  | { type: "warning" | "failed"; error: string }
+  | { type: "warning" | "failed"; error: string; site?: string; line?: number }
   | { type: "requested" | "permission"; permission: Source; allow: boolean }
   | { type: "pending" | "disconnected" | "reconnecting" | "remembered" };
-const messages: Record<string, string> = {
-  Address:
-    "Check the numeric IP. For a routed connection select the same pairing and enable routed access on both computers.",
-  Port: "Choose an available port from 1024 to 65535.",
-  Unreachable: "Check the address, listener and Windows Firewall private network access.",
-  Timeout: "Connection timed out. Check the network and retry.",
-  Protocol: "Invalid session message. Start a new session.",
-  Version: "Both computers must use DualConnect " + version + ".",
-  Identity:
-    "TLS or pinned identity mismatch. Verify the fingerprints locally before changing trust.",
-  Authentication: "Pairing failed. Check the code and remaining attempts on COM 2.",
-  Expired: "Code expired. Create a fresh session.",
-  Rejected: "Pairing declined on COM 2.",
-  Disconnected: "Connection closed. Retry when the console is available.",
-  Busy: "Another operation is active. Cancel it first.",
-  Discovery: "Discovery unavailable. Enter the address manually.",
-  Storage: "Windows credential store unavailable. Check your Windows account.",
-  Denied: "This role cannot perform that action.",
-  Attempts: "Five attempts used. Generate a new code.",
-};
 const idle = () => ({
   selectedOnly: false,
   lastContact: 0,
@@ -79,7 +59,8 @@ export async function devices() {
     const peers = await invoke<Pin[]>("lan_command", { request: { op: "peers" } });
     const addresses = await invoke<string[]>("lan_command", { request: { op: "interfaces" } });
     set({ local, pin, peers, addresses });
-  } catch {
+  } catch (e) {
+    record("ConnectionFailure", connectionDetail("devices", e));
     set({ error: messages.Storage });
   }
 }
@@ -102,7 +83,7 @@ export function receive(e: Event) {
       set({ recording: { screen: e.screen, audio: e.audio, window: e.window } });
       break;
     case "failed":
-      record("ConnectionFailure");
+      record("ConnectionFailure", connectionDetail(e.site, e.error, e.line));
       session().disconnect();
       set({ ...idle(), error: messages[e.error] });
       break;
@@ -111,6 +92,7 @@ export function receive(e: Event) {
         e.error === "Authentication" || e.error === "Identity"
           ? "AuthenticationFailure"
           : "ConnectionFailure",
+        connectionDetail(e.site, e.error, e.line),
       );
       set({ error: messages[e.error] });
       break;
@@ -120,7 +102,7 @@ export function receive(e: Event) {
       set(idle());
       break;
     case "waiting":
-      if (!useLan.getState().code) record("ServerStarted");
+      if (!useLan.getState().code) record("ServerStarted", "waiting");
       set({
         code: e.code,
         expires: e.expires,
@@ -130,7 +112,7 @@ export function receive(e: Event) {
       });
       break;
     case "approval":
-      record("PairingRequested");
+      record("PairingRequested", "receive");
       set({
         phase: "Local approval required",
         peer: e.peer,
@@ -143,13 +125,16 @@ export function receive(e: Event) {
       set({ phase: "Waiting for COM 2 approval" });
       break;
     case "reconnecting":
-      record("Interrupted");
+      record("Interrupted", "receive");
       session().disconnect();
       set({ ...idle(), phase: "Reconnecting" });
       break;
     case "connected":
       localStorage.removeItem("dualconnect.pause");
-      record(useLan.getState().phase === "Reconnecting" ? "Reconnected" : "SignalingReady");
+      record(
+        useLan.getState().phase === "Reconnecting" ? "Reconnected" : "SignalingReady",
+        "receive",
+      );
       session().disconnect();
       useSession.setState({
         phase: "connected",
@@ -171,7 +156,7 @@ export function receive(e: Event) {
       );
       break;
     case "remembered":
-      record("DevicePaired");
+      record("DevicePaired", "receive");
       set({ trusted: true });
       void devices();
       break;
@@ -179,7 +164,7 @@ export function receive(e: Event) {
       set({ requested: [...useLan.getState().requested, e.permission] });
       break;
     case "permission":
-      record(e.allow ? "Allowed" : "Denied");
+      record(e.allow ? "Allowed" : "Denied", "receive");
       useSession.setState((s) => ({ allowed: { ...s.allowed, [e.permission]: e.allow } }));
       set((s) => ({
         requested: s.requested.filter((k) => k !== e.permission),
@@ -191,13 +176,59 @@ export function receive(e: Event) {
 export function bindLan() {
   if (!("__TAURI_INTERNALS__" in window)) return;
   const cleanup = bindManagement();
-  const monitorMedia = (s: { authorized: boolean }, p: { authorized: boolean }) => {
-    if (s.authorized !== p.authorized) record(s.authorized ? "MediaStarted" : "MediaStopped");
+  type State = { authorized: boolean; status: string; effective: string; error: string };
+  const monitor = (audio: boolean) => (s: State, p: State) => {
+    if (s.authorized !== p.authorized)
+      record(
+        audio
+          ? s.authorized
+            ? "AudioAuthorized"
+            : "AudioStopped"
+          : s.authorized
+            ? "ScreenAuthorized"
+            : "ScreenStopped",
+        "media",
+      );
+    if (s.error && s.error !== p.error)
+      record(
+        audio ? "AudioFailure" : "VideoFailure",
+        audio
+          ? s.error.startsWith("Output unavailable.")
+            ? "audioDevice"
+            : s.error.endsWith("Check the application or playback device and select again.")
+              ? "audioCapture"
+              : "audio"
+          : s.error.startsWith("Video failed.")
+            ? "playback"
+            : s.error.endsWith("Check the source and graphics support, then select again.")
+              ? "capture"
+              : "video",
+      );
+    if (s.effective && s.effective !== p.effective) record("QualityChanged", "media");
+    if (s.status !== p.status) {
+      if (s.status.startsWith("Recovering")) record("MediaInterrupted", "media");
+      else if (s.status === "Playing")
+        record(
+          p.status.startsWith("Recovering")
+            ? "MediaRecovered"
+            : audio
+              ? "AudioPlaybackStarted"
+              : "VideoPlaybackStarted",
+          "media",
+        );
+    }
   };
   const observers = [
-    useVideo.subscribe(monitorMedia),
-    useOutgoing.subscribe(monitorMedia),
-    useAudio.subscribe(monitorMedia),
+    useVideo.subscribe(monitor(false)),
+    useOutgoing.subscribe(monitor(false)),
+    useAudio.subscribe(monitor(true)),
+    useAudio.subscribe((s, p) => {
+      if (s.sink !== p.sink && s.listening) record("PlaybackDeviceChanged", "media");
+      if (!s.track && p.track) record("MediaReleased", "media");
+    }),
+    useVideo.subscribe((s, p) => {
+      if (!s.media && p.media) record("MediaReleased", "media");
+    }),
   ];
   const off = [
     listen<Event | VideoEvent | AudioEvent>("lan-state", ({ payload }) =>
@@ -251,11 +282,18 @@ export async function command(request: Command) {
     await invoke("lan_command", {
       request: opening ? { ...request, retry: reconnect ? timeout : 0 } : request,
     });
-    if (stopping) record("ServerStopped");
-    if (request.op === "revoke") record("TrustRevoked");
+    if (stopping) record("ServerStopped", "stop");
+    if (request.op === "revoke") record("TrustRevoked", "command");
     if (request.op === "forget" || request.op === "revoke") await devices();
     if (request.op === "stopBrowse") set({ phase: "Disconnected", devices: [] });
   } catch (e) {
+    record(
+      "ConnectionFailure",
+      connectionDetail(
+        request.op === "join" ? "joinCommand" : request.op === "host" ? "hostCommand" : "command",
+        e,
+      ),
+    );
     set({
       error: messages[String(e)] || "Native connection unavailable.",
       ...(opening || request.op === "browse" ? { phase: "Disconnected" } : {}),
@@ -270,7 +308,8 @@ export async function requestAccess(permission: Source) {
     await invoke("lan_command", {
       request: { op: "control", action: { type: "request", permission } },
     });
-  } catch {
+  } catch (e) {
+    record("ConnectionFailure", connectionDetail("request", e));
     if (session().id === link)
       set((s) => ({
         awaiting: s.awaiting.filter((k) => k !== permission),

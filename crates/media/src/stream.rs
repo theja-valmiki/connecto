@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Quality {
-    /// Zero preserves the original dimensions.
+    /// Maximum encoded height. Sources smaller than the limit are never enlarged.
     pub height: u32,
     /// Requested frames per second.
     pub fps: u32,
@@ -15,7 +15,7 @@ pub struct Quality {
 impl Default for Quality {
     fn default() -> Self {
         Self {
-            height: 1080,
+            height: 480,
             fps: 30,
             adaptive: true,
         }
@@ -25,7 +25,23 @@ impl Quality {
     /// Reject invalid settings before allocating any graphics resources.
     #[must_use]
     pub fn valid(self) -> bool {
-        matches!(self.height, 0 | 720 | 1080 | 1440) && matches!(self.fps, 15 | 30 | 60)
+        matches!(self.height, 360 | 480) && matches!(self.fps, 15 | 30 | 60)
+    }
+    /// Select a temporary encoder cap without overwriting the viewer preference.
+    #[must_use]
+    pub fn effective(mut self, rate: u32) -> Self {
+        if !self.adaptive {
+            return self;
+        }
+        if rate < 800_000 {
+            self.height = 360;
+        }
+        if rate < 600_000 {
+            self.fps = self.fps.min(15);
+        } else if rate < 1_200_000 {
+            self.fps = self.fps.min(30);
+        }
+        self
     }
     /// Fit an even-sized NV12 image without enlarging or stretching it.
     #[must_use]
@@ -33,11 +49,7 @@ impl Quality {
         if !self.valid() || !(16..=16384).contains(&w) || !(16..=16384).contains(&h) {
             return None;
         }
-        let y = if self.height == 0 {
-            h
-        } else {
-            h.min(self.height)
-        };
+        let y = h.min(self.height);
         let x = (w * y / h) & !1;
         let y = y & !1;
         (x >= 16 && y >= 16 && x <= 4096 && y <= 4096 && x * y <= 4096 * 2160).then_some((x, y))
@@ -46,9 +58,10 @@ impl Quality {
     #[must_use]
     pub fn bitrate(self) -> u32 {
         match (self.height, self.fps) {
-            (720, _) => 1_500_000,
-            (_, 60) => 6_000_000,
-            _ => 3_000_000,
+            (360, 60) => 1_500_000,
+            (360, _) => 750_000,
+            (_, 60) => 2_400_000,
+            _ => 1_200_000,
         }
     }
 }
@@ -109,14 +122,17 @@ mod tests {
     #[test]
     fn profiles_and_limits() {
         let mut q = Quality::default();
-        assert_eq!(q.size(3840, 2160), Some((1920, 1080)));
-        assert_eq!(q.size(800, 601), Some((800, 600)));
-        assert_eq!(q.bitrate(), 3_000_000);
+        assert_eq!(q.size(3840, 2160), Some((852, 480)));
+        assert_eq!(q.size(800, 601), Some((638, 480)));
+        assert_eq!(q.bitrate(), 1_200_000);
         q.fps = 120;
         assert!(!q.valid());
         q.fps = 30;
-        q.height = 0;
-        assert_eq!(q.size(8000, 8000), None);
+        for invalid in [0, 481, 540, 720, 1080, 1440] {
+            q.height = invalid;
+            assert!(!q.valid());
+            assert_eq!(q.size(1920, 1080), None);
+        }
     }
 }
 
@@ -138,4 +154,20 @@ fn congestion_has_hysteresis() {
     assert_eq!(adapt(3_000_000, 3_000_000, 2_900_000), 3_000_000);
     assert_eq!(adapt(3_000_000, 3_000_000, 500_000), 500_000);
     assert_eq!(adapt(1_000_000, 3_000_000, 4_000_000), 1_125_000);
+}
+
+#[test]
+fn adaptive_caps_preserve_manual_limits_and_recover() {
+    let q = Quality::default();
+    let low = q.effective(500_000);
+    assert_eq!((low.height, low.fps), (360, 15));
+    assert_eq!(low.size(640, 360), Some((640, 360)));
+    assert_eq!(q.effective(1_300_000).height, 480);
+    assert_eq!(q.effective(3_000_000), q);
+    let manual = Quality {
+        adaptive: false,
+        ..q
+    };
+    assert_eq!(manual.effective(400_000), manual);
+    assert_eq!(low.effective(1_400_000), low);
 }

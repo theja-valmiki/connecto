@@ -1,3 +1,4 @@
+import { sampleReader } from "@services/rtpMetrics";
 import { desktop } from "@services/windows";
 import { useEffect, useRef, useState } from "react";
 import { Stack, Typography, Button } from "@mui/material";
@@ -51,9 +52,8 @@ export function VideoSurface({
     if (!media || suspended) return;
     const pc = statsPeer();
     if (!pc) return;
-    let bytes = 0,
-      at = 0,
-      reading = false,
+    const read = sampleReader("video");
+    let reading = false,
       live = true;
     const timer = setInterval(async () => {
       if (!live || document.hidden || reading) return;
@@ -61,24 +61,7 @@ export function VideoSurface({
       try {
         const report = await pc.getStats();
         if (!live) return;
-        report.forEach((v) => {
-          if (v.type !== "inbound-rtp" || v.kind !== "video" || !v.frameWidth) return;
-          const bitrate =
-            at && v.timestamp > at
-              ? (((v.bytesReceived - bytes) * 8) / (v.timestamp - at) / 1000).toFixed(2) + " Mbps"
-              : "";
-          bytes = v.bytesReceived;
-          at = v.timestamp;
-          useVideo.setState({
-            stats: [
-              v.frameWidth + " × " + v.frameHeight,
-              v.framesPerSecond != null ? v.framesPerSecond + " FPS" : "",
-              bitrate,
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          });
-        });
+        if (pc === statsPeer()) useVideo.setState({ stats: read(report) });
       } catch {
         /* Media may have stopped between samples. */
       } finally {
@@ -93,7 +76,7 @@ export function VideoSurface({
   return (
     <Stack
       sx={{
-        height: preview ? 240 : "100%",
+        height: preview ? "clamp(220px, 42vh, 640px)" : "100%",
         minHeight: 140,
         bgcolor: "#090f18",
         overflow: "auto",
@@ -107,9 +90,11 @@ export function VideoSurface({
         playsInline
         aria-label="Incoming shared video"
         onResize={(e) => size(e.currentTarget.videoWidth)}
-        onPlaying={presented}
+        onPlaying={() => {
+          if (media && media === useVideo.getState().media) presented();
+        }}
         onError={() => {
-          if (media) playbackFailed();
+          if (media && media === useVideo.getState().media) playbackFailed();
         }}
         style={{
           display: media ? "block" : "none",

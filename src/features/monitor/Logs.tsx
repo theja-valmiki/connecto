@@ -100,12 +100,34 @@ export default function Logs() {
             <summary>
               {r.time} · {r.device} · {r.severity} · {r.module} · {r.message}
             </summary>
+            <Stack spacing={0.5} sx={{ my: 1, overflowWrap: "anywhere" }}>
+              {r.stage ? (
+                <>
+                  <div>
+                    <strong>Stage</strong> &middot; {r.stage}
+                  </div>
+                  {r.reason && (
+                    <div>
+                      <strong>Reason</strong> &middot; {r.reason}
+                    </div>
+                  )}
+                  <div>
+                    <strong>Reported by</strong> &middot; <code>{r.functionName}</code>
+                  </div>
+                  <div>
+                    <strong>Source</strong> &middot; <code>{r.source}</code>
+                  </div>
+                </>
+              ) : (
+                <div>No source details recorded for this event.</div>
+              )}
+            </Stack>
             {r.received && r.received - Date.parse(r.time) / 1000 > 30 ? "Delayed" : "Diagnostic"} ·
             Event {r.id}
             <Button
               onClick={() =>
                 navigator.clipboard
-                  .writeText(JSON.stringify(r))
+                  .writeText(JSON.stringify(r, null, 2))
                   .then(() => notify("Copied"))
                   .catch(() => notify("Clipboard unavailable"))
               }

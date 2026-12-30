@@ -4,7 +4,7 @@ import { Stack, TextField, FormControlLabel, Switch, MenuItem } from "@mui/mater
 import { AppCard } from "@components/common";
 import { Storage } from "../recording";
 import { Trust } from "../connection/NetworkActions";
-import { type Options } from "@services/options";
+import { resolutions, type Options } from "@services/options";
 import { profilePatch, type profiles } from "@services/media";
 export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) {
   const windows = desktop();
@@ -59,7 +59,7 @@ export function Advanced({ o, set }: { o: Options; set: (o: Options) => void }) 
           <Stack spacing={2} sx={{ pt: 2 }}>
             {field("viewerMode", "Default viewer", ["Embedded", "Fullscreen", "Detached"])}
             {field("profile", "Quality profile", ["Balanced", "Performance", "High quality"])}
-            {field("resolution", "Resolution", ["720p", "1080p", "1440p", "Original"])}
+            {field("resolution", "Resolution", resolutions)}
             {field("fps", "Frame rate", ["15", "30", "60"])}
             {field("adaptive", "Adaptive quality")}
             {field("autoHide", "Auto-hide toolbar")}

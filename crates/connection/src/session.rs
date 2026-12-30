@@ -136,7 +136,11 @@ impl Session {
             let (mut wire, peer, trusted) = match attempt {
                 Ok(v) => v,
                 Err(error) => {
-                    (self.emit)(Event::Warning { error });
+                    (self.emit)(Event::Warning {
+                        error,
+                        site: "verify",
+                        line: line!(),
+                    });
                     tokio::time::sleep(Duration::from_secs(1)).await;
                     continue;
                 }
@@ -216,10 +220,20 @@ pub async fn run(
     actions: Receiver<Action>,
     emit: impl Fn(Event) + Send + Sync + 'static,
 ) -> std::result::Result<(), Fault> {
+    run_detailed(cfg, actions, emit).await.map_err(|e| e.0)
+}
+/// Run a session and report the stage and source line that observed a failure.
+/// # Errors
+/// Returns the sanitized fault, stage and line in this file.
+pub async fn run_detailed(
+    cfg: Config,
+    actions: Receiver<Action>,
+    emit: impl Fn(Event) + Send + Sync + 'static,
+) -> std::result::Result<(), (Fault, &'static str, u32)> {
     if !super::valid_name(&cfg.name) || cfg.retry > 60 || cfg.primary != cfg.target.is_some() {
-        return Err(Fault::Denied);
+        return Err((Fault::Denied, "validate", line!()));
     }
-    let identity = Identity::load(&cfg.profile).ok_or(Fault::Storage)?;
+    let identity = Identity::load(&cfg.profile).ok_or((Fault::Storage, "identity", line!()))?;
     if cfg.remote && cfg.selected.is_none()
         || cfg.selected.as_ref().is_some_and(|id| {
             identity
@@ -227,7 +241,7 @@ pub async fn run(
                 .is_none_or(|p| p.peer.primary == cfg.primary)
         })
     {
-        return Err(Fault::Identity);
+        return Err((Fault::Identity, "trust", line!()));
     }
     let local = Peer {
         name: cfg.name.clone(),
@@ -244,20 +258,34 @@ pub async fn run(
     let listeners = if state.cfg.primary {
         None
     } else {
-        Some(Listeners::open(state.cfg.port).await?)
+        Some(
+            Listeners::open(state.cfg.port)
+                .await
+                .map_err(|e| (e, "listen", line!()))?,
+        )
     };
-    let mut link = state.connect(listeners.as_ref(), false).await?;
+    let mut link = state
+        .connect(listeners.as_ref(), false)
+        .await
+        .map_err(|e| {
+            (
+                e,
+                if listeners.is_some() { "host" } else { "join" },
+                line!(),
+            )
+        })?;
     zeroize::Zeroize::zeroize(&mut *state.cfg.code);
     loop {
         match state.control(&mut link).await {
             Err(Fault::Disconnected | Fault::Timeout) if link.trusted && state.cfg.retry > 0 => {
                 (state.emit)(Event::Reconnecting);
                 drop(link);
-                link =
-                    Box::pin(timed(state.cfg.retry, state.reconnect(listeners.as_ref()))).await?;
+                link = Box::pin(timed(state.cfg.retry, state.reconnect(listeners.as_ref())))
+                    .await
+                    .map_err(|e| (e, "retry", line!()))?;
                 while state.actions.try_recv().is_ok() {}
             }
-            result => return result,
+            result => return result.map_err(|e| (e, "session", line!())),
         }
     }
 }

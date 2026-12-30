@@ -68,7 +68,7 @@ export async function openPresence(id: string, primary: boolean, send: (sdp: str
       await describe(x);
     } else pc.ondatachannel = ({ channel }) => accept(x, channel);
   } catch {
-    if (active?.id === id) record("IceError");
+    if (active?.id === id) record("IceError", "open");
   }
 }
 export async function receivePresence(id: string, sdp: string) {
@@ -78,6 +78,6 @@ export async function receivePresence(id: string, sdp: string) {
     await x.pc.setRemoteDescription({ type: x.primary ? "answer" : "offer", sdp });
     if (!x.primary && active === x) await describe(x);
   } catch {
-    if (active === x) record("IceError");
+    if (active === x) record("IceError", "answer");
   }
 }
