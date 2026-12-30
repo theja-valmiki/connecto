@@ -66,7 +66,7 @@ export async function devices() {
 }
 export function receive(e: Event) {
   if (["failed", "disconnected", "reconnecting"].includes(e.type)) {
-    closePresence();
+    closePresence(e.type === "reconnecting");
     routes.setState({ audio: "", video: "" });
   }
   switch (e.type) {
@@ -153,6 +153,8 @@ export function receive(e: Event) {
         e.id,
         !e.peer.primary,
         (sdp) => void control("dataSdp", { session: e.id, sdp }),
+        e.peer,
+        useLan.getState().local,
       );
       break;
     case "remembered":

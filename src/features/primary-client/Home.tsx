@@ -1,3 +1,4 @@
+import { Viewer } from "../chat/Messages";
 import { Link } from "react-router-dom";
 import { Paper, Stack, IconButton, Tooltip, Typography } from "@mui/material";
 import Settings from "@mui/icons-material/SettingsOutlined";
@@ -19,11 +20,7 @@ export default function Home() {
               ? "Waiting for connection"
               : phase}
         </Typography>
-        {connected && (
-          <Typography color="text.secondary">
-            No suggestions yet. Messages will appear here in read-only mode.
-          </Typography>
-        )}
+        {connected && <Viewer />}
         <LanPanel primary />
         <Stack
           direction="row"

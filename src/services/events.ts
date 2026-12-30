@@ -47,6 +47,20 @@ export function database(op: string, args: Record<string, unknown> = {}) {
   return invoke<Stored[]>("diagnostics", { request: { op, ...args } });
 }
 const codes: Record<string, [string, Severity]> = {
+  ChatOpening: ["Chat", "info"],
+  ChatReady: ["Chat", "info"],
+  ChatSubmitted: ["Chat", "info"],
+  ChatAcknowledged: ["Chat", "info"],
+  ChatFailed: ["Chat", "warning"],
+  ChatSyncStarted: ["Chat", "info"],
+  ChatSyncComplete: ["Chat", "info"],
+  ChatDuplicate: ["Chat", "warning"],
+  ChatRejected: ["Chat", "warning"],
+  ChatDatabaseError: ["Chat", "warning"],
+  ChatExported: ["Chat", "info"],
+  ChatExportFailed: ["Chat", "warning"],
+  ChatClosed: ["Chat", "info"],
+
   ServerStarted: ["Connection", "info"],
   ServerStopped: ["Connection", "info"],
   PairingRequested: ["Connection", "info"],

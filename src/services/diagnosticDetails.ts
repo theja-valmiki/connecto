@@ -104,9 +104,35 @@ const sites = {
   proposed: [41, "src/services/management.ts", "propose", "Requested configuration change"],
   decision: [42, "src/services/management.ts", "decide", "Local configuration decision"],
   incoming: [43, "src/services/management.ts", "incoming", "Remote configuration decision"],
+  chat: [44, "src/services/chat.ts", "chat", "Ordered WebRTC chat"],
+  chatFailure: [
+    45,
+    "src/services/chat.ts",
+    "transmit",
+    "Check the connection and retry the first unacknowledged message.",
+  ],
+  chatStorage: [
+    46,
+    "src/services/chat.ts",
+    "archive",
+    "Check local disk space and refresh history.",
+  ],
+  chatExport: [47, "src/features/chat/Console.tsx", "manage", "Local history export"],
+  chatRejected: [
+    48,
+    "src/services/chat.ts",
+    "packet",
+    "Rejected invalid, stale or unauthorized chat data.",
+  ],
 } as const;
 export type Site = keyof typeof sites;
-export type Detail = { site: number; line?: number; fault?: string };
+export type Detail = {
+  site: number;
+  session?: number;
+  message?: number;
+  line?: number;
+  fault?: string;
+};
 export function detail(site: Site): Detail {
   return { site: sites[site][0] };
 }
@@ -126,7 +152,10 @@ export function describe(d?: Detail) {
   return {
     source: file + (d?.line ? ":" + d.line : ""),
     functionName: fn,
-    stage,
+    stage:
+      stage +
+      (d?.session != null ? " / Session " + d.session.toString(16).padStart(8, "0") : "") +
+      (d?.message != null ? " / Message " + d.message.toString(16).padStart(8, "0") : ""),
     reason: fault && Object.hasOwn(messages, fault) ? fault + " - " + messages[fault] : undefined,
   };
 }

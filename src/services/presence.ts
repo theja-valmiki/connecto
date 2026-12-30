@@ -1,37 +1,46 @@
 import { mediaPeer, routes } from "./ice";
+import { attachChat, endChat, hello, packet, beginChat } from "./chat";
 import { record } from "./events";
 
 // A fixed readiness message has no authority over pairing, media, or recording.
 type Exchange = {
   id: string;
   primary: boolean;
+  channel?: RTCDataChannel;
   pc: RTCPeerConnection;
   send: (sdp: string) => void;
 };
 let active: Exchange | undefined;
-export function closePresence() {
+export function closePresence(resume = false) {
+  endChat(resume);
   const prior = active;
   active = undefined;
   prior?.pc.close();
   routes.setState({ data: "", ready: false });
 }
 function accept(x: Exchange, channel: RTCDataChannel) {
-  if (channel.label !== "presence-v1" || active !== x) {
+  if (channel.label !== "presence-v1" || active !== x || x.channel || !attachChat(channel)) {
     channel.close();
     return;
   }
+  x.channel = channel;
   channel.onopen = () => {
     if (active === x) channel.send("ready");
   };
   channel.onmessage = ({ data }) => {
-    if (data !== "ready" || active !== x) {
-      channel.close();
+    if (active !== x) return;
+    if (data === "ready" && !routes.getState().ready) {
+      routes.setState({ ready: true });
+      hello();
       return;
     }
-    routes.setState({ ready: true });
+    if (routes.getState().ready) packet(data);
   };
-  channel.onclose = () => {
-    if (active === x) routes.setState({ ready: false });
+  channel.onerror = channel.onclose = () => {
+    if (active === x) {
+      endChat(true);
+      routes.setState({ ready: false });
+    }
   };
 }
 async function describe(x: Exchange) {
@@ -56,8 +65,16 @@ async function describe(x: Exchange) {
   if (!sdp || sdp.length > 12000) throw Error();
   x.send(sdp);
 }
-export async function openPresence(id: string, primary: boolean, send: (sdp: string) => void) {
-  closePresence();
+export async function openPresence(
+  id: string,
+  primary: boolean,
+  send: (sdp: string) => void,
+  peer?: { id: string; name: string },
+  local = "",
+) {
+  if (active?.id === id) return;
+  if (active) closePresence();
+  if (peer && local) beginChat({ id, primary, peer: peer.id, local, name: peer.name });
   if (typeof RTCPeerConnection === "undefined") return;
   try {
     const pc = mediaPeer("data");
