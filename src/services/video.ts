@@ -1,3 +1,4 @@
+import { streamHeight } from "./options";
 import { record } from "./events";
 import { observeTransport } from "./mediaLifecycle";
 import { routes } from "./ice";
@@ -62,7 +63,7 @@ const detached = location.search === "?detached";
 let bus: BroadcastChannel | undefined;
 export function requested(m = useMedia.getState()): Quality {
   return {
-    height: m.resolution === "Original" ? 0 : parseInt(m.resolution, 10),
+    height: streamHeight(m.resolution),
     fps: m.fps,
     adaptive: m.adaptive,
   };

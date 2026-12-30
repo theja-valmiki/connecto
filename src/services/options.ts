@@ -1,4 +1,6 @@
 import { create } from "zustand";
+export const resolutions = ["360p", "480p"];
+export const streamHeight = (value: string) => (value === "360p" ? 360 : 480);
 export const defaults = {
   path: "",
   minimum: 2,
@@ -8,7 +10,7 @@ export const defaults = {
   timeout: 60,
   notifications: false,
   viewerMode: "Embedded",
-  resolution: "1080p",
+  resolution: "480p",
   fps: 30,
   profile: "Balanced",
   adaptive: true,
@@ -25,6 +27,7 @@ function load() {
     const result = { ...defaults };
     for (const k of Object.keys(defaults) as (keyof Options)[])
       if (typeof raw[k] === typeof defaults[k]) Object.assign(result, { [k]: raw[k] });
+    result.resolution = streamHeight(result.resolution) + "p";
     result.minimum = Math.max(2, result.minimum);
     return validOptions(result) ? result : defaults;
   } catch {
@@ -35,7 +38,7 @@ export function validOptions(o: Options) {
   return (
     o.path.length < 1024 &&
     ["Embedded", "Fullscreen", "Detached"].includes(o.viewerMode) &&
-    ["720p", "1080p", "1440p", "Original"].includes(o.resolution) &&
+    resolutions.includes(o.resolution) &&
     ["Balanced", "Performance", "High quality"].includes(o.profile) &&
     ["System", "Dark"].includes(o.remote) &&
     Number.isInteger(o.minimum) &&

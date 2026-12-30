@@ -4,6 +4,10 @@
 
 Windows x64 `1.0.0-rc.1` · `feature/phase-13-media-streaming`. [Phase 12 PR 17](https://github.com/theja-valmiki/connecto/pull/17) was merged into develop at `8897f53` before branching. The application revision is `abdfe62675f2c3eb3544e5a8498132a60630a6bd`. The report is maintained separately from application commits. No version, dependency, installer identifier or trust-policy change.
 
+## Live resolution revision
+
+The revised 480p maximum supersedes the initial streaming targets. The signed files listed below predate this cap. Use matching revised builds on both computers.
+
 ## Implementation
 
 - `68a5595` modified `crates/media/src/stream.rs`, `worker.rs` and `crates/connection/src/management.rs`. New adaptive caps retain manual limits, prevent upscaling and consume each bandwidth sample once. The worker skips redundant encoder resets. Diagnostic events have a fixed vocabulary.

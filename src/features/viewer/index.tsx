@@ -1,3 +1,4 @@
+import { resolutions } from "@services/options";
 import { RecordingControls } from "@components/RecordingControls";
 import { AudioPlayback } from "@components/AudioControls";
 import { Link } from "react-router-dom";
@@ -91,7 +92,7 @@ function QualityPanel({ outgoing }: { outgoing: boolean }) {
         <Choice
           label="Resolution"
           value={m.resolution}
-          options={["540p", "720p", "1080p", "1440p", "Original"]}
+          options={resolutions}
           onChange={(resolution) => patch({ resolution })}
         />
         <Choice
